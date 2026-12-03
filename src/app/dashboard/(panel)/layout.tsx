@@ -1,0 +1,74 @@
+import { Suspense } from "react";
+import Link from "next/link";
+import { ExternalLink, LogOut } from "lucide-react";
+
+import { signOutAction } from "@/app/actions/auth";
+import { DashboardNav } from "@/components/dashboard/dashboard-nav";
+import { PublishToggle } from "@/components/dashboard/publish-toggle";
+import { CompanyLogo } from "@/components/marketplace/media-image";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import { requireOwnCompany } from "@/lib/data";
+
+export default function PanelLayout({ children }: LayoutProps<"/dashboard">) {
+  return (
+    <div className="container-page py-8 sm:py-10">
+      <Suspense fallback={<PanelHeaderSkeleton />}>
+        <PanelHeader />
+      </Suspense>
+      <div className="mt-6">
+        <DashboardNav />
+      </div>
+      <div className="mt-8">{children}</div>
+    </div>
+  );
+}
+
+async function PanelHeader() {
+  const { viewer, company } = await requireOwnCompany();
+  return (
+    <header className="flex flex-col gap-5 rounded-3xl border bg-card p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+      <div className="flex min-w-0 items-center gap-4">
+        <CompanyLogo name={company.name} src={company.logoUrl} className="size-14 rounded-2xl" sizes="56px" />
+        <div className="min-w-0">
+          <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">UF-panelen</p>
+          <h1 className="truncate text-2xl font-extrabold tracking-tight">{company.name}</h1>
+          <div className="mt-1 flex flex-wrap items-center gap-2">
+            {company.isPublished ? (
+              <Badge variant="emerald">Publicerad</Badge>
+            ) : (
+              <Badge variant="amber">Utkast – syns inte publikt</Badge>
+            )}
+            {viewer.isDemo && <Badge variant="muted">Demokonto</Badge>}
+          </div>
+        </div>
+      </div>
+      <div className="flex flex-wrap items-center gap-2">
+        <Button asChild variant="outline">
+          <Link href={`/uf/${company.slug}`}>
+            <ExternalLink /> Visa butik
+          </Link>
+        </Button>
+        <PublishToggle published={company.isPublished} />
+        <form action={signOutAction}>
+          <Button type="submit" variant="ghost" aria-label="Logga ut">
+            <LogOut /> <span className="hidden sm:inline">Logga ut</span>
+          </Button>
+        </form>
+      </div>
+    </header>
+  );
+}
+
+function PanelHeaderSkeleton() {
+  return (
+    <div className="flex items-center gap-4 rounded-3xl border bg-card p-6">
+      <Skeleton className="size-14 rounded-2xl" />
+      <div className="space-y-2">
+        <Skeleton className="h-3 w-24" />
+        <Skeleton className="h-7 w-56" />
+      </div>
+    </div>
+  );
+}

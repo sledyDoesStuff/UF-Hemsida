@@ -1,0 +1,108 @@
+"use server";
+
+import { cookies, headers } from "next/headers";
+import { redirect } from "next/navigation";
+
+import { DEMO_SESSION_COOKIE, demoAccounts } from "@/lib/data/demo-backend";
+import { isDemoMode, siteUrl } from "@/lib/env";
+import { safeNextPath } from "@/lib/safe-next";
+import { createClient } from "@/lib/supabase/server";
+import { fieldErrors, firstError, signInSchema, signUpSchema } from "@/lib/validation";
+
+export interface AuthFormState {
+  error?: string;
+  message?: string;
+  fieldErrors?: Record<string, string>;
+  email?: string;
+}
+
+const DEMO_COOKIE_OPTIONS = {
+  httpOnly: true,
+  sameSite: "lax" as const,
+  secure: process.env.NODE_ENV === "production",
+  path: "/",
+  maxAge: 60 * 60 * 24 * 7,
+};
+
+export async function signInAction(_prev: AuthFormState, formData: FormData): Promise<AuthFormState> {
+  if (isDemoMode()) return { error: "I demoläget loggar du in genom att välja ett exempelföretag nedan." };
+
+  const email = String(formData.get("email") ?? "");
+  const parsed = signInSchema.safeParse({ email, password: formData.get("password") });
+  if (!parsed.success) return { error: firstError(parsed.error), fieldErrors: fieldErrors(parsed.error), email };
+
+  const supabase = await createClient();
+  const { error } = await supabase.auth.signInWithPassword(parsed.data);
+  if (error) {
+    const unconfirmed = /confirm/i.test(error.message);
+    return {
+      error: unconfirmed
+        ? "Bekräfta din e-postadress först – kolla inkorgen (och skräpposten)."
+        : "Fel e-post eller lösenord.",
+      email,
+    };
+  }
+  redirect(safeNextPath(formData.get("next")));
+}
+
+export async function signUpAction(_prev: AuthFormState, formData: FormData): Promise<AuthFormState> {
+  if (isDemoMode()) return { error: "Använd knappen för demoläget nedan." };
+
+  const email = String(formData.get("email") ?? "");
+  const parsed = signUpSchema.safeParse({ email, password: formData.get("password") });
+  if (!parsed.success) return { error: firstError(parsed.error), fieldErrors: fieldErrors(parsed.error), email };
+  if (formData.get("ufConfirm") !== "on") {
+    return {
+      error: "Bekräfta att du driver ett registrerat UF-företag.",
+      fieldErrors: { ufConfirm: "Krävs för att registrera ett UF-företag." },
+      email,
+    };
+  }
+
+  const origin = siteUrl((await headers()).get("origin") ?? undefined);
+  const supabase = await createClient();
+  const { data, error } = await supabase.auth.signUp({
+    ...parsed.data,
+    options: { emailRedirectTo: `${origin}/auth/callback?next=/dashboard/skapa` },
+  });
+  if (error) {
+    return {
+      error: /already|registered/i.test(error.message)
+        ? "Det finns redan ett konto med den e-postadressen. Logga in i stället."
+        : "Kunde inte skapa kontot. Försök igen om en stund.",
+      email,
+    };
+  }
+  if (data.session) redirect("/dashboard/skapa");
+  return {
+    message: `Nästan klart! Vi har skickat en bekräftelselänk till ${parsed.data.email}. Klicka på länken för att skapa ert UF-företag.`,
+    email,
+  };
+}
+
+/** Demo mode: sign in as one of the example UF companies. */
+export async function demoSignInAction(formData: FormData): Promise<void> {
+  if (!isDemoMode()) redirect("/logga-in");
+  const ownerId = String(formData.get("ownerId") ?? "");
+  if (!demoAccounts().some((account) => account.ownerId === ownerId)) redirect("/logga-in");
+  (await cookies()).set(DEMO_SESSION_COOKIE, ownerId, DEMO_COOKIE_OPTIONS);
+  redirect(safeNextPath(formData.get("next")));
+}
+
+/** Demo mode: a fresh account without a company → straight to onboarding. */
+export async function demoSignUpAction(): Promise<void> {
+  if (!isDemoMode()) redirect("/registrera");
+  const id = `demo-user-${crypto.randomUUID().slice(0, 8)}`;
+  (await cookies()).set(DEMO_SESSION_COOKIE, id, DEMO_COOKIE_OPTIONS);
+  redirect("/dashboard/skapa");
+}
+
+export async function signOutAction(): Promise<void> {
+  if (isDemoMode()) {
+    (await cookies()).delete(DEMO_SESSION_COOKIE);
+  } else {
+    const supabase = await createClient();
+    await supabase.auth.signOut();
+  }
+  redirect("/");
+}

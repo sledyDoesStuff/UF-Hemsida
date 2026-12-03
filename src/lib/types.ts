@@ -1,0 +1,266 @@
+export type CategorySlug = "design-hantverk" | "tech-appar" | "mat-dryck" | "hallbarhet" | "tjanster" | "event";
+
+export type RegionSlug =
+  | "stockholm"
+  | "uppsala"
+  | "sodermanland"
+  | "ostergotland"
+  | "jonkoping"
+  | "kronoberg"
+  | "kalmar"
+  | "gotland"
+  | "blekinge"
+  | "skane"
+  | "halland"
+  | "vastra-gotaland"
+  | "varmland"
+  | "orebro"
+  | "vastmanland"
+  | "dalarna"
+  | "gavleborg"
+  | "vasternorrland"
+  | "jamtland"
+  | "vasterbotten"
+  | "norrbotten";
+
+export type OfferingType = "product" | "service";
+export type PaymentMethod = "stripe" | "swish";
+export type OrderStatus = "pending" | "pending_swish" | "paid" | "shipped" | "cancelled";
+export type DeliveryMethod = "shipping" | "pickup";
+export type StripeConnectStatus = "not_connected" | "pending" | "active";
+export type CatalogSort = "nyast" | "pris-lag" | "pris-hog";
+
+/** Full company record – only ever handed to its owner (dashboard). */
+export interface Company {
+  id: string;
+  ownerId: string | null;
+  slug: string;
+  name: string;
+  tagline: string;
+  about: string;
+  category: CategorySlug;
+  region: RegionSlug;
+  city: string;
+  school: string;
+  logoUrl: string | null;
+  coverUrl: string | null;
+  instagramUrl: string | null;
+  tiktokUrl: string | null;
+  linkedinUrl: string | null;
+  websiteUrl: string | null;
+  contactEmail: string | null;
+  shippingFeeSek: number;
+  isSustainable: boolean;
+  isFeatured: boolean;
+  isPublished: boolean;
+  isVerified: boolean;
+  schoolYear: string;
+  stripeAccountId: string | null;
+  stripeChargesEnabled: boolean;
+  stripeDetailsSubmitted: boolean;
+  stripePayoutsEnabled: boolean;
+  swishEnabled: boolean;
+  swishNumber: string | null;
+  swishRecipientName: string | null;
+  createdAt: string;
+}
+
+/** What buyers may see about a company (no owner id / Stripe ids / Swish number). */
+export interface PublicCompany {
+  id: string;
+  slug: string;
+  name: string;
+  tagline: string;
+  about: string;
+  category: CategorySlug;
+  region: RegionSlug;
+  city: string;
+  school: string;
+  logoUrl: string | null;
+  coverUrl: string | null;
+  instagramUrl: string | null;
+  tiktokUrl: string | null;
+  linkedinUrl: string | null;
+  websiteUrl: string | null;
+  contactEmail: string | null;
+  shippingFeeSek: number;
+  isSustainable: boolean;
+  isFeatured: boolean;
+  isVerified: boolean;
+  isPublished: boolean;
+  schoolYear: string;
+  acceptsStripe: boolean;
+  acceptsSwish: boolean;
+}
+
+export interface CompanyListItem extends PublicCompany {
+  offeringTypes: OfferingType[];
+  productCount: number;
+  minPriceSek: number | null;
+}
+
+export interface Product {
+  id: string;
+  companyId: string;
+  name: string;
+  description: string;
+  type: OfferingType;
+  priceSek: number;
+  /** null = unlimited (services, made to order) */
+  stock: number | null;
+  imageUrl: string | null;
+  isActive: boolean;
+  sortOrder: number;
+  createdAt: string;
+}
+
+export type ProductCompanySummary = Pick<
+  PublicCompany,
+  "id" | "slug" | "name" | "city" | "region" | "category" | "isSustainable" | "logoUrl" | "acceptsStripe" | "acceptsSwish"
+>;
+
+export interface ProductWithCompany extends Product {
+  company: ProductCompanySummary;
+}
+
+export interface TeamMember {
+  id: string;
+  companyId: string;
+  name: string;
+  role: string;
+  avatarUrl: string | null;
+  sortOrder: number;
+}
+
+export interface Storefront {
+  company: PublicCompany;
+  products: Product[];
+  team: TeamMember[];
+  /** True when the viewer is the owner looking at an unpublished draft. */
+  isOwnerPreview: boolean;
+}
+
+export interface CatalogFilters {
+  q?: string;
+  region?: RegionSlug;
+  category?: CategorySlug;
+  type?: OfferingType;
+  sustainable?: boolean;
+  sort?: CatalogSort;
+}
+
+export interface OrderItem {
+  id: string;
+  productId: string | null;
+  productName: string;
+  productType: OfferingType;
+  unitPriceSek: number;
+  quantity: number;
+}
+
+export interface Order {
+  id: string;
+  companyId: string;
+  status: OrderStatus;
+  paymentMethod: PaymentMethod;
+  swishReference: string | null;
+  buyerName: string;
+  buyerEmail: string;
+  buyerPhone: string | null;
+  deliveryMethod: DeliveryMethod;
+  shippingAddress: string | null;
+  shippingPostalCode: string | null;
+  shippingCity: string | null;
+  note: string | null;
+  subtotalSek: number;
+  shippingSek: number;
+  totalSek: number;
+  buyerConfirmedAt: string | null;
+  paidAt: string | null;
+  shippedAt: string | null;
+  cancelledAt: string | null;
+  createdAt: string;
+  items: OrderItem[];
+}
+
+/** Buyer-facing order summary (receipt + Swish payment page). */
+export interface PublicOrder {
+  id: string;
+  status: OrderStatus;
+  paymentMethod: PaymentMethod;
+  swishReference: string | null;
+  buyerConfirmedAt: string | null;
+  subtotalSek: number;
+  shippingSek: number;
+  totalSek: number;
+  deliveryMethod: DeliveryMethod;
+  createdAt: string;
+  paidAt: string | null;
+  company: {
+    id: string;
+    slug: string;
+    name: string;
+    logoUrl: string | null;
+    contactEmail: string | null;
+    swishNumber: string | null;
+    swishRecipientName: string | null;
+  };
+  items: { productId: string | null; name: string; unitPriceSek: number; quantity: number }[];
+}
+
+export interface Message {
+  id: string;
+  companyId: string;
+  productId: string | null;
+  productName: string | null;
+  senderName: string;
+  senderEmail: string;
+  body: string;
+  isRead: boolean;
+  createdAt: string;
+}
+
+export interface CheckoutInfo {
+  company: {
+    id: string;
+    slug: string;
+    name: string;
+    logoUrl: string | null;
+    city: string;
+    shippingFeeSek: number;
+    acceptsStripe: boolean;
+    acceptsSwish: boolean;
+  };
+  products: Pick<Product, "id" | "name" | "priceSek" | "stock" | "type" | "imageUrl" | "isActive">[];
+}
+
+export interface Viewer {
+  userId: string;
+  email: string | null;
+  isDemo: boolean;
+}
+
+export interface CheckoutCustomer {
+  name: string;
+  email: string;
+  phone?: string;
+  deliveryMethod: DeliveryMethod;
+  address?: string;
+  postalCode?: string;
+  city?: string;
+  note?: string;
+}
+
+export interface PlaceOrderInput {
+  companyId: string;
+  paymentMethod: PaymentMethod;
+  items: { productId: string; quantity: number }[];
+  customer: CheckoutCustomer;
+}
+
+export interface PlacedOrder {
+  orderId: string;
+  status: OrderStatus;
+  totalSek: number;
+  swishReference: string | null;
+}
