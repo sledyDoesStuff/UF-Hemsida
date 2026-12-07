@@ -1,11 +1,12 @@
 "use client";
 
+import { useT } from "@/components/i18n/i18n-provider";
 import * as React from "react";
 import Link from "next/link";
 import { LoaderCircle, Lock, Megaphone, Save, Sparkles, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
-import { saveAnnouncementAction } from "@/app/dashboard/actions";
+import { saveAnnouncementAction } from "@/app/actions/dashboard";
 import { AnnouncementBanner } from "@/components/storefront/announcement-banner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -16,6 +17,7 @@ import { cn } from "@/lib/utils";
 
 /** "Kampanjbanner" on /dashboard/profil – a Plus feature shown at the top of the storefront. */
 export function AnnouncementCard({ isPlus, initial }: { isPlus: boolean; initial: string | null }) {
+  const t = useT();
   const [text, setText] = React.useState(initial ?? "");
   const [saved, setSaved] = React.useState(initial ?? "");
   const [error, setError] = React.useState<string | null>(null);
@@ -27,14 +29,14 @@ export function AnnouncementCard({ isPlus, initial }: { isPlus: boolean; initial
     startTransition(async () => {
       const result = await saveAnnouncementAction(value);
       if (!result.ok) {
-        setError(result.fieldErrors?.announcement ?? result.error);
-        toast.error(result.error);
+        setError(t(result.fieldErrors?.announcement ?? result.error));
+        toast.error(t(result.error));
         return;
       }
       setError(null);
       setText(value.trim());
       setSaved(value.trim());
-      toast.success(result.message);
+      toast.success(t(result.message ?? ""));
     });
 
   return (
@@ -46,17 +48,17 @@ export function AnnouncementCard({ isPlus, initial }: { isPlus: boolean; initial
       <div>
         <h3 id="kampanjbanner-rubrik" className="inline-flex items-center gap-2 text-lg font-bold tracking-tight">
           Kampanjbanner
-          {!isPlus && <Lock className="size-4 text-muted-foreground" aria-label="Ingår i Plus" />}
+          {!isPlus && <Lock className="size-4 text-muted-foreground" aria-label={t("Ingår i Plus")} />}
         </h3>
         <p className="mt-1 text-sm text-muted-foreground">
-          En kort rad högst upp i butiken – nyheter, rea eller var ni står och säljer nästa gång.
+          {t("En kort rad högst upp i butiken – nyheter, rea eller var ni står och säljer nästa gång.")}
         </p>
       </div>
 
       {isPlus ? (
         <div className="grid gap-4">
           <div className="grid gap-2">
-            <Label htmlFor="kampanjbanner-text">Text</Label>
+            <Label htmlFor="kampanjbanner-text">{t("Text")}</Label>
             <Input
               id="kampanjbanner-text"
               value={text}
@@ -67,7 +69,7 @@ export function AnnouncementCard({ isPlus, initial }: { isPlus: boolean; initial
               onKeyDown={(e) => {
                 if (e.key === "Enter" && !tooLong && trimmed !== saved) save(text);
               }}
-              placeholder="T.ex. Julrea: 20 % på allt till och med fredag!"
+              placeholder={t("T.ex. Julrea: 20 % på allt till och med fredag!")}
               aria-invalid={error || tooLong ? true : undefined}
               aria-describedby="kampanjbanner-hjalp"
             />
@@ -75,23 +77,23 @@ export function AnnouncementCard({ isPlus, initial }: { isPlus: boolean; initial
               id="kampanjbanner-hjalp"
               className={cn("text-xs", error || tooLong ? "font-medium text-destructive" : "text-muted-foreground")}
             >
-              {error ?? `${trimmed.length} av ${ANNOUNCEMENT_MAX} tecken. Lämna tomt för att inte visa någon banner.`}
+              {error ?? t("{antal} av {max} tecken. Lämna tomt för att inte visa någon banner.", { antal: trimmed.length, max: ANNOUNCEMENT_MAX })}
             </p>
           </div>
           {trimmed && !tooLong && (
             <div className="grid gap-1.5">
-              <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">Förhandsvisning</p>
+              <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">{t("Förhandsvisning")}</p>
               <AnnouncementBanner text={trimmed} />
             </div>
           )}
           <div className="flex flex-wrap gap-2">
             <Button type="button" onClick={() => save(text)} disabled={pending || tooLong || trimmed === saved}>
               {pending ? <LoaderCircle className="animate-spin" /> : <Save />}
-              Spara banner
+              {t("Spara banner")}
             </Button>
             {saved && (
               <Button type="button" variant="ghost" onClick={() => save("")} disabled={pending}>
-                <Trash2 /> Ta bort
+                <Trash2 /> {t("Ta bort")}
               </Button>
             )}
           </div>
@@ -100,12 +102,11 @@ export function AnnouncementCard({ isPlus, initial }: { isPlus: boolean; initial
         <div className="flex flex-col gap-4 rounded-2xl border border-dashed p-5 sm:flex-row sm:items-center sm:justify-between">
           <p className="flex items-start gap-3 text-sm text-muted-foreground">
             <Megaphone className="mt-0.5 size-5 shrink-0 text-sun-strong" aria-hidden />
-            Kampanjbannern ingår i Plus ({PLANS.plus.monthlyPriceSek} kr/mån) tillsammans med fler produkter, statistik och
-            lägre avgift.
+            {t("Kampanjbannern ingår i Plus ({pris} kr/mån) tillsammans med fler produkter, statistik och lägre avgift.", { pris: PLANS.plus.monthlyPriceSek })}
           </p>
           <Button asChild variant="navy" className="shrink-0">
             <Link href="/dashboard/abonnemang">
-              <Sparkles /> Läs om Plus
+              <Sparkles /> {t("Läs om Plus")}
             </Link>
           </Button>
         </div>

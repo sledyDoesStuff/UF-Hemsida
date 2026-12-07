@@ -1,10 +1,11 @@
 "use client";
 
+import { useT } from "@/components/i18n/i18n-provider";
 import * as React from "react";
 import { CircleCheck, LoaderCircle, Truck, XCircle } from "lucide-react";
 import { toast } from "sonner";
 
-import { cancelOrderAction, confirmSwishOrderAction, markOrderShippedAction } from "@/app/dashboard/actions";
+import { cancelOrderAction, confirmSwishOrderAction, markOrderShippedAction } from "@/app/actions/dashboard";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -33,6 +34,7 @@ export function OrderActions({
   totalSek: number;
   swishReference: string | null;
 }) {
+  const t = useT();
   const [pending, setPending] = React.useState<"confirm" | "cancel" | "ship" | null>(null);
   const [confirmOpen, setConfirmOpen] = React.useState(false);
   const [cancelOpen, setCancelOpen] = React.useState(false);
@@ -41,8 +43,8 @@ export function OrderActions({
     setPending(kind);
     const result = await action();
     setPending(null);
-    if (result.ok) toast.success(result.message);
-    else toast.error(result.error);
+    if (result.ok) toast.success(t(result.message ?? ""));
+    else toast.error(t(result.error));
   };
 
   if (status === "pending_swish" && paymentMethod === "swish") {
@@ -50,26 +52,28 @@ export function OrderActions({
       <div className="flex flex-wrap gap-2">
         <Button onClick={() => setConfirmOpen(true)} disabled={pending !== null}>
           {pending === "confirm" ? <LoaderCircle className="animate-spin" /> : <CircleCheck />}
-          Bekräfta mottagen Swish
+          {t("Bekräfta mottagen Swish")}
         </Button>
         <Button variant="outline" onClick={() => setCancelOpen(true)} disabled={pending !== null}>
           {pending === "cancel" ? <LoaderCircle className="animate-spin" /> : <XCircle />}
-          Avbryt / Ej betald
+          {t("Avbryt / Ej betald")}
         </Button>
 
         <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
           <AlertDialogContent>
             <AlertDialogHeader>
-              <AlertDialogTitle>Har ni fått betalningen?</AlertDialogTitle>
+              <AlertDialogTitle>{t("Har ni fått betalningen?")}</AlertDialogTitle>
               <AlertDialogDescription>
-                Kontrollera i Swish-appen att <strong>{formatSek(totalSek)}</strong> har kommit in med meddelandet{" "}
-                <strong>{swishReference}</strong>. Ordern markeras sedan som betald.
+                {t("Kontrollera i Swish-appen att {belopp} har kommit in med meddelandet {ref}. Ordern markeras sedan som betald.", {
+                  belopp: formatSek(totalSek),
+                  ref: swishReference ?? "",
+                })}
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
-              <AlertDialogCancel>Inte än</AlertDialogCancel>
+              <AlertDialogCancel>{t("Inte än")}</AlertDialogCancel>
               <AlertDialogAction onClick={() => run("confirm", () => confirmSwishOrderAction(orderId))}>
-                Ja, bekräfta betalningen
+                {t("Ja, bekräfta betalningen")}
               </AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>
@@ -78,19 +82,18 @@ export function OrderActions({
         <AlertDialog open={cancelOpen} onOpenChange={setCancelOpen}>
           <AlertDialogContent>
             <AlertDialogHeader>
-              <AlertDialogTitle>Avbryta ordern {swishReference}?</AlertDialogTitle>
+              <AlertDialogTitle>{t("Avbryta ordern {ref}?", { ref: swishReference ?? "" })}</AlertDialogTitle>
               <AlertDialogDescription>
-                Gör detta om ingen betalning har kommit in. Ordern markeras som avbruten och de reserverade varorna läggs
-                tillbaka i lagret.
+                {t("Gör detta om ingen betalning har kommit in. Ordern markeras som avbruten och de reserverade varorna läggs tillbaka i lagret.")}
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
-              <AlertDialogCancel>Behåll ordern</AlertDialogCancel>
+              <AlertDialogCancel>{t("Behåll ordern")}</AlertDialogCancel>
               <AlertDialogAction
                 className="bg-destructive text-white hover:bg-destructive/90"
                 onClick={() => run("cancel", () => cancelOrderAction(orderId))}
               >
-                Avbryt ordern
+                {t("Avbryt ordern")}
               </AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>
@@ -103,7 +106,7 @@ export function OrderActions({
     return (
       <Button variant="navy" onClick={() => run("ship", () => markOrderShippedAction(orderId))} disabled={pending !== null}>
         {pending === "ship" ? <LoaderCircle className="animate-spin" /> : <Truck />}
-        Markera som skickad / levererad
+        {t("Markera som skickad / levererad")}
       </Button>
     );
   }

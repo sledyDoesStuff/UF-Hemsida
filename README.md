@@ -35,8 +35,12 @@ npm run dev
 
 Open http://localhost:3000. Without Supabase variables the app runs in **demo mode**:
 
-- In-memory data seeded with six UF companies (`src/lib/demo-data.ts`). It resets when the server restarts.
-- `/logga-in` lists demo owner accounts, or you can create a new UF company to try the onboarding.
+- Data seeded with six UF companies (`src/lib/demo-data.ts`). Locally it lives in memory and resets when the
+  server restarts. **On Netlify it is stored in [Netlify Blobs](https://docs.netlify.com/blobs/)** (store
+  `uf-torget-demo`), so every serverless instance sees the same data. No setup is needed for this.
+  The example companies are re-seeded once a day; companies created by visitors are kept.
+- `/logga-in` lists the six example accounts, or you can create a new UF company to try the onboarding
+  (the browser stays signed in to it for 30 days).
 - Stripe is **simulated** (a fake payment page), also for the registration fee and Plus. Swish works like the real flow.
 
 | Company | Payment setup | Plan |
@@ -135,6 +139,18 @@ from `get_order_public()` for their own Swish order. Both functions are `SECURIT
 on `uf_companies` stays private until it is added to the grant in a migration and to
 `PUBLIC_COMPANY_COLUMNS` in `src/lib/data/mappers.ts`.
 
+## Languages (Swedish / English)
+
+The site is in Swedish by default. Visitors switch language with the globe button in the header, the
+language choice in the mobile menu or in the footer. The choice is saved in the `uf_lang` cookie and the
+URLs stay the same in both languages (the proxy rewrites to `app/[lang]/…`).
+
+- Texts are written in Swedish in the code: `t("Svensk text", { namn })`. The Swedish text is the key.
+- English lives in `src/lib/i18n/en/*.ts`. A missing key falls back to Swedish.
+- Server components use `await getT()`, client components `useT()`, Server Actions and API routes
+  `await getRequestT()`.
+- Content written by the UF companies (pitch, products, messages) is shown as written.
+
 ## Scripts
 
 | Command | What it does |
@@ -154,7 +170,9 @@ src/app/api/             checkout options, Swish orders, Stripe checkout, Connec
 src/lib/plans.ts         prices, plan limits and fees
 src/lib/billing.ts       registration fee and Plus via Stripe (platform account)
 src/components/          ui (shadcn), marketplace, storefront, checkout, dashboard
-src/lib/data/            DataBackend interface + Supabase and in-memory demo implementations
+src/lib/i18n/            language config, t(), English dictionaries
+src/lib/data/            DataBackend interface + Supabase and demo implementations
+                         (demo-store.ts: memory locally, Netlify Blobs on Netlify)
 src/lib/demo-data.ts     seed data shared by demo mode and scripts/seed.ts
 supabase/migrations/     SQL schema, RLS policies and RPCs
 supabase/tests/          PGlite tests for the migrations and the seed data
@@ -165,6 +183,8 @@ supabase/tests/          PGlite tests for the migrations and the seed data
 - Statistics count one visit per shop and one click per product per browser tab and day (no cookies).
   Bots that run JavaScript are counted too.
 - In demo mode a cancelled Plus subscription never reaches its end date (there is no Stripe to end it).
+- Demo mode on Netlify keeps the whole demo database in one blob. It is meant for testing with a handful of
+  people at a time, not for real traffic – connect Supabase for that.
 - Unpaid Swish orders don't expire automatically. The seller cancels them with *Avbryt / Ej betald*.
 - Order creation has no rate limiting. Add it at the edge, for example with Vercel or Cloudflare, before launch.
 - There is no password-reset page yet. Supabase's default e-mail flow can be enabled.

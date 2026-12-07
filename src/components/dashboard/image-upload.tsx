@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/components/i18n/i18n-provider";
 import * as React from "react";
 import { ImagePlus, LoaderCircle, Trash2 } from "lucide-react";
 import { toast } from "sonner";
@@ -135,6 +136,7 @@ export function ImageUpload({
   error?: string;
   className?: string;
 }) {
+  const t = useT();
   const inputRef = React.useRef<HTMLInputElement>(null);
   const [busy, setBusy] = React.useState(false);
   const [dragOver, setDragOver] = React.useState(false);
@@ -142,11 +144,11 @@ export function ImageUpload({
   const handleFile = async (file: File | undefined) => {
     if (!file) return;
     if (!ACCEPT.split(",").includes(file.type)) {
-      toast.error("Använd en bild i formatet JPG, PNG eller WebP.");
+      toast.error(t("Använd en bild i formatet JPG, PNG eller WebP."));
       return;
     }
     if (file.size > MAX_INPUT_BYTES) {
-      toast.error("Bilden är för stor (max 20 MB).");
+      toast.error(t("Bilden är för stor (max 20 MB)."));
       return;
     }
     setBusy(true);
@@ -155,7 +157,7 @@ export function ImageUpload({
       const blob = await compressImage(file, kind, demo);
       onChange(demo ? await blobToDataUrl(blob) : await uploadToStorage(blob, kind));
     } catch (err) {
-      toast.error(err instanceof UploadError ? err.message : "Kunde inte läsa bilden. Prova en annan bild.");
+      toast.error(err instanceof UploadError ? t(err.message) : t("Kunde inte läsa bilden. Prova en annan bild."));
     } finally {
       setBusy(false);
       if (inputRef.current) inputRef.current.value = "";
@@ -194,7 +196,7 @@ export function ImageUpload({
             ) : (
               <span className="flex flex-col items-center gap-1.5">
                 <ImagePlus className="size-6" aria-hidden />
-                {kind === "cover" ? "Dra hit en omslagsbild" : "Dra hit en bild"}
+                {kind === "cover" ? t("Dra hit en omslagsbild") : t("Dra hit en bild")}
               </span>
             )}
           </span>
@@ -204,22 +206,22 @@ export function ImageUpload({
           onClick={() => inputRef.current?.click()}
           disabled={busy}
           className="absolute inset-0 cursor-pointer outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
-          aria-label={value ? `Byt ${label.toLowerCase()}` : `Ladda upp ${label.toLowerCase()}`}
+          aria-label={value ? t("Byt {vad}", { vad: label.toLowerCase() }) : t("Ladda upp {vad}", { vad: label.toLowerCase() })}
         />
         {busy && (
           <span className="absolute inset-0 grid place-items-center bg-background/70">
             <LoaderCircle className="size-6 animate-spin text-brand-strong" aria-hidden />
-            <span className="sr-only">Laddar upp…</span>
+            <span className="sr-only">{t("Laddar upp…")}</span>
           </span>
         )}
       </div>
       <div className="flex flex-wrap items-center gap-1.5">
         <Button type="button" size="sm" variant="outline" onClick={() => inputRef.current?.click()} disabled={busy}>
-          <ImagePlus /> {value ? "Byt bild" : "Välj bild"}
+          <ImagePlus /> {value ? t("Byt bild") : t("Välj bild")}
         </Button>
         {value && (
           <Button type="button" size="sm" variant="ghost" onClick={() => onChange(null)} disabled={busy}>
-            <Trash2 /> Ta bort
+            <Trash2 /> {t("Ta bort")}
           </Button>
         )}
       </div>

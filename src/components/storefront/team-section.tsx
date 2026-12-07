@@ -1,7 +1,10 @@
+"use client";
+
 import Image from "next/image";
 
 import type { TeamMember } from "@/lib/types";
-import { cn } from "@/lib/utils";
+import { cn, isPreoptimizedImage } from "@/lib/utils";
+import { useT } from "@/components/i18n/i18n-provider";
 
 const AVATAR_TONES = [
   "bg-emerald-100 text-emerald-800",
@@ -24,8 +27,9 @@ function memberInitials(name: string) {
 }
 
 export function TeamGrid({ team }: { team: Pick<TeamMember, "id" | "name" | "role" | "avatarUrl">[] }) {
+  const t = useT();
   if (team.length === 0) {
-    return <p className="text-sm text-muted-foreground">Teamet presenterar sig snart.</p>;
+    return <p className="text-sm text-muted-foreground">{t("Teamet presenterar sig snart.")}</p>;
   }
   return (
     <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
@@ -38,7 +42,7 @@ export function TeamGrid({ team }: { team: Pick<TeamMember, "id" | "name" | "rol
             )}
           >
             {member.avatarUrl ? (
-              <Image src={member.avatarUrl} alt="" fill sizes="80px" className="object-cover" />
+              <Image src={member.avatarUrl} alt="" fill sizes="80px" unoptimized={isPreoptimizedImage(member.avatarUrl)} className="object-cover" />
             ) : (
               <span aria-hidden>{memberInitials(member.name)}</span>
             )}
@@ -46,7 +50,7 @@ export function TeamGrid({ team }: { team: Pick<TeamMember, "id" | "name" | "rol
           <span>
             <span className="block font-semibold">{member.name}</span>
             <span className="mt-1 inline-block rounded-full bg-secondary px-2.5 py-0.5 text-xs font-semibold text-secondary-foreground">
-              {member.role}
+              {t(member.role)}
             </span>
           </span>
         </li>

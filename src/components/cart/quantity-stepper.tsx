@@ -5,6 +5,7 @@ import { Minus, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { MAX_LINE_QUANTITY } from "@/lib/cart/store";
 import { cn } from "@/lib/utils";
+import { useT } from "@/components/i18n/i18n-provider";
 
 export function QuantityStepper({
   value,
@@ -23,17 +24,18 @@ export function QuantityStepper({
   min?: number;
 }) {
   const limit = Math.min(max ?? MAX_LINE_QUANTITY, MAX_LINE_QUANTITY);
+  const t = useT();
   return (
     <div
       role="group"
-      aria-label={`Antal ${label}`}
+      aria-label={t("Antal {namn}", { namn: label })}
       className={cn("inline-flex items-center rounded-full border bg-card p-0.5", className)}
     >
       <Button
         type="button"
         variant="ghost"
         size="icon-sm"
-        aria-label={`Minska antal ${label}`}
+        aria-label={t("Minska antal {namn}", { namn: label })}
         onClick={() => onChange(value - 1)}
         disabled={value <= min}
       >
@@ -46,7 +48,7 @@ export function QuantityStepper({
         type="button"
         variant="ghost"
         size="icon-sm"
-        aria-label={`Öka antal ${label}`}
+        aria-label={t("Öka antal {namn}", { namn: label })}
         onClick={() => onChange(value + 1)}
         disabled={value >= limit}
       >

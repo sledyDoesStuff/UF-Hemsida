@@ -5,6 +5,14 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
+/** Where demo mode serves uploaded images from when they are kept in Netlify Blobs. */
+export const DEMO_IMAGE_PATH = "/api/demo-bild/";
+
+/** Demo uploads are already small WebP files – next/image serves them as they are. */
+export function isPreoptimizedImage(src: string): boolean {
+  return src.startsWith("data:") || src.startsWith(DEMO_IMAGE_PATH);
+}
+
 const sekFormatter = new Intl.NumberFormat("sv-SE", { maximumFractionDigits: 0 });
 
 /** 1249 -> "1 249 kr" (med hårt mellanslag som tusentalsavgränsare). */
@@ -12,28 +20,32 @@ export function formatSek(amount: number): string {
   return `${sekFormatter.format(amount)} kr`;
 }
 
-const dateTimeFormatter = new Intl.DateTimeFormat("sv-SE", {
-  day: "numeric",
-  month: "short",
-  hour: "2-digit",
-  minute: "2-digit",
-  timeZone: "Europe/Stockholm",
-});
+type DateLocale = "sv" | "en";
+const DATE_TAGS: Record<DateLocale, string> = { sv: "sv-SE", en: "en-GB" };
 
-const dateFormatter = new Intl.DateTimeFormat("sv-SE", {
-  day: "numeric",
-  month: "long",
-  year: "numeric",
-  timeZone: "Europe/Stockholm",
-});
+const dateTimeFormatters = {} as Record<DateLocale, Intl.DateTimeFormat>;
+const dateFormatters = {} as Record<DateLocale, Intl.DateTimeFormat>;
 
 /** Formaterar alltid i svensk tid så att server och klient ger samma text. */
-export function formatDateTime(iso: string): string {
-  return dateTimeFormatter.format(new Date(iso));
+export function formatDateTime(iso: string, locale: DateLocale = "sv"): string {
+  dateTimeFormatters[locale] ??= new Intl.DateTimeFormat(DATE_TAGS[locale], {
+    day: "numeric",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone: "Europe/Stockholm",
+  });
+  return dateTimeFormatters[locale].format(new Date(iso));
 }
 
-export function formatDate(iso: string): string {
-  return dateFormatter.format(new Date(iso));
+export function formatDate(iso: string, locale: DateLocale = "sv"): string {
+  dateFormatters[locale] ??= new Intl.DateTimeFormat(DATE_TAGS[locale], {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "Europe/Stockholm",
+  });
+  return dateFormatters[locale].format(new Date(iso));
 }
 
 export function initials(name: string): string {

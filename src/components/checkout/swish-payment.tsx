@@ -8,6 +8,7 @@ import { CircleCheck, Clock, LoaderCircle, PartyPopper, ScanLine, Smartphone, Tr
 import { toast } from "sonner";
 
 import { CopyButton } from "@/components/checkout/copy-button";
+import { useT } from "@/components/i18n/i18n-provider";
 import { Button } from "@/components/ui/button";
 import { formatSwishNumber, swishAppUrl, swishDigits, swishQrPayload } from "@/lib/swish";
 import type { PublicOrder } from "@/lib/types";
@@ -46,6 +47,7 @@ export function SwishPayment({ order }: { order: PublicOrder }) {
   const router = useRouter();
   const [confirming, setConfirming] = React.useState(false);
   const [confirmed, setConfirmed] = React.useState(Boolean(order.buyerConfirmedAt));
+  const t = useT();
 
   const number = order.company.swishNumber;
   const reference = order.swishReference;
@@ -55,8 +57,8 @@ export function SwishPayment({ order }: { order: PublicOrder }) {
       <StatusPanel
         icon={<CircleCheck className="size-8" aria-hidden />}
         tone="success"
-        title="Betalningen är bekräftad!"
-        text={`${order.company.name} har tagit emot din Swish-betalning. ${order.status === "shipped" ? "Ordern är skickad." : "De hör av sig om leveransen."}`}
+        title={t("Betalningen är bekräftad!")}
+        text={`${t("{namn} har tagit emot din Swish-betalning.", { namn: order.company.name })} ${order.status === "shipped" ? t("Ordern är skickad.") : t("De hör av sig om leveransen.")}`}
         reference={reference}
       />
     );
@@ -67,8 +69,12 @@ export function SwishPayment({ order }: { order: PublicOrder }) {
       <StatusPanel
         icon={<TriangleAlert className="size-8" aria-hidden />}
         tone="danger"
-        title="Ordern är avbruten"
-        text={`${order.company.name} har avbrutit ordern, t.ex. för att ingen betalning kom in. Har du redan swishat? Kontakta UF-företaget${order.company.contactEmail ? ` på ${order.company.contactEmail}` : ""}.`}
+        title={t("Ordern är avbruten")}
+        text={
+          order.company.contactEmail
+            ? t("{namn} har avbrutit ordern, t.ex. för att ingen betalning kom in. Har du redan swishat? Kontakta UF-företaget på {epost}.", { namn: order.company.name, epost: order.company.contactEmail })
+            : t("{namn} har avbrutit ordern, t.ex. för att ingen betalning kom in. Har du redan swishat? Kontakta UF-företaget.", { namn: order.company.name })
+        }
         reference={reference}
       />
     );
@@ -79,8 +85,8 @@ export function SwishPayment({ order }: { order: PublicOrder }) {
       <StatusPanel
         icon={<TriangleAlert className="size-8" aria-hidden />}
         tone="danger"
-        title="Swish-uppgifterna saknas"
-        text="UF-företaget har ändrat sina Swish-inställningar. Kontakta dem så hjälper de dig att slutföra köpet."
+        title={t("Swish-uppgifterna saknas")}
+        text={t("UF-företaget har ändrat sina Swish-inställningar. Kontakta dem så hjälper de dig att slutföra köpet.")}
         reference={reference}
       />
     );
@@ -91,12 +97,12 @@ export function SwishPayment({ order }: { order: PublicOrder }) {
       <StatusPanel
         icon={<PartyPopper className="size-8" aria-hidden />}
         tone="success"
-        title="Tack! Vi har meddelat UF-företaget"
-        text={`${order.company.name} kontrollerar sin Swish och bekräftar betalningen. Du får besked via e-post. Spara gärna referensen.`}
+        title={t("Tack! Vi har meddelat UF-företaget")}
+        text={t("{namn} kontrollerar sin Swish och bekräftar betalningen. Du får besked via e-post. Spara gärna referensen.", { namn: order.company.name })}
         reference={reference}
         footer={
           <p className="inline-flex items-center gap-1.5 text-sm text-muted-foreground">
-            <Clock className="size-4" aria-hidden /> Status: Väntar på bekräftelse från {order.company.name}
+            <Clock className="size-4" aria-hidden /> {t("Status: Väntar på bekräftelse från {namn}", { namn: order.company.name })}
           </p>
         }
       />
@@ -111,7 +117,7 @@ export function SwishPayment({ order }: { order: PublicOrder }) {
       setConfirmed(true);
       router.refresh();
     } catch {
-      toast.error("Kunde inte skicka bekräftelsen. Försök igen.");
+      toast.error(t("Kunde inte skicka bekräftelsen. Försök igen."));
     } finally {
       setConfirming(false);
     }
@@ -121,26 +127,26 @@ export function SwishPayment({ order }: { order: PublicOrder }) {
     <div className="grid gap-6 rounded-3xl border bg-card p-6 sm:p-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">Betala med Swish</h1>
-          <p className="mt-1 text-sm text-muted-foreground">Ordern är reserverad hos {order.company.name}.</p>
+          <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">{t("Betala med Swish")}</h1>
+          <p className="mt-1 text-sm text-muted-foreground">{t("Ordern är reserverad hos {namn}.", { namn: order.company.name })}</p>
         </div>
         <span className="inline-flex items-center gap-1.5 rounded-full bg-sun-soft px-3 py-1 text-xs font-semibold text-sun-strong">
-          <Clock className="size-3.5" aria-hidden /> Väntar på betalning
+          <Clock className="size-3.5" aria-hidden /> {t("Väntar på betalning")}
         </span>
       </div>
 
       <div className="grid gap-6 md:grid-cols-[1fr_auto] md:items-start">
         <div className="grid gap-3">
-          <Row label="Belopp" value={formatSek(order.totalSek)} copyValue={String(order.totalSek)} copyLabel="beloppet" />
+          <Row label={t("Belopp")} value={formatSek(order.totalSek)} copyValue={String(order.totalSek)} copyLabel={t("beloppet")} />
           <Row
-            label="Swish-nummer"
+            label={t("Swish-nummer")}
             value={formatSwishNumber(number)}
             copyValue={swishDigits(number)}
-            copyLabel="Swish-numret"
+            copyLabel={t("Swish-numret")}
             hint={
               order.company.swishRecipientName && (
                 <>
-                  Mottagare i Swish-appen: <strong className="text-foreground">{order.company.swishRecipientName}</strong>
+                  {t("Mottagare i Swish-appen:")} <strong className="text-foreground">{order.company.swishRecipientName}</strong>
                 </>
               )
             }
@@ -149,16 +155,15 @@ export function SwishPayment({ order }: { order: PublicOrder }) {
             highlight
             label={
               <span className="inline-flex items-center gap-1 text-sun-strong">
-                <TriangleAlert className="size-3.5" aria-hidden /> Meddelande (Viktigt!)
+                <TriangleAlert className="size-3.5" aria-hidden /> {t("Meddelande (Viktigt!)")}
               </span>
             }
             value={reference}
             copyValue={reference}
-            copyLabel="referensen"
+            copyLabel={t("referensen")}
             hint={
               <span className="text-amber-900">
-                Skriv exakt <strong>{reference}</strong> som meddelande i Swish – annars kan UF-företaget inte koppla
-                betalningen till din order.
+                {t("Skriv exakt {ref} som meddelande i Swish – annars kan UF-företaget inte koppla betalningen till din order.", { ref: reference })}
               </span>
             }
           />
@@ -171,18 +176,18 @@ export function SwishPayment({ order }: { order: PublicOrder }) {
               size={200}
               level="M"
               marginSize={1}
-              title={`Swish-QR: ${formatSek(order.totalSek)} till ${formatSwishNumber(number)}, meddelande ${reference}`}
+              title={t("Swish-QR: {pris} till {nummer}, meddelande {ref}", { pris: formatSek(order.totalSek), nummer: formatSwishNumber(number), ref: reference })}
             />
           </div>
           <p className="inline-flex items-center gap-1.5 text-sm font-semibold">
-            <ScanLine className="size-4 text-sun-strong" aria-hidden /> Skanna med Swish-appen
+            <ScanLine className="size-4 text-sun-strong" aria-hidden /> {t("Skanna med Swish-appen")}
           </p>
           <p className="max-w-[14rem] text-xs text-muted-foreground">
-            Belopp, nummer och meddelande fylls i automatiskt.
+            {t("Belopp, nummer och meddelande fylls i automatiskt.")}
           </p>
           <Button asChild variant="outline" size="sm" className="md:hidden">
             <a href={swishAppUrl(number, order.totalSek, reference)}>
-              <Smartphone /> Öppna Swish
+              <Smartphone /> {t("Öppna Swish")}
             </a>
           </Button>
         </div>
@@ -190,19 +195,19 @@ export function SwishPayment({ order }: { order: PublicOrder }) {
 
       <ol className="grid gap-2 rounded-2xl bg-secondary/60 p-4 text-sm sm:grid-cols-3">
         <li>
-          <strong>1.</strong> Skanna QR-koden eller fyll i uppgifterna i Swish.
+          <strong>1.</strong> {t("Skanna QR-koden eller fyll i uppgifterna i Swish.")}
         </li>
         <li>
-          <strong>2.</strong> Kontrollera belopp och meddelande <strong>{reference}</strong>.
+          <strong>2.</strong> {t("Kontrollera belopp och meddelande {ref}.", { ref: reference })}
         </li>
         <li>
-          <strong>3.</strong> Godkänn i Swish och tryck på knappen nedan.
+          <strong>3.</strong> {t("Godkänn i Swish och tryck på knappen nedan.")}
         </li>
       </ol>
 
       <Button size="xl" variant="amber" onClick={onConfirm} disabled={confirming} className="w-full">
         {confirming ? <LoaderCircle className="animate-spin" /> : <CircleCheck />}
-        Jag har swishat
+        {t("Jag har swishat")}
       </Button>
     </div>
   );
@@ -223,6 +228,7 @@ function StatusPanel({
   reference: string | null;
   footer?: React.ReactNode;
 }) {
+  const t = useT();
   return (
     <div className="flex flex-col items-center gap-4 rounded-3xl border bg-card p-8 text-center sm:p-12">
       <span
@@ -237,11 +243,11 @@ function StatusPanel({
       <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">{title}</h1>
       <p className="max-w-md text-muted-foreground">{text}</p>
       {reference && (
-        <p className="rounded-full bg-sun-soft px-4 py-1.5 text-sm font-semibold text-sun-strong">Referens: {reference}</p>
+        <p className="rounded-full bg-sun-soft px-4 py-1.5 text-sm font-semibold text-sun-strong">{t("Referens: {ref}", { ref: reference })}</p>
       )}
       {footer}
       <Button asChild variant="outline" className="mt-2">
-        <Link href="/utforska">Fortsätt handla</Link>
+        <Link href="/utforska">{t("Fortsätt handla")}</Link>
       </Button>
     </div>
   );

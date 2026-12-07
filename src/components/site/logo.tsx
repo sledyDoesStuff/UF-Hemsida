@@ -1,5 +1,8 @@
+"use client";
+
 import Link from "next/link";
 
+import { useT } from "@/components/i18n/i18n-provider";
 import { cn } from "@/lib/utils";
 
 export function LogoMark({ className }: { className?: string }) {
@@ -14,11 +17,12 @@ export function LogoMark({ className }: { className?: string }) {
 }
 
 export function Logo({ className, inverted = false }: { className?: string; inverted?: boolean }) {
+  const t = useT();
   return (
     <Link
       href="/"
       className={cn("flex items-center gap-2.5 rounded-xl outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50", className)}
-      aria-label="UF-Torget – till startsidan"
+      aria-label={t("UF-Torget – till startsidan")}
     >
       <LogoMark />
       <span className={cn("text-lg font-extrabold tracking-tight", inverted ? "text-white" : "text-foreground")}>

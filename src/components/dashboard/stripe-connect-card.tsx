@@ -1,10 +1,11 @@
 "use client";
 
+import { useT } from "@/components/i18n/i18n-provider";
 import * as React from "react";
 import { ArrowRight, Check, CreditCard, FlaskConical, LoaderCircle, RefreshCw, TriangleAlert } from "lucide-react";
 import { toast } from "sonner";
 
-import { refreshStripeStatusAction, simulateStripeApprovalAction } from "@/app/dashboard/actions";
+import { refreshStripeStatusAction, simulateStripeApprovalAction } from "@/app/actions/dashboard";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -36,6 +37,7 @@ export function StripeConnectCard({
   /** UF-Torget's share of card/Klarna sales on the company's plan. */
   cardFeePercent: number;
 }) {
+  const t = useT();
   const [pending, setPending] = React.useState<"connect" | "refresh" | "simulate" | null>(null);
   const badge = placeholder ? STATUS_BADGE.not_connected : STATUS_BADGE[status];
 
@@ -50,7 +52,7 @@ export function StripeConnectCard({
       // Leave the spinner on while the browser navigates to Stripe.
       window.location.assign(body.url);
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Kunde inte starta kopplingen till Stripe.");
+      toast.error(t(error instanceof Error ? error.message : "Kunde inte starta kopplingen till Stripe."));
       setPending(null);
     }
   };
@@ -59,8 +61,8 @@ export function StripeConnectCard({
     setPending(kind);
     const result = await action();
     setPending(null);
-    if (result.ok) toast.success(result.message);
-    else toast.error(result.error);
+    if (result.ok) toast.success(t(result.message ?? ""));
+    else toast.error(t(result.error));
   };
 
   const busy = pending !== null;
@@ -74,9 +76,9 @@ export function StripeConnectCard({
             <CreditCard className="size-5" aria-hidden />
           </span>
           <div>
-            <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">Alternativ 1</p>
+            <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">{t("Alternativ 1")}</p>
             <h3 id="stripe-rubrik" className="text-lg font-bold tracking-tight">
-              Stripe Connect – Kort &amp; Klarna
+              {t("Stripe Connect – Kort & Klarna")}
             </h3>
           </div>
         </div>
@@ -86,8 +88,7 @@ export function StripeConnectCard({
       </div>
 
       <p className="mt-4 text-muted-foreground">
-        Automatiska onlinebetalningar. Kunden betalar med kort eller Klarna direkt till ert eget Stripe-konto, och
-        pengarna betalas ut till ert bankkonto.
+        {t("Automatiska onlinebetalningar. Kunden betalar med kort eller Klarna direkt till ert eget Stripe-konto, och pengarna betalas ut till ert bankkonto.")}
       </p>
       <ul className="mt-4 grid gap-2 text-sm">
         {[
@@ -96,47 +97,46 @@ export function StripeConnectCard({
           "Utbetalning direkt till ert bankkonto",
         ].map((point) => (
           <li key={point} className="flex items-start gap-2">
-            <Check className="mt-0.5 size-4 shrink-0 text-brand-strong" aria-hidden /> {point}
+            <Check className="mt-0.5 size-4 shrink-0 text-brand-strong" aria-hidden /> {t(point)}
           </li>
         ))}
       </ul>
 
       <p className="mt-4 rounded-2xl bg-secondary/60 p-4 text-sm text-muted-foreground">
-        <strong className="text-foreground">Avgifter:</strong> Stripes ordinarie avgift dras från varje betalning på ert
-        Stripe-konto (ni betalar den själva), och UF-Torget tar {cardFeePercent} %.{" "}
-        {cardFeePercent > 2 ? "Med Plus är UF-Torgets del bara 2 %." : null}
+        <strong className="text-foreground">{t("Avgifter:")}</strong>{" "}
+        {t("Stripes ordinarie avgift dras från varje betalning på ert Stripe-konto (ni betalar den själva), och UF-Torget tar {procent} %.", { procent: cardFeePercent })}{" "}
+        {cardFeePercent > 2 ? t("Med Plus är UF-Torgets del bara 2 %.") : null}
       </p>
 
       <Alert variant="warning" className="mt-5">
         <TriangleAlert aria-hidden />
         <AlertDescription>
           <p>
-            För att använda Stripe måste kontoinnehavaren vara 18 år (t.ex. en myndig teammedlem eller målsman). Under
-            18? Aktivera Swish nedan!
+            {t("För att använda Stripe måste kontoinnehavaren vara 18 år (t.ex. en myndig teammedlem eller målsman). Under 18? Aktivera Swish nedan!")}
           </p>
         </AlertDescription>
       </Alert>
 
       {placeholder && (
         <p className="mt-4 rounded-2xl bg-secondary/60 p-4 text-sm text-muted-foreground">
-          Butiken har ett exempelkonto från testdatan. Koppla ett riktigt Stripe-konto för att ta emot kortbetalningar.
+          {t("Butiken har ett exempelkonto från testdatan. Koppla ett riktigt Stripe-konto för att ta emot kortbetalningar.")}
         </p>
       )}
       {!placeholder && status === "pending" && (
         <p className="mt-4 rounded-2xl bg-sun-soft/60 p-4 text-sm text-amber-900">
           {detailsSubmitted
-            ? "Stripe granskar era uppgifter. Det brukar gå snabbt – kort och Klarna visas i kassan så fort kontot är godkänt."
-            : "Verifieringen hos Stripe är inte klar. Fortsätt där ni slutade för att aktivera kortbetalningar."}
+            ? t("Stripe granskar era uppgifter. Det brukar gå snabbt – kort och Klarna visas i kassan så fort kontot är godkänt.")
+            : t("Verifieringen hos Stripe är inte klar. Fortsätt där ni slutade för att aktivera kortbetalningar.")}
         </p>
       )}
       {!placeholder && status === "active" && (
         <p className="mt-4 rounded-2xl bg-brand-soft/70 p-4 text-sm text-emerald-900">
-          Klart! Kunderna kan betala med kort och Klarna i er kassa.
+          {t("Klart! Kunderna kan betala med kort och Klarna i er kassa.")}
         </p>
       )}
       {!available && (
         <p className="mt-4 rounded-2xl bg-secondary/60 p-4 text-sm text-muted-foreground">
-          Kortbetalningar är inte aktiverade på den här installationen av UF-Torget ännu. Använd Swish så länge.
+          {t("Kortbetalningar är inte aktiverade på den här installationen av UF-Torget ännu. Använd Swish så länge.")}
         </p>
       )}
 
@@ -144,19 +144,19 @@ export function StripeConnectCard({
         {showConnect && (
           <Button size="lg" onClick={connect} disabled={busy || !available}>
             {pending === "connect" ? <LoaderCircle className="animate-spin" /> : <CreditCard />}
-            Koppla Stripe-konto
+            {t("Koppla Stripe-konto")}
           </Button>
         )}
         {!showConnect && status === "pending" && !detailsSubmitted && (
           <Button size="lg" onClick={connect} disabled={busy || !available}>
             {pending === "connect" ? <LoaderCircle className="animate-spin" /> : <ArrowRight />}
-            Fortsätt verifieringen hos Stripe
+            {t("Fortsätt verifieringen hos Stripe")}
           </Button>
         )}
         {!showConnect && !simulated && (
           <Button variant="outline" size="lg" onClick={() => runAction("refresh", refreshStripeStatusAction)} disabled={busy}>
             {pending === "refresh" ? <LoaderCircle className="animate-spin" /> : <RefreshCw />}
-            Uppdatera status
+            {t("Uppdatera status")}
           </Button>
         )}
         {simulated && status === "pending" && (
@@ -167,7 +167,7 @@ export function StripeConnectCard({
             disabled={busy}
           >
             {pending === "simulate" ? <LoaderCircle className="animate-spin" /> : <FlaskConical />}
-            Simulera godkännande (demo)
+            {t("Simulera godkännande (demo)")}
           </Button>
         )}
       </div>

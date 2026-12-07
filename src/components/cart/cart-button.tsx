@@ -3,18 +3,20 @@
 import { ShoppingBag } from "lucide-react";
 
 import { useCart } from "@/components/cart/cart-provider";
+import { useT } from "@/components/i18n/i18n-provider";
 import { Button } from "@/components/ui/button";
 
 export function CartButton() {
   const { count, ready, setOpen } = useCart();
   const visibleCount = ready ? count : 0;
+  const t = useT();
   return (
     <Button
       variant="ghost"
       size="icon"
       className="relative"
       onClick={() => setOpen(true)}
-      aria-label={visibleCount > 0 ? `Varukorg, ${visibleCount} varor` : "Varukorg"}
+      aria-label={visibleCount > 0 ? t("Varukorg, {antal} varor", { antal: visibleCount }) : t("Varukorg")}
     >
       <ShoppingBag className="size-5" />
       {visibleCount > 0 && (

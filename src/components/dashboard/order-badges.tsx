@@ -1,3 +1,4 @@
+import { getT } from "@/lib/i18n/server";
 import { CircleCheck, Clock, CreditCard, Smartphone, Truck, XCircle } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
@@ -5,17 +6,18 @@ import { ORDER_STATUS_LABEL } from "@/lib/constants";
 import type { Order, OrderStatus } from "@/lib/types";
 
 /** Green "Stripe" (auto-verified) or amber "Swish (Ref: UF-9274)". */
-export function PaymentMethodBadge({ order }: { order: Pick<Order, "paymentMethod" | "swishReference"> }) {
+export async function PaymentMethodBadge({ order }: { order: Pick<Order, "paymentMethod" | "swishReference"> }) {
+  const t = await getT();
   if (order.paymentMethod === "stripe") {
     return (
-      <Badge variant="emerald" title="Kort/Klarna – betalningen verifieras automatiskt av Stripe">
+      <Badge variant="emerald" title={t("Kort/Klarna – betalningen verifieras automatiskt av Stripe")}>
         <CreditCard /> Stripe
       </Badge>
     );
   }
   return (
-    <Badge variant="amber" title="Swish – bekräfta manuellt när pengarna kommit in">
-      <Smartphone /> Swish (Ref: {order.swishReference})
+    <Badge variant="amber" title={t("Swish – bekräfta manuellt när pengarna kommit in")}>
+      <Smartphone /> {t("Swish (Ref: {ref})", { ref: order.swishReference ?? "" })}
     </Badge>
   );
 }
@@ -28,11 +30,12 @@ const STATUS_STYLE: Record<OrderStatus, { variant: "amber" | "emerald" | "navy" 
   cancelled: { variant: "muted", icon: XCircle },
 };
 
-export function OrderStatusBadge({ status }: { status: OrderStatus }) {
+export async function OrderStatusBadge({ status }: { status: OrderStatus }) {
+  const t = await getT();
   const { variant, icon: Icon } = STATUS_STYLE[status];
   return (
     <Badge variant={variant}>
-      <Icon /> {ORDER_STATUS_LABEL[status]}
+      <Icon /> {t(ORDER_STATUS_LABEL[status])}
     </Badge>
   );
 }

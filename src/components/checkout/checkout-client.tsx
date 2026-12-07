@@ -23,6 +23,7 @@ import { toast } from "sonner";
 import { useCart } from "@/components/cart/cart-provider";
 import { QuantityStepper } from "@/components/cart/quantity-stepper";
 import { Field } from "@/components/form-field";
+import { useT } from "@/components/i18n/i18n-provider";
 import { CompanyLogo } from "@/components/marketplace/media-image";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -32,7 +33,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { cartStore } from "@/lib/cart/store";
 import type { CheckoutInfo, DeliveryMethod, PaymentMethod } from "@/lib/types";
-import { cn, formatSek } from "@/lib/utils";
+import { cn, formatSek, isPreoptimizedImage } from "@/lib/utils";
 import { checkoutRequestSchema, fieldErrors } from "@/lib/validation";
 
 interface CustomerState {
@@ -67,6 +68,7 @@ export function CheckoutClient({ demo }: { demo: boolean }) {
   const searchParams = useSearchParams();
   const { cart, ready, subtotal, setQuantity, removeItem, clear } = useCart();
   const companyId = cart.company?.id ?? null;
+  const t = useT();
 
   const [options, setOptions] = React.useState<CheckoutInfo | null>(null);
   const [loadError, setLoadError] = React.useState<string | null>(null);
@@ -83,7 +85,7 @@ export function CheckoutClient({ demo }: { demo: boolean }) {
     fetch(`/api/checkout/options?companyId=${companyId}`, { cache: "no-store" })
       .then(async (res) => {
         const body = await res.json().catch(() => ({}));
-        if (!res.ok) throw new Error(body.error ?? "Kunde inte ladda kassan.");
+        if (!res.ok) throw new Error(t(body.error ?? "Kunde inte ladda kassan."));
         return body as CheckoutInfo;
       })
       .then((info) => {
@@ -91,7 +93,7 @@ export function CheckoutClient({ demo }: { demo: boolean }) {
         setOptions(info);
         setLoadError(null);
         if (cartStore.sync(info.products)) {
-          toast.info("Varukorgen har uppdaterats med aktuella priser och lagersaldon.");
+          toast.info(t("Varukorgen har uppdaterats med aktuella priser och lagersaldon."));
         }
       })
       .catch((error: Error) => {
@@ -100,7 +102,7 @@ export function CheckoutClient({ demo }: { demo: boolean }) {
     return () => {
       active = false;
     };
-  }, [companyId, reloadKey]);
+  }, [companyId, reloadKey, t]);
 
   // Back from Stripe Checkout via "Tillbaka": release the reserved stock right away.
   const cancelledOrderId = searchParams.get("avbruten");
@@ -113,9 +115,9 @@ export function CheckoutClient({ demo }: { demo: boolean }) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ orderId: cancelledOrderId }),
     }).catch(() => undefined);
-    toast.info("Betalningen avbröts – din varukorg finns kvar.");
+    toast.info(t("Betalningen avbröts – din varukorg finns kvar."));
     router.replace("/kassa", { scroll: false });
-  }, [cancelledOrderId, router]);
+  }, [cancelledOrderId, router, t]);
 
   if (!ready) return <CheckoutSkeleton />;
 
@@ -125,11 +127,11 @@ export function CheckoutClient({ demo }: { demo: boolean }) {
         <span className="flex size-16 items-center justify-center rounded-full bg-brand-soft text-brand-strong">
           <ShoppingBag className="size-7" aria-hidden />
         </span>
-        <h2 className="text-xl font-bold">Varukorgen är tom</h2>
-        <p className="text-sm text-muted-foreground">Lägg till något från ett UF-företag först – sedan ses vi här igen.</p>
+        <h2 className="text-xl font-bold">{t("Varukorgen är tom")}</h2>
+        <p className="text-sm text-muted-foreground">{t("Lägg till något från ett UF-företag först – sedan ses vi här igen.")}</p>
         <Button asChild size="lg">
           <Link href="/utforska">
-            Utforska UF-företag <ArrowRight />
+            {t("Utforska UF-företag")} <ArrowRight />
           </Link>
         </Button>
       </div>
@@ -153,7 +155,8 @@ export function CheckoutClient({ demo }: { demo: boolean }) {
       : acceptsSwish
         ? "swish"
         : null;
-  const labels = bothMethods ? PAYMENT_LABEL.both : PAYMENT_LABEL.single;
+  const labelSet = bothMethods ? PAYMENT_LABEL.both : PAYMENT_LABEL.single;
+  const labels = { stripe: t(labelSet.stripe), swish: t(labelSet.swish) };
 
   const update = (patch: Partial<CustomerState>) => {
     setCustomer((current) => ({ ...current, ...patch }));
@@ -176,7 +179,7 @@ export function CheckoutClient({ demo }: { demo: boolean }) {
     const parsed = checkoutRequestSchema.safeParse(request);
     if (!parsed.success) {
       setErrors(fieldErrors(parsed.error));
-      toast.error("Kontrollera dina uppgifter.");
+      toast.error(t("Kontrollera dina uppgifter."));
       document.querySelector<HTMLElement>("[aria-invalid=true]")?.focus();
       return;
     }
@@ -191,7 +194,7 @@ export function CheckoutClient({ demo }: { demo: boolean }) {
       const body = await res.json().catch(() => ({}));
       if (!res.ok) {
         if (body.fieldErrors) setErrors(body.fieldErrors);
-        toast.error(body.error ?? "Något gick fel. Försök igen.");
+        toast.error(t(body.error ?? "Något gick fel. Försök igen."));
         if (res.status === 409 || res.status === 404) setReloadKey((k) => k + 1);
         setSubmitting(false);
         return;
@@ -204,7 +207,7 @@ export function CheckoutClient({ demo }: { demo: boolean }) {
         window.location.assign(body.url);
       }
     } catch {
-      toast.error("Kunde inte nå servern. Kontrollera din uppkoppling och försök igen.");
+      toast.error(t("Kunde inte nå servern. Kontrollera din uppkoppling och försök igen."));
       setSubmitting(false);
     }
   };
@@ -215,20 +218,20 @@ export function CheckoutClient({ demo }: { demo: boolean }) {
         {demo && (
           <Alert variant="warning">
             <Info />
-            <AlertTitle>Demoläge</AlertTitle>
+            <AlertTitle>{t("Demoläge")}</AlertTitle>
             <AlertDescription>
-              Kortbetalningen simuleras och Swish-numren är påhittade – skicka inga riktiga pengar.
+              {t("Kortbetalningen simuleras och Swish-numren är påhittade – skicka inga riktiga pengar.")}
             </AlertDescription>
           </Alert>
         )}
         {loadError && (
           <Alert variant="destructive">
             <Info />
-            <AlertTitle>Kassan kunde inte laddas</AlertTitle>
+            <AlertTitle>{t("Kassan kunde inte laddas")}</AlertTitle>
             <AlertDescription>
               {loadError}{" "}
               <button type="button" className="font-semibold underline" onClick={() => setReloadKey((k) => k + 1)}>
-                Försök igen
+                {t("Försök igen")}
               </button>
             </AlertDescription>
           </Alert>
@@ -236,8 +239,8 @@ export function CheckoutClient({ demo }: { demo: boolean }) {
 
         {/* 1. Kontaktuppgifter */}
         <fieldset className="grid gap-4 rounded-3xl border bg-card p-6">
-          <legend className="sr-only">Dina uppgifter</legend>
-          <h2 className="text-lg font-bold">1. Dina uppgifter</h2>
+          <legend className="sr-only">{t("Dina uppgifter")}</legend>
+          <h2 className="text-lg font-bold">1. {t("Dina uppgifter")}</h2>
           <div className="grid gap-4 sm:grid-cols-2">
             <Field id="kassa-namn" label="Namn" error={errors["customer.name"]}>
               <Input value={customer.name} onChange={(e) => update({ name: e.target.value })} autoComplete="name" />
@@ -264,30 +267,30 @@ export function CheckoutClient({ demo }: { demo: boolean }) {
 
         {/* 2. Leverans */}
         <fieldset className="grid gap-4 rounded-3xl border bg-card p-6">
-          <legend className="sr-only">Leverans</legend>
-          <h2 className="text-lg font-bold">2. Leverans</h2>
+          <legend className="sr-only">{t("Leverans")}</legend>
+          <h2 className="text-lg font-bold">2. {t("Leverans")}</h2>
           {hasPhysical ? (
             <>
               <RadioGroup
                 value={customer.deliveryMethod}
                 onValueChange={(value) => update({ deliveryMethod: value as DeliveryMethod })}
                 className="grid gap-3 sm:grid-cols-2"
-                aria-label="Leveranssätt"
+                aria-label={t("Leveranssätt")}
               >
                 <ChoiceCard value="shipping" id="leverans-frakt" active={customer.deliveryMethod === "shipping"}>
                   <Truck className="size-5 text-brand-strong" aria-hidden />
                   <span className="grid">
-                    <span className="font-semibold">Hemleverans</span>
+                    <span className="font-semibold">{t("Hemleverans")}</span>
                     <span className="text-xs text-muted-foreground">
-                      {info ? `${formatSek(info.company.shippingFeeSek)} · skickas av UF-företaget` : "Frakt enligt butiken"}
+                      {info ? t("{pris} · skickas av UF-företaget", { pris: formatSek(info.company.shippingFeeSek) }) : t("Frakt enligt butiken")}
                     </span>
                   </span>
                 </ChoiceCard>
                 <ChoiceCard value="pickup" id="leverans-hamta" active={customer.deliveryMethod === "pickup"}>
                   <Store className="size-5 text-brand-strong" aria-hidden />
                   <span className="grid">
-                    <span className="font-semibold">Hämta själv</span>
-                    <span className="text-xs text-muted-foreground">0 kr · vi kommer överens om plats</span>
+                    <span className="font-semibold">{t("Hämta själv")}</span>
+                    <span className="text-xs text-muted-foreground">{t("0 kr · vi kommer överens om plats")}</span>
                   </span>
                 </ChoiceCard>
               </RadioGroup>
@@ -322,7 +325,7 @@ export function CheckoutClient({ demo }: { demo: boolean }) {
           ) : (
             <p className="flex items-start gap-2 rounded-2xl bg-secondary/60 p-4 text-sm">
               <Wrench className="mt-0.5 size-4 shrink-0 text-brand-strong" aria-hidden />
-              Du beställer tjänster – UF-företaget kontaktar dig för att boka tid och plats. Ingen frakt.
+              {t("Du beställer tjänster – UF-företaget kontaktar dig för att boka tid och plats. Ingen frakt.")}
             </p>
           )}
           <Field id="kassa-meddelande" label="Meddelande till UF-företaget" optional error={errors["customer.note"]}>
@@ -330,28 +333,28 @@ export function CheckoutClient({ demo }: { demo: boolean }) {
               rows={3}
               value={customer.note}
               onChange={(e) => update({ note: e.target.value })}
-              placeholder="T.ex. önskad upphämtningsdag eller storlek"
+              placeholder={t("T.ex. önskad upphämtningsdag eller storlek")}
             />
           </Field>
         </fieldset>
 
         {/* 3. Betalning */}
         <fieldset className="grid gap-4 rounded-3xl border bg-card p-6">
-          <legend className="sr-only">Betalning</legend>
-          <h2 className="text-lg font-bold">3. Betalning</h2>
+          <legend className="sr-only">{t("Betalning")}</legend>
+          <h2 className="text-lg font-bold">3. {t("Betalning")}</h2>
           {!info && !loadError ? (
             <Skeleton className="h-20 rounded-2xl" />
           ) : !method ? (
             <div className="flex items-start gap-3 rounded-2xl border border-amber-200 bg-sun-soft p-4 text-sm text-amber-900">
               <Store className="mt-0.5 size-5 shrink-0" aria-hidden />
               <div>
-                <p className="font-semibold">Butiken förbereder sina betalningsalternativ</p>
+                <p className="font-semibold">{t("Butiken förbereder sina betalningsalternativ")}</p>
                 <p className="mt-1">
-                  Det går inte att beställa från {store.name} ännu.{" "}
+                  {t("Det går inte att beställa från {namn} ännu.", { namn: store.name })}{" "}
                   <Link href={`/uf/${store.slug}`} className="font-semibold underline">
-                    Skicka ett meddelande
+                    {t("Skicka ett meddelande")}
                   </Link>{" "}
-                  så hör de av sig.
+                  {t("så hör de av sig.")}
                 </p>
               </div>
             </div>
@@ -360,20 +363,20 @@ export function CheckoutClient({ demo }: { demo: boolean }) {
               value={method}
               onValueChange={(value) => setChosenMethod(value as PaymentMethod)}
               className="grid gap-3"
-              aria-label="Betalsätt"
+              aria-label={t("Betalsätt")}
             >
               <ChoiceCard value="stripe" id="betala-kort" active={method === "stripe"}>
                 <CreditCard className="size-5 text-navy" aria-hidden />
                 <span className="grid">
                   <span className="font-semibold">{labels.stripe}</span>
-                  <span className="text-xs text-muted-foreground">Säker betalning via Stripe – kort, Apple Pay/Google Pay eller Klarna.</span>
+                  <span className="text-xs text-muted-foreground">{t("Säker betalning via Stripe – kort, Apple Pay/Google Pay eller Klarna.")}</span>
                 </span>
               </ChoiceCard>
               <ChoiceCard value="swish" id="betala-swish" active={method === "swish"}>
                 <Smartphone className="size-5 text-sun-strong" aria-hidden />
                 <span className="grid">
                   <span className="font-semibold">{labels.swish}</span>
-                  <span className="text-xs text-muted-foreground">Du får QR-kod och ett unikt referensnummer efter beställningen.</span>
+                  <span className="text-xs text-muted-foreground">{t("Du får QR-kod och ett unikt referensnummer efter beställningen.")}</span>
                 </span>
               </ChoiceCard>
             </RadioGroup>
@@ -388,8 +391,8 @@ export function CheckoutClient({ demo }: { demo: boolean }) {
                 <span className="font-semibold">{labels[method]}</span>
                 <span className="text-xs text-muted-foreground">
                   {method === "stripe"
-                    ? "Säker betalning via Stripe – kort, Apple Pay/Google Pay eller Klarna."
-                    : "Du får Swish-nummer, QR-kod och ett unikt referensnummer efter beställningen."}
+                    ? t("Säker betalning via Stripe – kort, Apple Pay/Google Pay eller Klarna.")
+                    : t("Du får Swish-nummer, QR-kod och ett unikt referensnummer efter beställningen.")}
                 </span>
               </span>
             </div>
@@ -403,17 +406,17 @@ export function CheckoutClient({ demo }: { demo: boolean }) {
           <div className="flex items-center gap-3">
             <CompanyLogo name={store.name} src={store.logoUrl} className="size-11 rounded-xl" sizes="44px" />
             <div className="min-w-0">
-              <p className="text-xs text-muted-foreground">Du handlar från</p>
+              <p className="text-xs text-muted-foreground">{t("Du handlar från")}</p>
               <Link href={`/uf/${store.slug}`} className="block truncate font-bold hover:underline">
                 {store.name}
               </Link>
             </div>
           </div>
-          <ul className="mt-5 divide-y" aria-label="Varor">
+          <ul className="mt-5 divide-y" aria-label={t("Varor")}>
             {cart.items.map((item) => (
               <li key={item.productId} className="flex gap-3 py-3">
                 <div className="relative size-14 shrink-0 overflow-hidden rounded-xl bg-muted">
-                  {item.imageUrl && <Image src={item.imageUrl} alt="" fill sizes="56px" className="object-cover" />}
+                  {item.imageUrl && <Image src={item.imageUrl} alt="" fill sizes="56px" unoptimized={isPreoptimizedImage(item.imageUrl)} className="object-cover" />}
                 </div>
                 <div className="flex min-w-0 flex-1 flex-col gap-1.5">
                   <div className="flex items-start justify-between gap-2">
@@ -421,7 +424,7 @@ export function CheckoutClient({ demo }: { demo: boolean }) {
                     <button
                       type="button"
                       className="text-muted-foreground transition hover:text-destructive"
-                      aria-label={`Ta bort ${item.name}`}
+                      aria-label={t("Ta bort {namn}", { namn: item.name })}
                       onClick={() => removeItem(item.productId)}
                     >
                       <Trash2 className="size-4" />
@@ -442,15 +445,15 @@ export function CheckoutClient({ demo }: { demo: boolean }) {
           </ul>
           <dl className="mt-2 grid gap-1.5 border-t pt-4 text-sm">
             <div className="flex justify-between">
-              <dt className="text-muted-foreground">Delsumma</dt>
+              <dt className="text-muted-foreground">{t("Delsumma")}</dt>
               <dd className="tabular-nums">{formatSek(subtotal)}</dd>
             </div>
             <div className="flex justify-between">
-              <dt className="text-muted-foreground">{delivery === "shipping" ? "Frakt" : "Leverans"}</dt>
+              <dt className="text-muted-foreground">{delivery === "shipping" ? t("Frakt") : t("Leverans")}</dt>
               <dd className="tabular-nums">{delivery === "shipping" ? formatSek(shippingFee) : "0 kr"}</dd>
             </div>
             <div className="mt-2 flex justify-between text-lg font-extrabold">
-              <dt>Att betala</dt>
+              <dt>{t("Att betala")}</dt>
               <dd className="tabular-nums">{formatSek(total)}</dd>
             </div>
           </dl>
@@ -468,17 +471,17 @@ export function CheckoutClient({ demo }: { demo: boolean }) {
             ) : (
               <Lock />
             )}
-            {method ? labels[method] : "Butiken förbereder sina betalningsalternativ"}
+            {method ? labels[method] : t("Butiken förbereder sina betalningsalternativ")}
           </Button>
           <p className="mt-3 text-center text-xs text-muted-foreground">
             {method === "swish"
-              ? "Varorna reserveras åt dig. Swisha direkt efter beställningen så kan UF-företaget bekräfta."
-              : "Du skickas vidare till Stripes säkra betalsida."}
+              ? t("Varorna reserveras åt dig. Swisha direkt efter beställningen så kan UF-företaget bekräfta.")
+              : t("Du skickas vidare till Stripes säkra betalsida.")}
           </p>
         </div>
         <Button asChild variant="ghost" className="justify-self-start">
           <Link href={`/uf/${store.slug}`}>
-            <ArrowLeft /> Fortsätt handla hos {store.name}
+            <ArrowLeft /> {t("Fortsätt handla hos {namn}", { namn: store.name })}
           </Link>
         </Button>
       </aside>
@@ -512,8 +515,9 @@ function ChoiceCard({
 }
 
 export function CheckoutSkeleton() {
+  const t = useT();
   return (
-    <div className="grid gap-8 lg:grid-cols-[1.35fr_1fr]" role="status" aria-label="Laddar kassan…">
+    <div className="grid gap-8 lg:grid-cols-[1.35fr_1fr]" role="status" aria-label={t("Laddar kassan…")}>
       <div className="grid gap-6">
         <Skeleton className="h-56 rounded-3xl" />
         <Skeleton className="h-64 rounded-3xl" />

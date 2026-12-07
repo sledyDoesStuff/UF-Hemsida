@@ -1,9 +1,10 @@
 "use client";
 
 import * as React from "react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Leaf, LoaderCircle, Package, Search, Store, X } from "lucide-react";
 
+import { usePagePathname, useT } from "@/components/i18n/i18n-provider";
 import { Button } from "@/components/ui/button";
 import { NativeSelect } from "@/components/ui/native-select";
 import { type CatalogView, catalogHref, parseCatalogParams } from "@/lib/catalog-params";
@@ -50,7 +51,8 @@ function Segmented<T extends string>({
 
 export function CatalogFilterBar() {
   const router = useRouter();
-  const pathname = usePathname();
+  const t = useT();
+  const pathname = usePagePathname();
   const searchParams = useSearchParams();
   const [isPending, startTransition] = React.useTransition();
   const { filters, view } = parseCatalogParams(Object.fromEntries(searchParams.entries()));
@@ -76,7 +78,7 @@ export function CatalogFilterBar() {
           }}
         >
           <label htmlFor="katalog-sok" className="sr-only">
-            Sök
+            {t("Sök")}
           </label>
           <Search className="pointer-events-none absolute top-1/2 left-4 size-4.5 -translate-y-1/2 text-muted-foreground" aria-hidden />
           <input
@@ -84,63 +86,63 @@ export function CatalogFilterBar() {
             name="q"
             type="search"
             defaultValue={filters.q ?? ""}
-            placeholder="Sök t.ex. kaffe, tygkasse, cykelservice…"
+            placeholder={t("Sök t.ex. kaffe, tygkasse, cykelservice…")}
             className="h-12 w-full rounded-full border border-input bg-card pr-28 pl-11 text-[15px] shadow-xs outline-none placeholder:text-muted-foreground/80 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/40"
           />
           <Button type="submit" size="sm" className="absolute top-1/2 right-2 -translate-y-1/2">
-            Sök
+            {t("Sök")}
           </Button>
         </form>
         <Segmented<CatalogView>
-          label="Visa"
+          label={t("Visa")}
           value={view}
           onChange={(next) => update({ view: next })}
           options={[
-            { value: "produkter", label: "Produkter & tjänster", icon: <Package className="size-3.5" aria-hidden /> },
-            { value: "foretag", label: "UF-företag", icon: <Store className="size-3.5" aria-hidden /> },
+            { value: "produkter", label: t("Produkter & tjänster"), icon: <Package className="size-3.5" aria-hidden /> },
+            { value: "foretag", label: t("UF-företag"), icon: <Store className="size-3.5" aria-hidden /> },
           ]}
         />
       </div>
 
       <div className="scrollbar-none relative -mx-4 flex items-center gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
         <label className="shrink-0">
-          <span className="sr-only">Län</span>
+          <span className="sr-only">{t("Län")}</span>
           <NativeSelect
             value={filters.region ?? ""}
             onChange={(e) => update({ region: (e.target.value || undefined) as RegionSlug | undefined })}
             className="w-48 [&_select]:h-10 [&_select]:rounded-full"
           >
-            <option value="">Alla län</option>
+            <option value="">{t("Alla län")}</option>
             {ORDERED_REGIONS.map((r) => (
               <option key={r.slug} value={r.slug}>
-                {r.label}
+                {t(r.label)}
               </option>
             ))}
           </NativeSelect>
         </label>
         <label className="shrink-0">
-          <span className="sr-only">Kategori</span>
+          <span className="sr-only">{t("Kategori")}</span>
           <NativeSelect
             value={filters.category ?? ""}
             onChange={(e) => update({ category: (e.target.value || undefined) as CategorySlug | undefined })}
             className="w-48 [&_select]:h-10 [&_select]:rounded-full"
           >
-            <option value="">Alla kategorier</option>
+            <option value="">{t("Alla kategorier")}</option>
             {CATEGORIES.map((c) => (
               <option key={c.slug} value={c.slug}>
-                {c.label}
+                {t(c.label)}
               </option>
             ))}
           </NativeSelect>
         </label>
         <Segmented<OfferingType | "alla">
-          label="Produkt eller tjänst"
+          label={t("Produkt eller tjänst")}
           value={typeValue}
           onChange={(next) => update({ type: next === "alla" ? undefined : next })}
           options={[
-            { value: "alla", label: "Alla" },
-            { value: "product", label: "Produkter" },
-            { value: "service", label: "Tjänster" },
+            { value: "alla", label: t("Alla") },
+            { value: "product", label: t("Produkter") },
+            { value: "service", label: t("Tjänster") },
           ]}
         />
         <button
@@ -155,7 +157,7 @@ export function CatalogFilterBar() {
               : "bg-card text-muted-foreground hover:text-foreground",
           )}
         >
-          <Leaf className="size-4" aria-hidden /> Hållbart UF
+          <Leaf className="size-4" aria-hidden /> {t("Hållbart UF")}
           <span
             aria-hidden
             className={cn(
@@ -173,7 +175,7 @@ export function CatalogFilterBar() {
         </button>
         {view === "produkter" && (
           <label className="shrink-0 sm:ml-auto">
-            <span className="sr-only">Sortera</span>
+            <span className="sr-only">{t("Sortera")}</span>
             <NativeSelect
               value={filters.sort ?? "nyast"}
               onChange={(e) => update({ sort: e.target.value as CatalogSort })}
@@ -181,7 +183,7 @@ export function CatalogFilterBar() {
             >
               {SORT_OPTIONS.map((o) => (
                 <option key={o.value} value={o.value}>
-                  {o.label}
+                  {t(o.label)}
                 </option>
               ))}
             </NativeSelect>
@@ -194,7 +196,7 @@ export function CatalogFilterBar() {
             className="shrink-0 text-muted-foreground"
             onClick={() => startTransition(() => router.replace(view === "foretag" ? "/utforska?visa=foretag" : "/utforska", { scroll: false }))}
           >
-            <X /> Rensa filter
+            <X /> {t("Rensa filter")}
           </Button>
         )}
         <span
@@ -202,7 +204,7 @@ export function CatalogFilterBar() {
           aria-live="polite"
         >
           <LoaderCircle className="size-3.5 animate-spin" aria-hidden />
-          {isPending ? "Uppdaterar…" : ""}
+          {isPending ? t("Uppdaterar…") : ""}
         </span>
       </div>
     </div>

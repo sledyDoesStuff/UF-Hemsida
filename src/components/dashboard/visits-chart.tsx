@@ -1,12 +1,18 @@
 "use client";
 
+import { useLocale, useT } from "@/components/i18n/i18n-provider";
 import * as React from "react";
 
 import type { StatsDay } from "@/lib/types";
 import { cn, formatSek } from "@/lib/utils";
 
-const dayLabel = new Intl.DateTimeFormat("sv-SE", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
-const axisLabel = new Intl.DateTimeFormat("sv-SE", { day: "numeric", month: "short", timeZone: "UTC" });
+import { LOCALE_TAGS, type Locale } from "@/lib/i18n/config";
+import { plural } from "@/lib/i18n/translate";
+
+const formatters = (locale: Locale) => ({
+  day: new Intl.DateTimeFormat(LOCALE_TAGS[locale], { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" }),
+  axis: new Intl.DateTimeFormat(LOCALE_TAGS[locale], { day: "numeric", month: "short", timeZone: "UTC" }),
+});
 const asDate = (day: string) => new Date(`${day}T12:00:00Z`);
 
 /** 0 → nice round max with 3–4 ticks: 0 / 10 / 20 / 30 … */
@@ -25,6 +31,9 @@ function niceTicks(max: number): number[] {
  * hover/keyboard tooltip per day. The same numbers are in the table below.
  */
 export function VisitsChart({ days }: { days: StatsDay[] }) {
+  const t = useT();
+  const locale = useLocale();
+  const { day: dayLabel, axis: axisLabel } = React.useMemo(() => formatters(locale), [locale]);
   const [active, setActive] = React.useState<number | null>(null);
   const plotRef = React.useRef<HTMLDivElement>(null);
   const ticks = niceTicks(Math.max(...days.map((d) => d.views)));
@@ -67,7 +76,7 @@ export function VisitsChart({ days }: { days: StatsDay[] }) {
         ref={plotRef}
         role="group"
         tabIndex={0}
-        aria-label="Besök per dag, senaste 30 dagarna. Använd piltangenterna för att läsa av en dag."
+        aria-label={t("Besök per dag, senaste 30 dagarna. Använd piltangenterna för att läsa av en dag.")}
         onPointerMove={(e) => setActive(indexAt(e.clientX))}
         onPointerLeave={() => setActive(null)}
         onFocus={() => setActive((a) => a ?? days.length - 1)}
@@ -109,10 +118,11 @@ export function VisitsChart({ days }: { days: StatsDay[] }) {
               transform: `translateX(${active > days.length * 0.6 ? "calc(-100% - 10px)" : "10px"})`,
             }}
           >
-            <p className="text-sm font-semibold tabular-nums">{current.views} besök</p>
+            <p className="text-sm font-semibold tabular-nums">{t("{antal} besök", { antal: current.views })}</p>
             <p className="text-muted-foreground">{dayLabel.format(asDate(current.day))}</p>
             <p className="mt-1 text-muted-foreground tabular-nums">
-              {current.productClicks} produktklick · {current.orders} {current.orders === 1 ? "beställning" : "beställningar"}
+              {t("{antal} produktklick", { antal: current.productClicks })} ·{" "}
+              {plural(t, current.orders, "{n} beställning", "{n} beställningar")}
               {current.revenueSek > 0 && ` · ${formatSek(current.revenueSek)}`}
             </p>
           </div>
@@ -129,7 +139,7 @@ export function VisitsChart({ days }: { days: StatsDay[] }) {
               className={cn("absolute whitespace-nowrap", i === days.length - 1 ? "right-0" : "-translate-x-1/2")}
               style={i === days.length - 1 ? undefined : { left: `${((i + 0.5) / days.length) * 100}%` }}
             >
-              {i === days.length - 1 ? "Idag" : axisLabel.format(asDate(day.day))}
+              {i === days.length - 1 ? t("Idag") : axisLabel.format(asDate(day.day))}
             </span>
           ) : null,
         )}
@@ -140,8 +150,9 @@ export function VisitsChart({ days }: { days: StatsDay[] }) {
 
 /** Top products by clicks – a single-series bar list, value at the tip. */
 export function TopProducts({ products }: { products: { productId: string; name: string; clicks: number }[] }) {
+  const t = useT();
   const max = Math.max(1, ...products.map((p) => p.clicks));
-  if (products.length === 0) return <p className="text-sm text-muted-foreground">Inga produktklick än.</p>;
+  if (products.length === 0) return <p className="text-sm text-muted-foreground">{t("Inga produktklick än.")}</p>;
   return (
     <ol className="grid gap-3">
       {products.map((product) => (

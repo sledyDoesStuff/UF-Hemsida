@@ -30,7 +30,8 @@ const allowDataUrls = () =>
 
 /**
  * Images are either our own placeholders, uploads in the project's Supabase
- * Storage, or – in demo mode only – compressed data URLs. Arbitrary external
+ * Storage, or – in demo mode only – compressed data URLs (served from
+ * /api/demo-bild/… once stored). Arbitrary external
  * URLs are rejected (next/image only serves configured hosts).
  */
 export const imageUrlSchema = z
@@ -40,7 +41,9 @@ export const imageUrlSchema = z
     if (/^\/placeholders\/[a-z0-9/_-]+\.(svg|png|jpe?g|webp)$/i.test(value)) return true;
     const prefix = storagePublicPrefix();
     if (prefix && value.startsWith(prefix) && !/\s/.test(value)) return true;
-    return allowDataUrls() && /^data:image\/(jpeg|png|webp);base64,[a-z0-9+/=]+$/i.test(value);
+    if (!allowDataUrls()) return false;
+    // Demo mode: a fresh upload, or one already moved to Netlify Blobs by demo-store.ts.
+    return /^data:image\/(jpeg|png|webp);base64,[a-z0-9+/=]+$/i.test(value) || /^\/api\/demo-bild\/[a-f0-9]{32}$/.test(value);
   }, "Ogiltig bild – ladda upp bilden igen.");
 
 export type SocialKind = "instagram" | "tiktok" | "linkedin" | "website";

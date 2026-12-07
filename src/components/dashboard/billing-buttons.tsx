@@ -1,10 +1,11 @@
 "use client";
 
+import { useT } from "@/components/i18n/i18n-provider";
 import * as React from "react";
 import { CalendarX2, CreditCard, LoaderCircle, Lock, RotateCcw, Smartphone, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 
-import { completeDemoBillingAction, setPlusCancellationAction, startBillingAction } from "@/app/dashboard/actions";
+import { completeDemoBillingAction, setPlusCancellationAction, startBillingAction } from "@/app/actions/dashboard";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -47,17 +48,18 @@ export function BillingCheckoutButton({
   disabled?: boolean;
   className?: string;
 }) {
+  const t = useT();
   const [pending, setPending] = React.useState(false);
   const start = async () => {
     setPending(true);
     try {
       const result = await startBillingAction(kind);
       // Success redirects; only errors come back.
-      if (!result.ok) toast.error(result.error);
+      if (!result.ok) toast.error(t(result.error));
       setPending(false);
     } catch (error) {
       if (isRedirect(error)) return; // keep the spinner while the browser leaves for Stripe
-      toast.error("Något gick fel. Kontrollera anslutningen och försök igen.");
+      toast.error(t("Något gick fel. Kontrollera anslutningen och försök igen."));
       setPending(false);
     }
   };
@@ -71,22 +73,23 @@ export function BillingCheckoutButton({
 
 /** "Säg upp Plus" (confirmation first) or "Ångra uppsägningen". */
 export function PlusCancellationButton({ cancelAtPeriodEnd, periodEndLabel }: { cancelAtPeriodEnd: boolean; periodEndLabel: string | null }) {
+  const t = useT();
   const [pending, startTransition] = React.useTransition();
   const [open, setOpen] = React.useState(false);
   const run = (cancel: boolean) =>
     startTransition(async () => {
       const result = await setPlusCancellationAction(cancel);
       if (result.ok) {
-        toast.success(result.message);
+        toast.success(t(result.message ?? ""));
         setOpen(false);
-      } else toast.error(result.error);
+      } else toast.error(t(result.error));
     });
 
   if (cancelAtPeriodEnd) {
     return (
       <Button type="button" size="lg" onClick={() => run(false)} disabled={pending}>
         {pending ? <LoaderCircle className="animate-spin" /> : <RotateCcw />}
-        Ångra uppsägningen
+        {t("Ångra uppsägningen")}
       </Button>
     );
   }
@@ -94,20 +97,21 @@ export function PlusCancellationButton({ cancelAtPeriodEnd, periodEndLabel }: { 
     <AlertDialog open={open} onOpenChange={setOpen}>
       <AlertDialogTrigger asChild>
         <Button type="button" variant="outline" size="lg" disabled={pending}>
-          <CalendarX2 /> Säg upp Plus
+          <CalendarX2 /> {t("Säg upp Plus")}
         </Button>
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Säga upp Plus?</AlertDialogTitle>
+          <AlertDialogTitle>{t("Säga upp Plus?")}</AlertDialogTitle>
           <AlertDialogDescription>
-            Ni behåller Plus {periodEndLabel ? `till och med ${periodEndLabel}` : "månaden ut"}. Sedan går butiken över
-            till Bas: de tre första produkterna fortsätter att synas och resten döljs (inget raderas). Ni kan ångra
-            uppsägningen fram till dess.
+            {periodEndLabel
+              ? t("Ni behåller Plus till och med {datum}.", { datum: periodEndLabel })
+              : t("Ni behåller Plus månaden ut.")}{" "}
+            {t("Sedan går butiken över till Bas: de tre första produkterna fortsätter att synas och resten döljs (inget raderas). Ni kan ångra uppsägningen fram till dess.")}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel disabled={pending}>Behåll Plus</AlertDialogCancel>
+          <AlertDialogCancel disabled={pending}>{t("Behåll Plus")}</AlertDialogCancel>
           <AlertDialogAction
             onClick={(event) => {
               event.preventDefault();
@@ -117,7 +121,7 @@ export function PlusCancellationButton({ cancelAtPeriodEnd, periodEndLabel }: { 
             className="bg-destructive text-white hover:bg-destructive/90"
           >
             {pending && <LoaderCircle className="animate-spin" />}
-            Säg upp
+            {t("Säg upp")}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
@@ -127,32 +131,33 @@ export function PlusCancellationButton({ cancelAtPeriodEnd, periodEndLabel }: { 
 
 /** The local stand-in for Stripe Checkout in pure demo mode. */
 export function DemoBillingForm({ kind, amountLabel }: { kind: BillingKind; amountLabel: string }) {
+  const t = useT();
   const [method, setMethod] = React.useState("card");
   const [pending, setPending] = React.useState(false);
   const options =
     kind === "listing_fee"
       ? [
-          { value: "card", label: "Kort (testkort 4242 4242 4242 4242)", icon: CreditCard },
+          { value: "card", label: t("Kort (testkort 4242 4242 4242 4242)"), icon: CreditCard },
           { value: "swish", label: "Swish", icon: Smartphone },
         ]
-      : [{ value: "card", label: "Kort (testkort 4242 4242 4242 4242)", icon: CreditCard }];
+      : [{ value: "card", label: t("Kort (testkort 4242 4242 4242 4242)"), icon: CreditCard }];
 
   const pay = async () => {
     setPending(true);
     try {
       const result = await completeDemoBillingAction(kind);
-      if (!result.ok) toast.error(result.error);
+      if (!result.ok) toast.error(t(result.error));
       setPending(false);
     } catch (error) {
       if (isRedirect(error)) return;
-      toast.error("Demobetalningen misslyckades.");
+      toast.error(t("Demobetalningen misslyckades."));
       setPending(false);
     }
   };
 
   return (
     <div className="grid gap-5">
-      <RadioGroup value={method} onValueChange={setMethod} aria-label="Betalsätt (demo)" className="grid gap-3">
+      <RadioGroup value={method} onValueChange={setMethod} aria-label={t("Betalsätt (demo)")} className="grid gap-3">
         {options.map((option) => (
           <label
             key={option.value}
@@ -170,7 +175,7 @@ export function DemoBillingForm({ kind, amountLabel }: { kind: BillingKind; amou
       </RadioGroup>
       <Button size="xl" onClick={pay} disabled={pending}>
         {pending ? <LoaderCircle className="animate-spin" /> : <Lock />}
-        Betala {amountLabel} (demo)
+        {t("Betala {pris} (demo)", { pris: amountLabel })}
       </Button>
     </div>
   );

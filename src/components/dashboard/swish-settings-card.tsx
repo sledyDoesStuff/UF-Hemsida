@@ -1,10 +1,11 @@
 "use client";
 
+import { useT } from "@/components/i18n/i18n-provider";
 import * as React from "react";
 import { Check, LoaderCircle, Smartphone } from "lucide-react";
 import { toast } from "sonner";
 
-import { saveSwishSettingsAction } from "@/app/dashboard/actions";
+import { saveSwishSettingsAction } from "@/app/actions/dashboard";
 import { Field } from "@/components/form-field";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -21,6 +22,7 @@ export interface SwishSettings {
 
 /** "Alternativ 2" on /dashboard/betalningar – manual Swish for UF companies under 18. */
 export function SwishSettingsCard({ initial }: { initial: SwishSettings }) {
+  const t = useT();
   const [saved, setSaved] = React.useState(initial);
   const [enabled, setEnabled] = React.useState(initial.enabled);
   const [number, setNumber] = React.useState(initial.number);
@@ -37,7 +39,7 @@ export function SwishSettingsCard({ initial }: { initial: SwishSettings }) {
       const result = await saveSwishSettingsAction({ enabled, number, recipientName });
       if (!result.ok) {
         setErrors(result.fieldErrors ?? {});
-        toast.error(result.error);
+        toast.error(t(result.error));
         return;
       }
       const next = { enabled, number: result.data?.number ?? "", recipientName: recipientName.trim() };
@@ -45,7 +47,7 @@ export function SwishSettingsCard({ initial }: { initial: SwishSettings }) {
       setRecipientName(next.recipientName);
       setSaved(next);
       setErrors({});
-      toast.success(result.message);
+      toast.success(t(result.message ?? ""));
     });
   };
 
@@ -57,29 +59,27 @@ export function SwishSettingsCard({ initial }: { initial: SwishSettings }) {
             <Smartphone className="size-5" aria-hidden />
           </span>
           <div>
-            <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">Alternativ 2</p>
+            <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">{t("Alternativ 2")}</p>
             <h3 id="swish-rubrik" className="text-lg font-bold tracking-tight">
-              Swish – manuell betalning
+              {t("Swish – manuell betalning")}
             </h3>
           </div>
         </div>
         <Badge variant={saved.enabled ? "amber" : "muted"} className="px-3 py-1 text-sm">
-          {saved.enabled ? "Aktiv i kassan" : "Av"}
+          {saved.enabled ? t("Aktiv i kassan") : t("Av")}
         </Badge>
       </div>
 
       <p className="mt-4 text-muted-foreground">
-        Perfekt om ingen i teamet har fyllt 18. Kunden får ert Swish-nummer, beloppet och ett unikt referensnummer (t.ex.{" "}
-        <strong className="text-foreground">UF-4821</strong>) i kassan. När pengarna kommit in bekräftar ni betalningen
-        under Beställningar.
+        {t("Perfekt om ingen i teamet har fyllt 18. Kunden får ert Swish-nummer, beloppet och ett unikt referensnummer (t.ex. {ref}) i kassan. När pengarna kommit in bekräftar ni betalningen under Beställningar.", { ref: "UF-4821" })}
       </p>
 
       <form onSubmit={save} className="mt-6 grid gap-5" noValidate>
         <div className="flex items-center justify-between gap-4 rounded-2xl border bg-background p-4">
           <Label htmlFor="swish-aktiv" className="grid gap-1 leading-snug">
-            <span className="font-semibold">Aktivera Swish i kassan</span>
+            <span className="font-semibold">{t("Aktivera Swish i kassan")}</span>
             <span className="text-xs font-normal text-muted-foreground">
-              Kunderna kan välja &quot;Betala med Swish&quot; när de handlar hos er.
+              {t("Kunderna kan välja ”Betala med Swish” när de handlar hos er.")}
             </span>
           </Label>
           <Switch id="swish-aktiv" checked={enabled} onCheckedChange={setEnabled} />
@@ -88,14 +88,14 @@ export function SwishSettingsCard({ initial }: { initial: SwishSettings }) {
         <div className="grid gap-5 sm:grid-cols-2">
           <Field
             id="swish-nummer"
-            label="Swish-nummer"
+            label={t("Swish-nummer")}
             error={errors.number}
             hint={
               kind === "business"
-                ? "✓ Swish Företag (123-nummer)"
+                ? t("✓ Swish Företag (123-nummer)")
                 : kind === "mobile"
-                  ? "✓ Mobilnummer – visas bara för kunder som lagt en beställning"
-                  : "123-nummer eller mobilnummer"
+                  ? t("✓ Mobilnummer – visas bara för kunder som lagt en beställning")
+                  : t("123-nummer eller mobilnummer")
             }
           >
             <Input
@@ -106,7 +106,7 @@ export function SwishSettingsCard({ initial }: { initial: SwishSettings }) {
               autoComplete="off"
             />
           </Field>
-          <Field id="swish-mottagare" label="Mottagarnamn" error={errors.recipientName} hint="Som visas i Swish-appen">
+          <Field id="swish-mottagare" label={t("Mottagarnamn")} error={errors.recipientName} hint={t("Som visas i Swish-appen")}>
             <Input
               value={recipientName}
               onChange={(e) => setRecipientName(e.target.value)}
@@ -120,10 +120,10 @@ export function SwishSettingsCard({ initial }: { initial: SwishSettings }) {
         <div className="flex flex-wrap items-center gap-3">
           <Button type="submit" size="lg" variant="amber" disabled={pending || !dirty}>
             {pending ? <LoaderCircle className="animate-spin" /> : <Check />}
-            Spara
+            {t("Spara")}
           </Button>
           <p className="text-sm text-muted-foreground" aria-live="polite">
-            {dirty ? "Du har osparade ändringar." : "Alla ändringar är sparade."}
+            {dirty ? t("Du har osparade ändringar.") : t("Alla ändringar är sparade.")}
           </p>
         </div>
       </form>

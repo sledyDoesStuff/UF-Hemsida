@@ -39,12 +39,16 @@ import { slugify } from "@/lib/utils";
 
 import type { DataBackend } from "./backend";
 import { matchesQuery, sortProducts } from "./catalog-filter";
+import { createDemoStore } from "./demo-store";
 import { DataError } from "./errors";
 
 /**
- * In-memory backend used when Supabase isn't configured. State lives on
- * globalThis so it survives hot reloads and is shared by pages, server actions
- * and route handlers in the same Node.js process. It resets on restart.
+ * Backend used when Supabase isn't configured. The database is a plain JSON
+ * document kept by demo-store.ts: in Netlify Blobs when deployed on Netlify
+ * (shared by every serverless instance), otherwise in memory.
+ *
+ * The example companies are re-seeded once a day so their orders and
+ * statistics stay recent; companies created by visitors are kept.
  */
 
 export const DEMO_SESSION_COOKIE = "uf_demo_user";
@@ -69,12 +73,14 @@ interface DemoPayment extends PlatformPayment {
 }
 
 interface DemoDb {
+  version: number;
+  seededAt: string;
   companies: Company[];
   products: Product[];
   team: TeamMember[];
   orders: DemoOrder[];
   messages: Omit<Message, "productName">[];
-  billing: Map<string, DemoBilling>;
+  billing: Record<string, DemoBilling>;
   payments: DemoPayment[];
   views: SeedViewRow[];
   clicks: SeedClickRow[];
@@ -82,6 +88,9 @@ interface DemoDb {
 
 const HOUR = 60 * 60 * 1000;
 const DAY = 24 * HOUR;
+/** Bump when the shape of DemoDb changes – stored databases are then re-seeded. */
+const DEMO_DB_VERSION = 2;
+const SEED_MAX_AGE = DAY;
 
 export function demoOwnerId(slug: string): string {
   return `demo-owner-${slug}`;
@@ -216,7 +225,7 @@ function seedDb(): DemoDb {
     receiptUrl: null,
     paidAt,
   }));
-  const billing = new Map<string, DemoBilling>(
+  const billing: Record<string, DemoBilling> = Object.fromEntries(
     seededBilling.subscriptions.map((sub) => [
       sub.companyId,
       {
@@ -230,14 +239,54 @@ function seedDb(): DemoDb {
   );
 
   const stats = buildSeedStats(now);
-  return { companies, products, team, orders, messages, billing, payments, views: stats.views, clicks: stats.clicks };
+  return {
+    version: DEMO_DB_VERSION,
+    seededAt: new Date(now).toISOString(),
+    companies,
+    products,
+    team,
+    orders,
+    messages,
+    billing,
+    payments,
+    views: stats.views,
+    clicks: stats.clicks,
+  };
 }
 
-function db(): DemoDb {
-  const store = globalThis as typeof globalThis & { __ufTorgetDemoDb?: DemoDb };
-  store.__ufTorgetDemoDb ??= seedDb();
-  return store.__ufTorgetDemoDb;
+/** Fresh example companies + everything that belongs to companies created by visitors. */
+function reseed(old: DemoDb): DemoDb {
+  const fresh = seedDb();
+  const seedIds = new Set(fresh.companies.map((c) => c.id));
+  const visitors = <T extends { companyId: string }>(rows: T[]) => rows.filter((row) => !seedIds.has(row.companyId));
+  return {
+    ...fresh,
+    companies: [...fresh.companies, ...old.companies.filter((c) => !seedIds.has(c.id))],
+    products: [...fresh.products, ...visitors(old.products)],
+    team: [...fresh.team, ...visitors(old.team)],
+    orders: [...fresh.orders, ...visitors(old.orders)],
+    messages: [...fresh.messages, ...visitors(old.messages)],
+    billing: {
+      ...Object.fromEntries(Object.entries(old.billing).filter(([companyId]) => !seedIds.has(companyId))),
+      ...fresh.billing,
+    },
+    payments: [...fresh.payments, ...visitors(old.payments)],
+    views: [...fresh.views, ...visitors(old.views)],
+    clicks: [...fresh.clicks, ...visitors(old.clicks)],
+  };
 }
+
+const store = createDemoStore<DemoDb>({
+  seed: seedDb,
+  upgrade(value) {
+    const state = value as Partial<DemoDb> | null;
+    if (state?.version !== DEMO_DB_VERSION || !state.seededAt) return seedDb();
+    const age = Date.now() - Date.parse(state.seededAt);
+    return age >= 0 && age < SEED_MAX_AGE ? null : reseed(state as DemoDb);
+  },
+});
+
+const db = store.current;
 
 const nowIso = () => new Date().toISOString();
 
@@ -304,7 +353,7 @@ function uniqueSwishReference(): string {
   throw new DataError("conflict", "Kunde inte skapa en unik Swish-referens. Försök igen.");
 }
 
-export const demoBackend: DataBackend = {
+const methods: DataBackend = {
   async listCompanies(filters, opts = {}) {
     const items = db()
       .companies.filter(
@@ -362,7 +411,7 @@ export const demoBackend: DataBackend = {
     if (!company) return null;
     let isOwnerPreview = false;
     if (!company.isPublished) {
-      const viewer = await demoBackend.getViewer();
+      const viewer = await methods.getViewer();
       if (!viewer || viewer.userId !== company.ownerId) return null;
       isOwnerPreview = true;
     }
@@ -716,7 +765,7 @@ export const demoBackend: DataBackend = {
 
   async getBilling(companyId): Promise<CompanyBilling> {
     const company = companyOf(companyId);
-    const billing = db().billing.get(companyId);
+    const billing = db().billing[companyId];
     return {
       plan: company.plan,
       listingFeePaidAt: company.listingFeePaidAt,
@@ -830,7 +879,7 @@ export const demoBackend: DataBackend = {
 
   async getBillingAccount(companyId) {
     if (!db().companies.some((c) => c.id === companyId)) return null;
-    const billing = db().billing.get(companyId);
+    const billing = db().billing[companyId];
     return {
       companyId,
       stripeCustomerId: billing?.stripeCustomerId ?? null,
@@ -839,21 +888,23 @@ export const demoBackend: DataBackend = {
   },
 
   async findCompanyIdByCustomer(customerId) {
-    for (const [companyId, billing] of db().billing) if (billing.stripeCustomerId === customerId) return companyId;
+    for (const [companyId, billing] of Object.entries(db().billing)) {
+      if (billing.stripeCustomerId === customerId) return companyId;
+    }
     return null;
   },
 
   async saveStripeCustomer(companyId, customerId) {
-    const billing = db().billing.get(companyId);
+    const billing = db().billing[companyId];
     if (billing) billing.stripeCustomerId = customerId;
     else
-      db().billing.set(companyId, {
+      db().billing[companyId] = {
         stripeCustomerId: customerId,
         stripeSubscriptionId: null,
         status: null,
         currentPeriodEnd: null,
         cancelAtPeriodEnd: false,
-      });
+      };
   },
 
   async recordListingFee(companyId, payment) {
@@ -878,19 +929,19 @@ export const demoBackend: DataBackend = {
 
   async syncPlusSubscription(companyId, update) {
     const company = companyOf(companyId);
-    const current = db().billing.get(companyId);
+    const current = db().billing[companyId];
     const plan = planForSubscriptionStatus(update.status);
     // An old, ended subscription must not switch off a newer one.
     if (current?.stripeSubscriptionId && current.stripeSubscriptionId !== update.subscriptionId && plan === "bas") {
       return company.plan;
     }
-    db().billing.set(companyId, {
+    db().billing[companyId] = {
       stripeCustomerId: update.customerId ?? current?.stripeCustomerId ?? null,
       stripeSubscriptionId: update.subscriptionId,
       status: update.status,
       currentPeriodEnd: update.currentPeriodEnd,
       cancelAtPeriodEnd: update.cancelAtPeriodEnd,
-    });
+    };
     applyPlan(company, plan);
     return plan;
   },
@@ -910,13 +961,72 @@ export const demoBackend: DataBackend = {
   },
 };
 
-/** Demo accounts shown on /logga-in in demo mode. */
-export function demoAccounts() {
-  return db().companies.map((c) => ({
-    ownerId: c.ownerId!,
-    companyName: c.name,
-    city: c.city,
-    logoUrl: c.logoUrl,
-    ...paymentOptions(c),
-  }));
+/** Whether a method only reads (shares the cached database) or writes (works on a copy that is saved). */
+const ACCESS: Record<keyof DataBackend, "read" | "write"> = {
+  listCompanies: "read",
+  listProducts: "read",
+  getStorefront: "read",
+  getCategoryCounts: "read",
+  getMarketplaceStats: "read",
+  getCheckoutInfo: "read",
+  sendMessage: "write",
+  placeOrder: "write",
+  getPublicOrder: "read",
+  markSwishSent: "write",
+  getViewer: "read",
+  getOwnCompany: "read",
+  getOwnProducts: "read",
+  getOwnTeam: "read",
+  createCompany: "write",
+  updateCompany: "write",
+  setCompanyPublished: "write",
+  saveProduct: "write",
+  deleteProduct: "write",
+  saveSwishSettings: "write",
+  listOwnOrders: "read",
+  confirmSwishOrder: "write",
+  cancelOrder: "write",
+  markOrderShipped: "write",
+  listOwnMessages: "read",
+  markMessageRead: "write",
+  getBilling: "read",
+  getStorefrontStats: "read",
+  saveAnnouncement: "write",
+  recordStorefrontView: "write",
+  getCompanyPaymentAccount: "read",
+  getOrderPaymentInfo: "read",
+  setStripeAccount: "write",
+  updateStripeAccountStatus: "write",
+  attachCheckoutSession: "write",
+  markStripeOrderPaid: "write",
+  cancelUnpaidStripeOrder: "write",
+  getBillingAccount: "read",
+  findCompanyIdByCustomer: "read",
+  saveStripeCustomer: "write",
+  recordListingFee: "write",
+  syncPlusSubscription: "write",
+  recordPlusPayment: "write",
+};
+
+export const demoBackend = Object.fromEntries(
+  (Object.keys(ACCESS) as (keyof DataBackend)[]).map((key) => {
+    const method = methods[key] as (...args: unknown[]) => Promise<unknown>;
+    const run = ACCESS[key] === "write" ? store.write : store.read;
+    return [key, (...args: unknown[]) => run(() => method(...args))];
+  }),
+) as unknown as DataBackend;
+
+/** The example companies you can sign in as on /logga-in in demo mode. */
+export async function demoAccounts() {
+  return store.read(() =>
+    db()
+      .companies.filter((c) => c.ownerId?.startsWith("demo-owner-"))
+      .map((c) => ({
+        ownerId: c.ownerId!,
+        companyName: c.name,
+        city: c.city,
+        logoUrl: c.logoUrl,
+        ...paymentOptions(c),
+      })),
+  );
 }

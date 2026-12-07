@@ -1,6 +1,9 @@
+"use client";
+
 import Image from "next/image";
 
-import { cn, initials } from "@/lib/utils";
+import { cn, initials, isPreoptimizedImage } from "@/lib/utils";
+import { useT } from "@/components/i18n/i18n-provider";
 
 /** Square company logo with an initials fallback. */
 export function CompanyLogo({
@@ -16,6 +19,7 @@ export function CompanyLogo({
   sizes?: string;
   priority?: boolean;
 }) {
+  const t = useT();
   return (
     <span
       className={cn(
@@ -24,7 +28,15 @@ export function CompanyLogo({
       )}
     >
       {src ? (
-        <Image src={src} alt={`${name} logotyp`} fill sizes={sizes} priority={priority} className="object-cover" />
+        <Image
+          src={src}
+          alt={t("{namn} logotyp", { namn: name })}
+          fill
+          sizes={sizes}
+          priority={priority}
+          unoptimized={isPreoptimizedImage(src)}
+          className="object-cover"
+        />
       ) : (
         <span aria-hidden>{initials(name)}</span>
       )}
@@ -60,5 +72,15 @@ export function FillImage({
       </div>
     );
   }
-  return <Image src={src} alt={alt} fill sizes={sizes} priority={priority} className={cn("object-cover", className)} />;
+  return (
+    <Image
+      src={src}
+      alt={alt}
+      fill
+      sizes={sizes}
+      priority={priority}
+      unoptimized={isPreoptimizedImage(src)}
+      className={cn("object-cover", className)}
+    />
+  );
 }

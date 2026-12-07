@@ -6,6 +6,7 @@ import { toast } from "sonner";
 
 import { sendMessageAction } from "@/app/actions/messages";
 import { Field } from "@/components/form-field";
+import { useT } from "@/components/i18n/i18n-provider";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -30,6 +31,7 @@ export function ContactForm({
   const [pending, startTransition] = React.useTransition();
   const [errors, setErrors] = React.useState<Record<string, string>>({});
   const idPrefix = React.useId();
+  const t = useT();
 
   const onSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -48,11 +50,11 @@ export function ContactForm({
       if (result.ok) {
         setErrors({});
         form.reset();
-        toast.success(result.message ?? "Meddelandet är skickat!");
+        toast.success(result.message ? t(result.message) : t("Meddelandet är skickat!"));
         onSent?.();
       } else {
         setErrors(result.fieldErrors ?? {});
-        toast.error(result.error);
+        toast.error(t(result.error));
       }
     });
   };
@@ -61,33 +63,33 @@ export function ContactForm({
     <form onSubmit={onSubmit} className="grid gap-4" noValidate>
       {contactEmail && (
         <a
-          href={`mailto:${contactEmail}?subject=${encodeURIComponent(productName ? `Fråga om ${productName}` : `Hej ${companyName}!`)}`}
+          href={`mailto:${contactEmail}?subject=${encodeURIComponent(productName ? t("Fråga om {produkt}", { produkt: productName }) : t("Hej {namn}!", { namn: companyName }))}`}
           className="flex items-center gap-3 rounded-2xl border bg-secondary/50 p-3 text-sm transition hover:bg-secondary"
         >
           <span className="flex size-9 items-center justify-center rounded-full bg-card text-brand-strong">
             <Mail className="size-4" aria-hidden />
           </span>
           <span className="min-w-0">
-            <span className="block text-xs text-muted-foreground">Mejla oss direkt</span>
+            <span className="block text-xs text-muted-foreground">{t("Mejla oss direkt")}</span>
             <span className="block truncate font-semibold">{contactEmail}</span>
           </span>
         </a>
       )}
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field id={`${idPrefix}-namn`} label="Ditt namn" error={errors.name}>
+        <Field id={`${idPrefix}-namn`} label={t("Ditt namn")} error={errors.name}>
           <Input name="name" autoComplete="name" required disabled={preview} />
         </Field>
-        <Field id={`${idPrefix}-epost`} label="Din e-post" error={errors.email}>
+        <Field id={`${idPrefix}-epost`} label={t("Din e-post")} error={errors.email}>
           <Input name="email" type="email" autoComplete="email" required disabled={preview} />
         </Field>
       </div>
-      <Field id={`${idPrefix}-meddelande`} label="Meddelande" error={errors.body}>
+      <Field id={`${idPrefix}-meddelande`} label={t("Meddelande")} error={errors.body}>
         <Textarea
           name="body"
           rows={4}
           required
           disabled={preview}
-          placeholder={productName ? `Hej! Jag är intresserad av ${productName}…` : "Hej! Jag undrar…"}
+          placeholder={productName ? t("Hej! Jag är intresserad av {produkt}…", { produkt: productName }) : t("Hej! Jag undrar…")}
         />
       </Field>
       {/* Honeypot för spam-robotar */}
@@ -98,7 +100,7 @@ export function ContactForm({
       </div>
       <Button type="submit" disabled={pending || preview} className="w-full sm:w-auto sm:justify-self-end">
         {pending ? <LoaderCircle className="animate-spin" /> : <Send />}
-        Skicka meddelande
+        {t("Skicka meddelande")}
       </Button>
     </form>
   );

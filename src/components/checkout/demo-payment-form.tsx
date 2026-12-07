@@ -9,6 +9,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { cn, formatSek } from "@/lib/utils";
+import { useT } from "@/components/i18n/i18n-provider";
 
 export function DemoPaymentForm({
   orderId,
@@ -21,6 +22,7 @@ export function DemoPaymentForm({
 }) {
   const router = useRouter();
   const [method, setMethod] = React.useState("card");
+  const t = useT();
   const [pending, setPending] = React.useState<"pay" | "cancel" | null>(null);
 
   const pay = async () => {
@@ -35,7 +37,7 @@ export function DemoPaymentForm({
       if (!res.ok) throw new Error(body.error);
       router.push(body.url);
     } catch (error) {
-      toast.error(error instanceof Error && error.message ? error.message : "Demobetalningen misslyckades.");
+      toast.error(error instanceof Error && error.message ? t(error.message) : t("Demobetalningen misslyckades."));
       setPending(null);
     }
   };
@@ -44,20 +46,19 @@ export function DemoPaymentForm({
     <div className="grid gap-5 rounded-3xl border bg-card p-6 sm:p-8">
       <Alert variant="warning">
         <Lock />
-        <AlertTitle>Demoläge – simulerad Stripe Checkout</AlertTitle>
+        <AlertTitle>{t("Demoläge – simulerad Stripe Checkout")}</AlertTitle>
         <AlertDescription>
-          Här skulle köparen skickas till Stripes säkra betalsida. Inga pengar dras. Lägg in STRIPE_SECRET_KEY och
-          Supabase för riktiga betalningar.
+          {t("Här skulle köparen skickas till Stripes säkra betalsida. Inga pengar dras. Lägg in STRIPE_SECRET_KEY och Supabase för riktiga betalningar.")}
         </AlertDescription>
       </Alert>
       <div>
-        <p className="text-sm text-muted-foreground">Betala till {companyName}</p>
+        <p className="text-sm text-muted-foreground">{t("Betala till {namn}", { namn: companyName })}</p>
         <p className="text-4xl font-extrabold tracking-tight tabular-nums">{formatSek(totalSek)}</p>
       </div>
-      <RadioGroup value={method} onValueChange={setMethod} aria-label="Betalsätt (demo)" className="grid gap-3">
+      <RadioGroup value={method} onValueChange={setMethod} aria-label={t("Betalsätt (demo)")} className="grid gap-3">
         {[
-          { value: "card", label: "Kort (testkort 4242 4242 4242 4242)", icon: CreditCard },
-          { value: "klarna", label: "Klarna – betala senare", icon: Wallet },
+          { value: "card", label: t("Kort (testkort 4242 4242 4242 4242)"), icon: CreditCard },
+          { value: "klarna", label: t("Klarna – betala senare"), icon: Wallet },
         ].map((option) => (
           <label
             key={option.value}
@@ -75,7 +76,7 @@ export function DemoPaymentForm({
       </RadioGroup>
       <Button size="xl" onClick={pay} disabled={pending !== null}>
         {pending === "pay" ? <LoaderCircle className="animate-spin" /> : <Lock />}
-        Betala {formatSek(totalSek)} (demo)
+        {t("Betala {pris} (demo)", { pris: formatSek(totalSek) })}
       </Button>
       <Button
         variant="ghost"
@@ -85,7 +86,7 @@ export function DemoPaymentForm({
           router.push(`/kassa?avbruten=${orderId}`);
         }}
       >
-        Avbryt och gå tillbaka till kassan
+        {t("Avbryt och gå tillbaka till kassan")}
       </Button>
     </div>
   );

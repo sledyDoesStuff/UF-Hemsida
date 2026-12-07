@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 
 import { DEMO_SESSION_COOKIE, demoAccounts } from "@/lib/data/demo-backend";
 import { isDemoMode, siteUrl } from "@/lib/env";
+import { getRequestT } from "@/lib/i18n/server";
 import { safeNextPath } from "@/lib/safe-next";
 import { createClient } from "@/lib/supabase/server";
 import { fieldErrors, firstError, signInSchema, signUpSchema } from "@/lib/validation";
@@ -21,7 +22,7 @@ const DEMO_COOKIE_OPTIONS = {
   sameSite: "lax" as const,
   secure: process.env.NODE_ENV === "production",
   path: "/",
-  maxAge: 60 * 60 * 24 * 7,
+  maxAge: 60 * 60 * 24 * 30,
 };
 
 export async function signInAction(_prev: AuthFormState, formData: FormData): Promise<AuthFormState> {
@@ -75,7 +76,10 @@ export async function signUpAction(_prev: AuthFormState, formData: FormData): Pr
   }
   if (data.session) redirect("/dashboard/skapa");
   return {
-    message: `Nästan klart! Vi har skickat en bekräftelselänk till ${parsed.data.email}. Klicka på länken för att skapa ert UF-företag.`,
+    message: (await getRequestT())(
+      "Nästan klart! Vi har skickat en bekräftelselänk till {epost}. Klicka på länken för att skapa ert UF-företag.",
+      { epost: parsed.data.email },
+    ),
     email,
   };
 }
@@ -84,7 +88,7 @@ export async function signUpAction(_prev: AuthFormState, formData: FormData): Pr
 export async function demoSignInAction(formData: FormData): Promise<void> {
   if (!isDemoMode()) redirect("/logga-in");
   const ownerId = String(formData.get("ownerId") ?? "");
-  if (!demoAccounts().some((account) => account.ownerId === ownerId)) redirect("/logga-in");
+  if (!(await demoAccounts()).some((account) => account.ownerId === ownerId)) redirect("/logga-in");
   (await cookies()).set(DEMO_SESSION_COOKIE, ownerId, DEMO_COOKIE_OPTIONS);
   redirect(safeNextPath(formData.get("next")));
 }

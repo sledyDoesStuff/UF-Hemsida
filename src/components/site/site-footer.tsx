@@ -1,8 +1,10 @@
 import Link from "next/link";
 
+import { LanguageChoice } from "@/components/i18n/language-switcher";
 import { Logo } from "@/components/site/logo";
 import { CATEGORIES, CURRENT_SCHOOL_YEAR } from "@/lib/constants";
 import { isDemoMode } from "@/lib/env";
+import { getT } from "@/lib/i18n/server";
 
 const COLUMNS = [
   {
@@ -33,16 +35,16 @@ const COLUMNS = [
   },
 ];
 
-export function SiteFooter() {
+export async function SiteFooter() {
   const demo = isDemoMode();
+  const t = await getT();
   return (
     <footer className="mt-24 bg-navy text-navy-foreground">
       <div className="container-page grid gap-10 py-14 md:grid-cols-[1.4fr_repeat(3,1fr)]">
         <div className="space-y-4">
           <Logo inverted />
           <p className="max-w-xs text-sm leading-relaxed text-white/70">
-            Marknadsplatsen där Sveriges UF-företag säljer produkter och tjänster – och där du stöttar framtidens
-            entreprenörer.
+            {t("Marknadsplatsen där Sveriges UF-företag säljer produkter och tjänster – och där du stöttar framtidens entreprenörer.")}
           </p>
           <div className="flex flex-wrap gap-1.5">
             {CATEGORIES.map((c) => (
@@ -51,19 +53,19 @@ export function SiteFooter() {
                 href={`/utforska?kategori=${c.slug}`}
                 className="rounded-full bg-white/10 px-2.5 py-1 text-xs font-medium text-white/80 transition hover:bg-white/20"
               >
-                {c.label}
+                {t(c.label)}
               </Link>
             ))}
           </div>
         </div>
         {COLUMNS.map((column) => (
           <div key={column.title}>
-            <h2 className="text-sm font-bold text-white">{column.title}</h2>
+            <h2 className="text-sm font-bold text-white">{t(column.title)}</h2>
             <ul className="mt-4 space-y-2.5">
               {column.links.map((link) => (
                 <li key={link.href}>
                   <Link href={link.href} className="text-sm text-white/70 transition hover:text-white">
-                    {link.label}
+                    {t(link.label)}
                   </Link>
                 </li>
               ))}
@@ -74,12 +76,12 @@ export function SiteFooter() {
       <div className="border-t border-white/10">
         <div className="container-page flex flex-col gap-2 py-6 text-xs text-white/55 md:flex-row md:items-center md:justify-between">
           <p>
-            © 2026 UF-Torget · Läsåret {CURRENT_SCHOOL_YEAR}. En oberoende marknadsplats för elever som driver UF-företag –
-            inte ansluten till Ung Företagsamhet Sverige.
+            {t("© 2026 UF-Torget · Läsåret {år}. En oberoende marknadsplats för elever som driver UF-företag – inte ansluten till Ung Företagsamhet Sverige.", { år: CURRENT_SCHOOL_YEAR })}
           </p>
+          <LanguageChoice inverted className="md:order-last" />
           {demo && (
             <p className="font-semibold text-amber-300">
-              Demoläge: exempeldata i minnet, inga riktiga betalningar.
+              {t("Demoläge: exempeldata, inga riktiga betalningar.")}
             </p>
           )}
         </div>

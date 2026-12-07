@@ -5,6 +5,7 @@ import { CreditCard, MessageCircle, PackageCheck, ShoppingBag, Smartphone, Store
 
 import { useCart } from "@/components/cart/cart-provider";
 import { QuantityStepper } from "@/components/cart/quantity-stepper";
+import { useT } from "@/components/i18n/i18n-provider";
 import { FillImage } from "@/components/marketplace/media-image";
 import { ContactForm } from "@/components/storefront/contact-form";
 import { Button } from "@/components/ui/button";
@@ -32,6 +33,7 @@ export function ProductDialog({
   preview?: boolean;
 }) {
   const { addItem, setOpen: setCartOpen } = useCart();
+  const t = useT();
   const [quantity, setQuantity] = React.useState(1);
   const [tab, setTab] = React.useState("bestall");
 
@@ -74,22 +76,22 @@ export function ProductDialog({
           <div className="flex flex-col gap-5 p-6">
             <DialogHeader className="gap-2 text-left">
               <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-                {product.type === "service" ? "Tjänst" : "Produkt"} från {company.name}
+                {t(product.type === "service" ? "Tjänst från {namn}" : "Produkt från {namn}", { namn: company.name })}
               </p>
               <DialogTitle className="pr-8 text-2xl font-extrabold tracking-tight">{product.name}</DialogTitle>
               <p className="text-2xl font-extrabold text-brand-strong tabular-nums">{formatSek(product.priceSek)}</p>
               <DialogDescription className="text-sm leading-relaxed whitespace-pre-line text-muted-foreground">
-                {product.description || "Kontakta UF-företaget för mer information."}
+                {product.description || t("Kontakta UF-företaget för mer information.")}
               </DialogDescription>
             </DialogHeader>
 
             <Tabs value={tab} onValueChange={setTab}>
               <TabsList className="w-full">
                 <TabsTrigger value="bestall">
-                  <ShoppingBag /> Beställ
+                  <ShoppingBag /> {t("Beställ")}
                 </TabsTrigger>
                 <TabsTrigger value="kontakta">
-                  <MessageCircle /> Kontakta
+                  <MessageCircle /> {t("Kontakta")}
                 </TabsTrigger>
               </TabsList>
 
@@ -98,30 +100,30 @@ export function ProductDialog({
                   <li className="flex items-center gap-2">
                     <PackageCheck className="size-4 text-brand-strong" aria-hidden />
                     {soldOut
-                      ? "Slutsåld just nu"
+                      ? t("Slutsåld just nu")
                       : product.stock === null
                         ? product.type === "service"
-                          ? "Bokas direkt – UF-företaget kontaktar dig"
-                          : "Tillverkas på beställning"
-                        : `${product.stock} st i lager`}
+                          ? t("Bokas direkt – UF-företaget kontaktar dig")
+                          : t("Tillverkas på beställning")
+                        : t("{antal} st i lager", { antal: product.stock })}
                   </li>
                   {product.type === "product" && (
                     <li className="flex items-center gap-2">
                       <Truck className="size-4 text-brand-strong" aria-hidden />
-                      Frakt {formatSek(company.shippingFeeSek)} eller gratis upphämtning
+                      {t("Frakt {pris} eller gratis upphämtning", { pris: formatSek(company.shippingFeeSek) })}
                     </li>
                   )}
                   {company.acceptsStripe && (
                     <li className="flex items-center gap-2">
                       <CreditCard className="size-4 text-brand-strong" aria-hidden />
-                      Betala direkt med kort eller Klarna
+                      {t("Betala direkt med kort eller Klarna")}
                     </li>
                   )}
                   {company.acceptsSwish && (
                     <li className="flex items-start gap-2">
                       <Smartphone className="mt-0.5 size-4 shrink-0 text-sun-strong" aria-hidden />
                       <span>
-                        Betala med Swish – Swish-nummer och ett unikt referensnummer visas när du lagt din beställning.
+                        {t("Betala med Swish – Swish-nummer och ett unikt referensnummer visas när du lagt din beställning.")}
                       </span>
                     </li>
                   )}
@@ -136,7 +138,7 @@ export function ProductDialog({
                       onChange={(q) => setQuantity(Math.max(1, q))}
                     />
                     <Button size="lg" className="flex-1" disabled={soldOut || preview} onClick={addToCart}>
-                      <ShoppingBag /> {soldOut ? "Slutsåld" : `Lägg i varukorg · ${formatSek(product.priceSek * quantity)}`}
+                      <ShoppingBag /> {soldOut ? t("Slutsåld") : t("Lägg i varukorg · {pris}", { pris: formatSek(product.priceSek * quantity) })}
                     </Button>
                     {!preview && (
                       <Button
@@ -148,7 +150,7 @@ export function ProductDialog({
                           setCartOpen(true);
                         }}
                       >
-                        Visa varukorgen
+                        {t("Visa varukorgen")}
                       </Button>
                     )}
                   </div>
@@ -156,8 +158,7 @@ export function ProductDialog({
                   <div className="flex items-start gap-3 rounded-2xl border border-amber-200 bg-sun-soft p-4 text-sm text-amber-900">
                     <Store className="mt-0.5 size-4 shrink-0" aria-hidden />
                     <p>
-                      Butiken förbereder sina betalningsalternativ. Skicka ett meddelande under <strong>Kontakta</strong>{" "}
-                      så hör UF-företaget av sig!
+                      {t("Butiken förbereder sina betalningsalternativ. Skicka ett meddelande under Kontakta så hör UF-företaget av sig!")}
                     </p>
                   </div>
                 )}

@@ -1,14 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 
+import { usePagePathname, useT } from "@/components/i18n/i18n-provider";
 import { MAIN_NAV } from "@/components/site/nav-links";
 import { cn } from "@/lib/utils";
 
 function NavList({ activeHref }: { activeHref: string | null }) {
+  const t = useT();
   return (
-    <nav aria-label="Huvudmeny" className="ml-6 hidden items-center gap-1 lg:flex">
+    <nav aria-label={t("Huvudmeny")} className="ml-6 hidden items-center gap-1 lg:flex">
       {MAIN_NAV.map((item) => {
         const active = activeHref === item.href;
         return (
@@ -21,7 +22,7 @@ function NavList({ activeHref }: { activeHref: string | null }) {
               active && "bg-secondary text-foreground",
             )}
           >
-            {item.label}
+            {t(item.label)}
           </Link>
         );
       })}
@@ -31,7 +32,7 @@ function NavList({ activeHref }: { activeHref: string | null }) {
 
 /** Highlights the current section. Wrap in <Suspense>: pathnames of dynamic routes are only known at request time. */
 export function MainNav() {
-  const pathname = usePathname();
+  const pathname = usePagePathname();
   const active = MAIN_NAV.find((item) => pathname === item.href || pathname.startsWith(`${item.href}/`));
   return <NavList activeHref={active?.href ?? null} />;
 }

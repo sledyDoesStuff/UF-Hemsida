@@ -1,14 +1,17 @@
 import Link from "next/link";
 import { ArrowRight, BadgeCheck, Leaf, MapPin } from "lucide-react";
 
-import { CategoryBadge } from "@/components/marketplace/category-icon";
+import { CategoryBadge } from "@/components/marketplace/category-badge";
 import { CompanyLogo, FillImage } from "@/components/marketplace/media-image";
 import { PaymentBadges } from "@/components/marketplace/payment-badges";
 import { PlusBadge } from "@/components/marketplace/plus-badge";
+import { getT } from "@/lib/i18n/server";
+import { plural } from "@/lib/i18n/translate";
 import type { CompanyListItem } from "@/lib/types";
-import { formatSek, pluralize } from "@/lib/utils";
+import { formatSek } from "@/lib/utils";
 
-export function CompanyCard({ company, priority }: { company: CompanyListItem; priority?: boolean }) {
+export async function CompanyCard({ company, priority }: { company: CompanyListItem; priority?: boolean }) {
+  const t = await getT();
   return (
     <Link
       href={`/uf/${company.slug}`}
@@ -24,7 +27,7 @@ export function CompanyCard({ company, priority }: { company: CompanyListItem; p
         />
         {company.isSustainable && (
           <span className="absolute top-3 left-3 inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-1 text-xs font-semibold text-brand-strong shadow-sm">
-            <Leaf className="size-3.5" aria-hidden /> Hållbart UF
+            <Leaf className="size-3.5" aria-hidden /> {t("Hållbart UF")}
           </span>
         )}
         {company.plan === "plus" && <PlusBadge className="absolute top-3 right-3 py-1 shadow-sm" />}
@@ -39,7 +42,7 @@ export function CompanyCard({ company, priority }: { company: CompanyListItem; p
         <div className="mt-3 flex items-center gap-1.5">
           <h3 className="truncate text-lg font-bold tracking-tight">{company.name}</h3>
           {company.isVerified && (
-            <BadgeCheck className="size-4.5 shrink-0 text-brand" aria-label="Verifierat UF-företag" />
+            <BadgeCheck className="size-4.5 shrink-0 text-brand" aria-label={t("Verifierat UF-företag")} />
           )}
         </div>
         <p className="mt-1 line-clamp-2 min-h-10 text-sm text-muted-foreground">{company.tagline}</p>
@@ -52,13 +55,13 @@ export function CompanyCard({ company, priority }: { company: CompanyListItem; p
         <div className="mt-4 flex items-center justify-between gap-2 border-t pt-4 text-xs text-muted-foreground">
           <span>
             {company.productCount > 0
-              ? `${pluralize(company.productCount, "erbjudande", "erbjudanden")}${company.minPriceSek !== null ? ` · från ${formatSek(company.minPriceSek)}` : ""}`
-              : "Inga erbjudanden ännu"}
+              ? `${plural(t, company.productCount, "{n} erbjudande", "{n} erbjudanden")}${company.minPriceSek !== null ? ` · ${t("från {pris}", { pris: formatSek(company.minPriceSek) })}` : ""}`
+              : t("Inga erbjudanden ännu")}
           </span>
           <PaymentBadges acceptsStripe={company.acceptsStripe} acceptsSwish={company.acceptsSwish} />
         </div>
         <span className="mt-4 inline-flex h-10 items-center justify-center gap-2 rounded-full border bg-card text-sm font-semibold transition group-hover:border-brand group-hover:bg-brand group-hover:text-primary-foreground">
-          Besök profil <ArrowRight className="size-4 transition group-hover:translate-x-0.5" aria-hidden />
+          {t("Besök profil")} <ArrowRight className="size-4 transition group-hover:translate-x-0.5" aria-hidden />
         </span>
       </div>
     </Link>

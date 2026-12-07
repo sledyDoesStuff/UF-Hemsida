@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/components/i18n/i18n-provider";
 import { Globe, Leaf, Trash2, UserPlus } from "lucide-react";
 
 import { ImageUpload } from "@/components/dashboard/image-upload";
@@ -243,56 +244,57 @@ export const PITCH_KEYS = ["tagline", "about", "logoUrl", "coverUrl"] as const;
 export const CONTACT_KEYS = ["instagram", "tiktok", "linkedin", "website", "contactEmail", "shippingFeeSek"] as const;
 
 export function BasicsFields({ draft, onChange, errors }: GroupProps) {
+  const t = useT();
   return (
     <div className="grid gap-5">
-      <Field id="uf-namn" label="UF-företagets namn" error={errors.name} hint="T.ex. EcoWrap UF eller KaffeKultur UF">
+      <Field id="uf-namn" label={t("UF-företagets namn")} error={errors.name} hint={t("T.ex. EcoWrap UF eller KaffeKultur UF")}>
         <Input
           value={draft.name}
           onChange={(e) => onChange({ name: e.target.value })}
-          placeholder="Namn UF"
+          placeholder={t("Namn UF")}
           maxLength={80}
           autoComplete="organization"
         />
       </Field>
       <div className="grid gap-5 sm:grid-cols-2">
-        <Field id="uf-kategori" label="Kategori" error={errors.category}>
+        <Field id="uf-kategori" label={t("Kategori")} error={errors.category}>
           <NativeSelect value={draft.category} onChange={(e) => onChange({ category: e.target.value as CategorySlug | "" })}>
             <option value="" disabled>
-              Välj kategori
+              {t("Välj kategori")}
             </option>
             {CATEGORIES.map((c) => (
               <option key={c.slug} value={c.slug}>
-                {c.label}
+                {t(c.label)}
               </option>
             ))}
           </NativeSelect>
         </Field>
-        <Field id="uf-lan" label="Län" error={errors.region}>
+        <Field id="uf-lan" label={t("Län")} error={errors.region}>
           <NativeSelect value={draft.region} onChange={(e) => onChange({ region: e.target.value as RegionSlug | "" })}>
             <option value="" disabled>
-              Välj län
+              {t("Välj län")}
             </option>
             {ORDERED_REGIONS.map((r) => (
               <option key={r.slug} value={r.slug}>
-                {r.county}
+                {t(r.county)}
               </option>
             ))}
           </NativeSelect>
         </Field>
-        <Field id="uf-stad" label="Stad / kommun" error={errors.city}>
+        <Field id="uf-stad" label={t("Stad / kommun")} error={errors.city}>
           <Input
             value={draft.city}
             onChange={(e) => onChange({ city: e.target.value })}
-            placeholder="t.ex. Göteborg"
+            placeholder={t("t.ex. Göteborg")}
             maxLength={60}
             autoComplete="address-level2"
           />
         </Field>
-        <Field id="uf-skola" label="Skola" error={errors.school}>
+        <Field id="uf-skola" label={t("Skola")} error={errors.school}>
           <Input
             value={draft.school}
             onChange={(e) => onChange({ school: e.target.value })}
-            placeholder="t.ex. Hvitfeldtska gymnasiet"
+            placeholder={t("t.ex. Hvitfeldtska gymnasiet")}
             maxLength={100}
           />
         </Field>
@@ -309,10 +311,10 @@ export function BasicsFields({ draft, onChange, errors }: GroupProps) {
         />
         <span className="grid gap-1">
           <span className="inline-flex items-center gap-1.5 font-semibold">
-            <Leaf className="size-4 text-brand-strong" aria-hidden /> Hållbart UF
+            <Leaf className="size-4 text-brand-strong" aria-hidden /> {t("Hållbart UF")}
           </span>
           <span className="text-xs font-normal text-muted-foreground">
-            Hållbarhet är en central del av vår affärsidé. Ni syns då under filtret &quot;Hållbart UF&quot;.
+            {t("Hållbarhet är en central del av vår affärsidé. Ni syns då under filtret ”Hållbart UF”.")}
           </span>
         </span>
       </Label>
@@ -321,41 +323,42 @@ export function BasicsFields({ draft, onChange, errors }: GroupProps) {
 }
 
 export function PitchFields({ draft, onChange, errors }: GroupProps) {
+  const t = useT();
   return (
     <div className="grid gap-5">
       <Field
         id="uf-pitch"
-        label="Pitch – en mening om er"
+        label={t("Pitch – en mening om er")}
         error={errors.tagline}
-        hint={`Syns på företagskortet och högst upp i butiken. ${draft.tagline.length}/140`}
+        hint={t("Syns på företagskortet och högst upp i butiken. {antal}/140", { antal: draft.tagline.length })}
       >
         <Input
           value={draft.tagline}
           onChange={(e) => onChange({ tagline: e.target.value })}
-          placeholder="t.ex. Plastfria matförpackningar av bivax – gjorda i Göteborg"
+          placeholder={t("t.ex. Plastfria matförpackningar av bivax – gjorda i Göteborg")}
           maxLength={140}
         />
       </Field>
       <Field
         id="uf-om"
-        label="Om oss"
+        label={t("Om oss")}
         error={errors.about}
-        hint="Berätta om idén, varför ni startade och vad som gör er unika."
+        hint={t("Berätta om idén, varför ni startade och vad som gör er unika.")}
       >
         <Textarea
           rows={6}
           value={draft.about}
           onChange={(e) => onChange({ about: e.target.value })}
-          placeholder="Vi är tre elever på … som brinner för …"
+          placeholder={t("Vi är tre elever på … som brinner för …")}
           maxLength={2000}
         />
       </Field>
       <div className="grid gap-5 sm:grid-cols-[auto_1fr]">
         <div className="grid content-start gap-2">
-          <span className="text-sm font-semibold">Logotyp</span>
+          <span className="text-sm font-semibold">{t("Logotyp")}</span>
           <ImageUpload
             kind="logo"
-            label="Logotyp"
+            label={t("Logotyp")}
             name={draft.name}
             value={draft.logoUrl}
             onChange={(logoUrl) => onChange({ logoUrl })}
@@ -363,10 +366,10 @@ export function PitchFields({ draft, onChange, errors }: GroupProps) {
           />
         </div>
         <div className="grid content-start gap-2">
-          <span className="text-sm font-semibold">Omslagsbild</span>
+          <span className="text-sm font-semibold">{t("Omslagsbild")}</span>
           <ImageUpload
             kind="cover"
-            label="Omslagsbild"
+            label={t("Omslagsbild")}
             value={draft.coverUrl}
             onChange={(coverUrl) => onChange({ coverUrl })}
             error={errors.coverUrl}
@@ -378,11 +381,12 @@ export function PitchFields({ draft, onChange, errors }: GroupProps) {
 }
 
 export function ContactFields({ draft, onChange, errors }: GroupProps) {
+  const t = useT();
   const socials = [
     { key: "instagram", label: "Instagram", Icon: InstagramIcon, placeholder: "@ert.uf" },
     { key: "tiktok", label: "TikTok", Icon: TikTokIcon, placeholder: "@ert.uf" },
     { key: "linkedin", label: "LinkedIn", Icon: LinkedInIcon, placeholder: "linkedin.com/company/ert-uf" },
-    { key: "website", label: "Webbplats", Icon: Globe, placeholder: "ertuf.se" },
+    { key: "website", label: t("Webbplats"), Icon: Globe, placeholder: "ertuf.se" },
   ] as const;
   return (
     <div className="grid gap-5">
@@ -414,24 +418,24 @@ export function ContactFields({ draft, onChange, errors }: GroupProps) {
       <div className="grid gap-5 sm:grid-cols-2">
         <Field
           id="uf-epost"
-          label="Kontakt-e-post"
+          label={t("Kontakt-e-post")}
           optional
           error={errors.contactEmail}
-          hint="Visas i butiken. Kunder kan också alltid använda kontaktformuläret."
+          hint={t("Visas i butiken. Kunder kan också alltid använda kontaktformuläret.")}
         >
           <Input
             type="email"
             value={draft.contactEmail}
             onChange={(e) => onChange({ contactEmail: e.target.value })}
-            placeholder="hej@ertuf.se"
+            placeholder={t("hej@ertuf.se")}
             autoComplete="email"
           />
         </Field>
         <Field
           id="uf-frakt"
-          label="Fraktkostnad (kr)"
+          label={t("Fraktkostnad (kr)")}
           error={errors.shippingFeeSek}
-          hint="Läggs på ordrar med fysiska produkter. Upphämtning är alltid gratis. 0 = fri frakt."
+          hint={t("Läggs på ordrar med fysiska produkter. Upphämtning är alltid gratis. 0 = fri frakt.")}
         >
           <Input
             type="number"
@@ -457,35 +461,36 @@ export function TeamEditor({
   onChange: (team: TeamDraft[]) => void;
   errors: Record<string, string>;
 }) {
+  const t = useT();
   const update = (key: string, patch: Partial<TeamDraft>) =>
     onChange(team.map((m) => (m.key === key ? { ...m, ...patch } : m)));
   return (
     <div className="grid gap-4">
-      {errors.team && <p className="text-sm font-medium text-destructive">{errors.team}</p>}
+      {errors.team && <p className="text-sm font-medium text-destructive">{t(errors.team)}</p>}
       <ul className="grid gap-3">
         {team.map((member, index) => (
           <li key={member.key} className="grid gap-4 rounded-2xl border bg-card p-4 sm:grid-cols-[auto_1fr_1fr_auto] sm:items-start">
             <ImageUpload
               kind="avatar"
-              label={`Profilbild för ${member.name || `teammedlem ${index + 1}`}`}
+              label={t("Profilbild för {namn}", { namn: member.name || t("teammedlem {nr}", { nr: index + 1 }) })}
               name={member.name || "?"}
               value={member.avatarUrl}
               onChange={(avatarUrl) => update(member.key, { avatarUrl })}
             />
-            <Field id={`${member.key}-namn`} label="Namn" error={errors[`${member.key}.name`]}>
+            <Field id={`${member.key}-namn`} label={t("Namn")} error={errors[`${member.key}.name`]}>
               <Input
                 value={member.name}
                 onChange={(e) => update(member.key, { name: e.target.value })}
-                placeholder="Förnamn Efternamn"
+                placeholder={t("Förnamn Efternamn")}
                 maxLength={60}
                 autoComplete="off"
               />
             </Field>
-            <Field id={`${member.key}-roll`} label="Roll" error={errors[`${member.key}.role`]}>
+            <Field id={`${member.key}-roll`} label={t("Roll")} error={errors[`${member.key}.role`]}>
               <Input
                 value={member.role}
                 onChange={(e) => update(member.key, { role: e.target.value })}
-                placeholder="t.ex. VD"
+                placeholder={t("t.ex. VD")}
                 list="uf-roller"
                 maxLength={40}
                 autoComplete="off"
@@ -497,7 +502,7 @@ export function TeamEditor({
               size="icon-sm"
               className="sm:mt-7"
               onClick={() => onChange(team.filter((m) => m.key !== member.key))}
-              aria-label={`Ta bort ${member.name || `teammedlem ${index + 1}`}`}
+              aria-label={t("Ta bort {namn}", { namn: member.name || t("teammedlem {nr}", { nr: index + 1 }) })}
             >
               <Trash2 />
             </Button>
@@ -511,7 +516,7 @@ export function TeamEditor({
       </datalist>
       {team.length < 12 && (
         <Button type="button" variant="outline" className="justify-self-start" onClick={() => onChange([...team, newTeamMember()])}>
-          <UserPlus /> Lägg till teammedlem
+          <UserPlus /> {t("Lägg till teammedlem")}
         </Button>
       )}
     </div>

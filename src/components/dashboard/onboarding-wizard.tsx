@@ -1,5 +1,7 @@
 "use client";
 
+import { useT } from "@/components/i18n/i18n-provider";
+import { plural } from "@/lib/i18n/translate";
 import * as React from "react";
 import {
   ArrowLeft,
@@ -18,7 +20,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 
-import { createCompanyAction } from "@/app/dashboard/actions";
+import { createCompanyAction } from "@/app/actions/dashboard";
 import { PreviewFrame } from "@/components/dashboard/preview-frame";
 import {
   EMPTY_PRODUCT,
@@ -86,6 +88,7 @@ function isRedirect(error: unknown): boolean {
 }
 
 export function OnboardingWizard() {
+  const t = useT();
   const [step, setStep] = React.useState(0);
   const [furthest, setFurthest] = React.useState(0);
   const [profile, setProfile] = React.useState<ProfileDraft>(EMPTY_PROFILE);
@@ -154,7 +157,7 @@ export function OnboardingWizard() {
 
   const next = () => {
     if (!showErrors(step)) {
-      toast.error("Kontrollera de markerade fälten.", { id: VALIDATION_TOAST });
+      toast.error(t("Kontrollera de markerade fälten."), { id: VALIDATION_TOAST });
       requestAnimationFrame(() => document.querySelector<HTMLElement>("[data-wizard-step] [aria-invalid=true]")?.focus());
       return;
     }
@@ -171,7 +174,7 @@ export function OnboardingWizard() {
     if (index === step || index > furthest) return;
     // Moving forward still requires the current step to be valid.
     if (index > step && !showErrors(step)) {
-      toast.error("Kontrollera de markerade fälten först.", { id: VALIDATION_TOAST });
+      toast.error(t("Kontrollera de markerade fälten först."), { id: VALIDATION_TOAST });
       return;
     }
     setErrors({});
@@ -184,12 +187,12 @@ export function OnboardingWizard() {
       if (!errorsForStep(index).ok) {
         goTo(index);
         showErrors(index);
-        toast.error(`Något saknas i steget "${STEPS[index].title}".`, { id: VALIDATION_TOAST });
+        toast.error(t("Något saknas i steget ”{steg}”.", { steg: t(STEPS[index].title) }), { id: VALIDATION_TOAST });
         return;
       }
     }
     if (!confirmed) {
-      setConfirmError("Bekräfta att ert UF-företag är registrerat hos Ung Företagsamhet.");
+      setConfirmError(t("Bekräfta att ert UF-företag är registrerat hos Ung Företagsamhet."));
       return;
     }
     setSubmitting(payNow ? "pay" : "draft");
@@ -204,7 +207,7 @@ export function OnboardingWizard() {
       });
       if (result.ok) return;
       setSubmitting(null);
-      toast.error(result.error);
+      toast.error(t(result.error));
       const fieldKeys = Object.keys(result.fieldErrors ?? {});
       const first = fieldKeys[0] ?? "";
       if (first.startsWith("profile.")) {
@@ -221,7 +224,7 @@ export function OnboardingWizard() {
     } catch (error) {
       if (isRedirect(error)) return;
       setSubmitting(null);
-      toast.error("Något gick fel. Kontrollera anslutningen och försök igen.");
+      toast.error(t("Något gick fel. Kontrollera anslutningen och försök igen."));
     }
   };
 
@@ -237,16 +240,16 @@ export function OnboardingWizard() {
     <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.95fr)]">
       <div className="grid gap-6">
         {/* Stegindikator */}
-        <nav aria-label="Steg i registreringen" className="grid gap-3">
+        <nav aria-label={t("Steg i registreringen")} className="grid gap-3">
           <div className="flex items-center justify-between gap-3 text-sm">
             <span className="font-semibold">
-              Steg {step + 1} av {STEPS.length}
+              {t("Steg {nr} av {antal}", { nr: step + 1, antal: STEPS.length })}
             </span>
             <Button type="button" variant="outline" size="sm" className="lg:hidden" onClick={() => setPreviewOpen(true)}>
-              <Eye /> Förhandsvisa
+              <Eye /> {t("Förhandsvisa")}
             </Button>
           </div>
-          <Progress value={((step + 1) / STEPS.length) * 100} label="Hur långt du har kommit" />
+          <Progress value={((step + 1) / STEPS.length) * 100} label={t("Hur långt du har kommit")} />
           <ol className="hidden flex-wrap gap-1.5 md:flex">
             {STEPS.map((s, index) => {
               const done = index < step || (index <= furthest && index !== step);
@@ -268,7 +271,7 @@ export function OnboardingWizard() {
                     )}
                   >
                     {done ? <Check className="size-3.5" aria-hidden /> : <span aria-hidden>{index + 1}</span>}
-                    {s.title}
+                    {t(s.title)}
                   </button>
                 </li>
               );
@@ -278,9 +281,9 @@ export function OnboardingWizard() {
 
         <section data-wizard-step className="rounded-3xl border bg-card p-5 sm:p-8" aria-labelledby="steg-rubrik">
           <h2 id="steg-rubrik" ref={headingRef} tabIndex={-1} className="scroll-mt-32 text-2xl font-bold tracking-tight outline-none">
-            {STEPS[step].title}
+            {t(STEPS[step].title)}
           </h2>
-          <p className="mt-1 mb-6 text-muted-foreground">{STEPS[step].lead}</p>
+          <p className="mt-1 mb-6 text-muted-foreground">{t(STEPS[step].lead)}</p>
 
           {step === 0 && <BasicsFields draft={profile} onChange={patchProfile} errors={errors} />}
           {step === 1 && <PitchFields draft={profile} onChange={patchProfile} errors={errors} />}
@@ -314,14 +317,14 @@ export function OnboardingWizard() {
           <div className="mt-8 flex flex-col-reverse gap-3 border-t pt-6 sm:flex-row sm:items-center sm:justify-between">
             {step > 0 ? (
               <Button type="button" variant="ghost" onClick={back} disabled={submitting !== null}>
-                <ArrowLeft /> Tillbaka
+                <ArrowLeft /> {t("Tillbaka")}
               </Button>
             ) : (
               <span />
             )}
             {step < LAST ? (
               <Button type="button" size="lg" onClick={next}>
-                Nästa: {STEPS[step + 1].title} <ArrowRight />
+                {t("Nästa: {steg}", { steg: t(STEPS[step + 1].title) })} <ArrowRight />
               </Button>
             ) : (
               <div className="flex flex-col-reverse gap-2 sm:flex-row">
@@ -333,11 +336,11 @@ export function OnboardingWizard() {
                   disabled={submitting !== null}
                 >
                   {submitting === "draft" ? <LoaderCircle className="animate-spin" /> : <Save />}
-                  Spara som utkast
+                  {t("Spara som utkast")}
                 </Button>
                 <Button type="button" size="lg" onClick={() => submit(true)} disabled={submitting !== null}>
                   {submitting === "pay" ? <LoaderCircle className="animate-spin" /> : <Rocket />}
-                  Betala {LISTING_FEE_SEK} kr och publicera
+                  {t("Betala {avgift} kr och publicera", { avgift: LISTING_FEE_SEK })}
                 </Button>
               </div>
             )}
@@ -346,14 +349,14 @@ export function OnboardingWizard() {
       </div>
 
       {/* Live-förhandsvisning (desktop) */}
-      <aside aria-label="Live-förhandsvisning" className="sticky top-24 hidden gap-3 lg:grid">
+      <aside aria-label={t("Live-förhandsvisning")} className="sticky top-24 hidden gap-3 lg:grid">
         <p className="inline-flex items-center gap-2 text-sm font-semibold">
           <span className="relative flex size-2.5">
             <span className="absolute inline-flex size-full animate-ping rounded-full bg-brand opacity-60" />
             <span className="relative inline-flex size-2.5 rounded-full bg-brand" />
           </span>
-          Live-förhandsvisning
-          <span className="font-normal text-muted-foreground">– så ser kunderna er butik</span>
+          {t("Live-förhandsvisning")}
+          <span className="font-normal text-muted-foreground">{t("– så ser kunderna er butik")}</span>
         </p>
         <PreviewFrame path={storePath}>{preview}</PreviewFrame>
       </aside>
@@ -362,8 +365,8 @@ export function OnboardingWizard() {
       <Sheet open={previewOpen} onOpenChange={setPreviewOpen}>
         <SheetContent side="bottom" className="h-[92dvh] gap-0">
           <SheetHeader className="border-b pb-4">
-            <SheetTitle>Förhandsvisning</SheetTitle>
-            <SheetDescription>Så ser er butik ut på {storePath}</SheetDescription>
+            <SheetTitle>{t("Förhandsvisning")}</SheetTitle>
+            <SheetDescription>{t("Så ser er butik ut på {sökväg}", { sökväg: storePath })}</SheetDescription>
           </SheetHeader>
           <div className="min-h-0 flex-1 overflow-y-auto px-4 pt-4">{preview}</div>
         </SheetContent>
@@ -394,14 +397,15 @@ function ProductsStep({
   onEdit: (index: number | null) => void;
   onRemove: (index: number) => void;
 }) {
+  const t = useT();
   return (
     <div className="grid gap-4">
       {products.length === 0 ? (
         <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed px-6 py-10 text-center">
           <Package className="size-8 text-muted-foreground" aria-hidden />
-          <p className="font-semibold">Inga produkter än</p>
+          <p className="font-semibold">{t("Inga produkter än")}</p>
           <p className="max-w-sm text-sm text-muted-foreground">
-            Butiker med bilder och tydliga priser får flest beställningar. Ni kan också lägga till fler senare.
+            {t("Butiker med bilder och tydliga priser får flest beställningar. Ni kan också lägga till fler senare.")}
           </p>
         </div>
       ) : (
@@ -414,14 +418,14 @@ function ProductsStep({
               <div className="min-w-0 flex-1">
                 <p className="truncate font-semibold">{product.name}</p>
                 <p className="text-sm text-muted-foreground">
-                  {formatSek(Number(product.priceSek) || 0)} · {product.type === "product" ? "Produkt" : "Tjänst"}
-                  {product.stock.trim() !== "" && ` · ${product.stock} st`}
+                  {formatSek(Number(product.priceSek) || 0)} · {product.type === "product" ? t("Produkt") : t("Tjänst")}
+                  {product.stock.trim() !== "" && ` · ${t("{antal} st", { antal: product.stock })}`}
                 </p>
               </div>
-              <Button type="button" variant="ghost" size="icon-sm" onClick={() => onEdit(index)} aria-label={`Redigera ${product.name}`}>
+              <Button type="button" variant="ghost" size="icon-sm" onClick={() => onEdit(index)} aria-label={t("Redigera {namn}", { namn: product.name })}>
                 <Pencil />
               </Button>
-              <Button type="button" variant="ghost" size="icon-sm" onClick={() => onRemove(index)} aria-label={`Ta bort ${product.name}`}>
+              <Button type="button" variant="ghost" size="icon-sm" onClick={() => onRemove(index)} aria-label={t("Ta bort {namn}", { namn: product.name })}>
                 <Trash2 />
               </Button>
             </li>
@@ -430,13 +434,16 @@ function ProductsStep({
       )}
       {products.length < WIZARD_PRODUCT_LIMIT ? (
         <Button type="button" variant="outline" className="justify-self-start" onClick={() => onEdit(null)}>
-          <Plus /> Lägg till produkt eller tjänst
+          <Plus /> {t("Lägg till produkt eller tjänst")}
         </Button>
       ) : null}
       <p className="text-sm text-muted-foreground">
-        {products.length} av {WIZARD_PRODUCT_LIMIT} · Med Bas syns {WIZARD_PRODUCT_LIMIT} produkter i butiken. Vill ni visa
-        fler kan ni uppgradera till Plus ({PLANS.plus.monthlyPriceSek} kr/mån, upp till {PLANS.plus.visibleProductLimit}{" "}
-        st) när butiken är skapad.
+        {t("{antal} av {max} · Med Bas syns {max} produkter i butiken. Vill ni visa fler kan ni uppgradera till Plus ({pris} kr/mån, upp till {plusMax} st) när butiken är skapad.", {
+          antal: products.length,
+          max: WIZARD_PRODUCT_LIMIT,
+          pris: PLANS.plus.monthlyPriceSek,
+          plusMax: PLANS.plus.visibleProductLimit,
+        })}
       </p>
     </div>
   );
@@ -453,6 +460,7 @@ function ProductEditor({
   onSave: (draft: ProductDraft) => void;
   onCancel: () => void;
 }) {
+  const t = useT();
   const [draft, setDraft] = React.useState(initial);
   const [errors, setErrors] = React.useState<Record<string, string>>({});
   const submit = (event: React.FormEvent) => {
@@ -467,15 +475,15 @@ function ProductEditor({
   return (
     <form onSubmit={submit} noValidate className="grid gap-5">
       <DialogHeader>
-        <DialogTitle>{isNew ? "Lägg till produkt eller tjänst" : "Redigera"}</DialogTitle>
-        <DialogDescription>Syns direkt i förhandsvisningen.</DialogDescription>
+        <DialogTitle>{isNew ? t("Lägg till produkt eller tjänst") : t("Redigera")}</DialogTitle>
+        <DialogDescription>{t("Syns direkt i förhandsvisningen.")}</DialogDescription>
       </DialogHeader>
       <ProductFields draft={draft} onChange={setDraft} errors={errors} idPrefix="ny-produkt" />
       <DialogFooter>
         <Button type="button" variant="outline" onClick={onCancel}>
-          Avbryt
+          {t("Avbryt")}
         </Button>
-        <Button type="submit">{isNew ? "Lägg till" : "Spara"}</Button>
+        <Button type="submit">{isNew ? t("Lägg till") : t("Spara")}</Button>
       </DialogFooter>
     </form>
   );
@@ -498,24 +506,25 @@ function ReviewStep({
   onConfirmedChange: (value: boolean) => void;
   confirmError: string | null;
 }) {
+  const t = useT();
   const region = profile.region ? REGION_BY_SLUG[profile.region] : null;
   const category = profile.category ? CATEGORY_BY_SLUG[profile.category] : null;
   const rows: { label: string; value: string; step: number; missing?: boolean }[] = [
     { label: "Namn", value: profile.name || "–", step: 0 },
-    { label: "Kategori", value: category?.label ?? "–", step: 0 },
-    { label: "Plats", value: [profile.city, region?.county].filter(Boolean).join(", ") || "–", step: 0 },
+    { label: "Kategori", value: category ? t(category.label) : "–", step: 0 },
+    { label: "Plats", value: [profile.city, region && t(region.county)].filter(Boolean).join(", ") || "–", step: 0 },
     { label: "Skola", value: profile.school || "–", step: 0 },
     {
       label: "Logga & omslag",
-      value: [profile.logoUrl ? "Logga ✓" : "Ingen logga", profile.coverUrl ? "Omslag ✓" : "Inget omslag"].join(" · "),
+      value: [profile.logoUrl ? t("Logga ✓") : t("Ingen logga"), profile.coverUrl ? t("Omslag ✓") : t("Inget omslag")].join(" · "),
       step: 1,
       missing: !profile.logoUrl || !profile.coverUrl,
     },
-    { label: "Pitch", value: profile.tagline || "Saknas", step: 1, missing: !profile.tagline },
-    { label: "Teamet", value: `${teamCount} ${teamCount === 1 ? "person" : "personer"}`, step: 2 },
+    { label: "Pitch", value: profile.tagline || t("Saknas"), step: 1, missing: !profile.tagline },
+    { label: "Teamet", value: plural(t, teamCount, "{n} person", "{n} personer"), step: 2 },
     {
       label: "Produkter & tjänster",
-      value: products.length ? `${products.length} st` : "Inga än",
+      value: products.length ? t("{antal} st", { antal: products.length }) : t("Inga än"),
       step: 4,
       missing: products.length === 0,
     },
@@ -526,10 +535,10 @@ function ReviewStep({
       <dl className="divide-y rounded-2xl border">
         {rows.map((row) => (
           <div key={row.label} className="flex items-center gap-3 px-4 py-3 text-sm">
-            <dt className="w-36 shrink-0 text-muted-foreground">{row.label}</dt>
+            <dt className="w-36 shrink-0 text-muted-foreground">{t(row.label)}</dt>
             <dd className={cn("min-w-0 flex-1 truncate font-medium", row.missing && "text-sun-strong")}>{row.value}</dd>
             <Button type="button" variant="link" size="sm" className="h-auto px-0" onClick={() => onEdit(row.step)}>
-              Ändra
+              {t("Ändra")}
             </Button>
           </div>
         ))}
@@ -537,22 +546,21 @@ function ReviewStep({
 
       <div className="rounded-2xl border border-brand/30 bg-brand-soft/40 p-4 text-sm">
         <p className="flex flex-wrap items-baseline justify-between gap-x-3 font-semibold">
-          Registreringsavgift <span className="text-lg tabular-nums">{LISTING_FEE_SEK} kr</span>
+          {t("Registreringsavgift")} <span className="text-lg tabular-nums">{LISTING_FEE_SEK} kr</span>
         </p>
         <p className="mt-1 text-muted-foreground">
-          En engångsavgift som gäller hela läsåret {CURRENT_SCHOOL_YEAR}. Betala med kort eller Swish – butiken
-          publiceras direkt när betalningen är klar. Ni kan också spara som utkast och betala senare.
+          {t("En engångsavgift som gäller hela läsåret {år}. Betala med kort eller Swish – butiken publiceras direkt när betalningen är klar. Ni kan också spara som utkast och betala senare.", { år: CURRENT_SCHOOL_YEAR })}
         </p>
       </div>
 
       <div className="rounded-2xl bg-secondary/60 p-4 text-sm">
-        <p className="font-semibold">Sedan: välj hur kunderna betalar</p>
+        <p className="font-semibold">{t("Sedan: välj hur kunderna betalar")}</p>
         <p className="mt-1 text-muted-foreground">
-          Direkt efter publiceringen kopplar ni{" "}
+          {t("Direkt efter publiceringen kopplar ni")}{" "}
           <span className="inline-flex items-center gap-1 font-medium text-foreground">
             <CreditCard className="size-3.5" aria-hidden /> Stripe
           </span>{" "}
-          (kort &amp; Klarna, kräver en myndig kontoinnehavare) och/eller aktiverar{" "}
+          {t("(kort & Klarna, kräver en myndig kontoinnehavare) och/eller aktiverar")}{" "}
           <span className="inline-flex items-center gap-1 font-medium text-foreground">
             <Smartphone className="size-3.5" aria-hidden /> Swish
           </span>
@@ -577,8 +585,8 @@ function ReviewStep({
             className="mt-0.5"
           />
           <span className="font-normal">
-            Vi intygar att <strong>{profile.name || "vårt UF-företag"}</strong> är ett registrerat UF-företag hos Ung
-            Företagsamhet för läsåret {CURRENT_SCHOOL_YEAR}.
+            {t("Vi intygar att")} <strong>{profile.name || t("vårt UF-företag")}</strong>{" "}
+            {t("är ett registrerat UF-företag hos Ung Företagsamhet för läsåret {år}.", { år: CURRENT_SCHOOL_YEAR })}
           </span>
         </Label>
         {confirmError && (

@@ -1,6 +1,9 @@
+"use client";
+
 import { CreditCard, Smartphone } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { useT } from "@/components/i18n/i18n-provider";
 
 /** Small chips telling buyers how a UF company takes payment. */
 export function PaymentBadges({
@@ -12,14 +15,15 @@ export function PaymentBadges({
   acceptsSwish: boolean;
   className?: string;
 }) {
+  const t = useT();
   if (!acceptsStripe && !acceptsSwish) {
-    return <span className={cn("text-xs text-muted-foreground", className)}>Betalning öppnar snart</span>;
+    return <span className={cn("text-xs text-muted-foreground", className)}>{t("Betalning öppnar snart")}</span>;
   }
   return (
     <span className={cn("flex flex-wrap items-center gap-1.5", className)}>
       {acceptsStripe && (
         <span className="inline-flex items-center gap-1 rounded-full bg-secondary px-2 py-0.5 text-[11px] font-semibold text-secondary-foreground">
-          <CreditCard className="size-3" aria-hidden /> Kort & Klarna
+          <CreditCard className="size-3" aria-hidden /> {t("Kort & Klarna")}
         </span>
       )}
       {acceptsSwish && (

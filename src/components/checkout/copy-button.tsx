@@ -6,6 +6,7 @@ import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { useT } from "@/components/i18n/i18n-provider";
 
 async function copyText(text: string): Promise<boolean> {
   try {
@@ -38,6 +39,7 @@ export function CopyButton({
   className?: string;
 }) {
   const [copied, setCopied] = React.useState(false);
+  const t = useT();
   const timer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
 
   React.useEffect(() => () => {
@@ -47,11 +49,11 @@ export function CopyButton({
   const onClick = async () => {
     const ok = await copyText(value);
     if (!ok) {
-      toast.error("Kunde inte kopiera – markera och kopiera manuellt.");
+      toast.error(t("Kunde inte kopiera – markera och kopiera manuellt."));
       return;
     }
     setCopied(true);
-    toast.success(`Kopierade ${label}`);
+    toast.success(t("Kopierade {vad}", { vad: label }));
     if (timer.current) clearTimeout(timer.current);
     timer.current = setTimeout(() => setCopied(false), 2000);
   };
@@ -62,11 +64,11 @@ export function CopyButton({
       variant={copied ? "default" : "outline"}
       size="sm"
       onClick={onClick}
-      aria-label={`Kopiera ${label}`}
+      aria-label={t("Kopiera {vad}", { vad: label })}
       className={cn("shrink-0", className)}
     >
       {copied ? <Check /> : <Copy />}
-      {copied ? "Kopierat" : "Kopiera"}
+      {copied ? t("Kopierat") : t("Kopiera")}
     </Button>
   );
 }

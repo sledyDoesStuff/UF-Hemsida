@@ -1,3 +1,6 @@
+"use client";
+
+import { useT } from "@/components/i18n/i18n-provider";
 import { Check, Package, Percent, Sparkles } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
@@ -18,6 +21,7 @@ export function PlanCard({
   children?: React.ReactNode;
 }) {
   const Heading = headingLevel;
+  const t = useT();
   const plus = plan.id === "plus";
   return (
     <article
@@ -31,23 +35,23 @@ export function PlanCard({
         <div>
           <Heading className="inline-flex items-center gap-2 text-xl font-extrabold tracking-tight">
             {plus && <Sparkles className="size-5 text-sun-strong" aria-hidden />}
-            {plan.name}
+            {t(plan.name)}
           </Heading>
-          <p className="mt-0.5 text-sm text-muted-foreground">{plan.tagline}</p>
+          <p className="mt-0.5 text-sm text-muted-foreground">{t(plan.tagline)}</p>
         </div>
-        {current && <Badge variant="emerald">Er nivå</Badge>}
+        {current && <Badge variant="emerald">{t("Er nivå")}</Badge>}
       </div>
 
       <p className="mt-5 flex items-baseline gap-1.5">
         {plan.monthlyPriceSek > 0 ? (
           <>
             <span className="text-4xl font-extrabold tracking-tight tabular-nums">{plan.monthlyPriceSek} kr</span>
-            <span className="text-sm text-muted-foreground">/ månad</span>
+            <span className="text-sm text-muted-foreground">{t("/ månad")}</span>
           </>
         ) : (
           <>
             <span className="text-4xl font-extrabold tracking-tight">0 kr</span>
-            <span className="text-sm text-muted-foreground">ingår i registreringen</span>
+            <span className="text-sm text-muted-foreground">{t("ingår i registreringen")}</span>
           </>
         )}
       </p>
@@ -55,13 +59,13 @@ export function PlanCard({
       <dl className="mt-5 grid grid-cols-2 gap-2 text-sm">
         <div className="rounded-2xl bg-secondary/70 p-3">
           <dt className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-            <Package className="size-3.5" aria-hidden /> Synliga produkter
+            <Package className="size-3.5" aria-hidden /> {t("Synliga produkter")}
           </dt>
-          <dd className="mt-0.5 text-lg font-bold tabular-nums">{plan.visibleProductLimit} st</dd>
+          <dd className="mt-0.5 text-lg font-bold tabular-nums">{t("{antal} st", { antal: plan.visibleProductLimit })}</dd>
         </div>
         <div className="rounded-2xl bg-secondary/70 p-3">
           <dt className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-            <Percent className="size-3.5" aria-hidden /> Avgift kort &amp; Klarna
+            <Percent className="size-3.5" aria-hidden /> {t("Avgift kort & Klarna")}
           </dt>
           <dd className="mt-0.5 text-lg font-bold tabular-nums">{plan.cardFeePercent} %</dd>
         </div>
@@ -71,7 +75,7 @@ export function PlanCard({
         {plan.features.map((feature) => (
           <li key={feature} className="flex items-start gap-2">
             <Check className={cn("mt-0.5 size-4 shrink-0", plus ? "text-sun-strong" : "text-brand-strong")} aria-hidden />
-            {feature}
+            {t(feature)}
           </li>
         ))}
       </ul>

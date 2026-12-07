@@ -14,6 +14,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { useT } from "@/components/i18n/i18n-provider";
 import {
   type AddResult,
   type CartCompany,
@@ -57,20 +58,21 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   );
   const [isOpen, setOpen] = React.useState(false);
   const [pending, setPending] = React.useState<PendingAdd | null>(null);
+  const t = useT();
 
   const report = React.useCallback((result: AddResult, name: string) => {
     if (result === "out_of_stock") {
-      toast.error(`${name} är tyvärr slutsåld.`);
+      toast.error(t("{namn} är tyvärr slutsåld.", { namn: name }));
       return;
     }
     if (result === "limited") {
-      toast.warning(`Du har redan maxantalet av ${name} i varukorgen.`);
+      toast.warning(t("Du har redan maxantalet av {namn} i varukorgen.", { namn: name }));
       return;
     }
-    toast.success(`${name} ligger nu i varukorgen`, {
-      action: { label: "Visa varukorg", onClick: () => setOpen(true) },
+    toast.success(t("{namn} ligger nu i varukorgen", { namn: name }), {
+      action: { label: t("Visa varukorg"), onClick: () => setOpen(true) },
     });
-  }, []);
+  }, [t]);
 
   const addItem = React.useCallback<CartContextValue["addItem"]>(
     (company, item, quantity = 1) => {
@@ -114,16 +116,14 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       <AlertDialog open={pending !== null} onOpenChange={(open) => !open && setPending(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Starta en ny varukorg?</AlertDialogTitle>
+            <AlertDialogTitle>{t("Starta en ny varukorg?")}</AlertDialogTitle>
             <AlertDialogDescription>
-              Din varukorg innehåller redan varor från <strong>{cart.company?.name}</strong>. På UF-Torget handlar du
-              från ett UF-företag i taget, eftersom varje UF-företag tar betalt och skickar sina beställningar själva.
-              Vill du tömma varukorgen och i stället handla från <strong>{pending?.company.name}</strong>?
+              {t("Din varukorg innehåller redan varor från {nu}. På UF-Torget handlar du från ett UF-företag i taget, eftersom varje UF-företag tar betalt och skickar sina beställningar själva. Vill du tömma varukorgen och i stället handla från {ny}?", { nu: cart.company?.name ?? "", ny: pending?.company.name ?? "" })}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Behåll nuvarande varukorg</AlertDialogCancel>
-            <AlertDialogAction onClick={confirmReplace}>Töm och starta ny varukorg</AlertDialogAction>
+            <AlertDialogCancel>{t("Behåll nuvarande varukorg")}</AlertDialogCancel>
+            <AlertDialogAction onClick={confirmReplace}>{t("Töm och starta ny varukorg")}</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

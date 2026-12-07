@@ -1,9 +1,10 @@
 import { BadgeCheck, CreditCard, Eye, Smartphone } from "lucide-react";
 
 import { LogoMark } from "@/components/site/logo";
+import { getT } from "@/lib/i18n/server";
 import { LISTING_FEE_SEK } from "@/lib/plans";
 
-export function AuthShell({
+export async function AuthShell({
   title,
   subtitle,
   children,
@@ -12,6 +13,7 @@ export function AuthShell({
   subtitle: React.ReactNode;
   children: React.ReactNode;
 }) {
+  const t = await getT();
   return (
     <div className="container-page py-10 sm:py-16">
       <div className="mx-auto grid max-w-5xl overflow-hidden rounded-[2rem] border bg-card shadow-xl shadow-emerald-950/5 lg:grid-cols-[1fr_1.1fr]">
@@ -24,24 +26,25 @@ export function AuthShell({
           </div>
           <div className="relative space-y-4">
             <p className="text-3xl leading-tight font-extrabold tracking-tight">
-              Er butik. Era kunder. <span className="text-emerald-300">Ert UF-år.</span>
+              {t("Er butik. Era kunder.")} <span className="text-emerald-300">{t("Ert UF-år.")}</span>
             </p>
             <ul className="grid gap-3 text-sm text-white/80">
               <li className="flex items-center gap-2">
-                <Eye className="size-4 text-emerald-300" aria-hidden /> Live-förhandsvisning innan ni publicerar
+                <Eye className="size-4 text-emerald-300" aria-hidden /> {t("Live-förhandsvisning innan ni publicerar")}
               </li>
               <li className="flex items-center gap-2">
-                <CreditCard className="size-4 text-emerald-300" aria-hidden /> Kort & Klarna via Stripe (18+)
+                <CreditCard className="size-4 text-emerald-300" aria-hidden /> {t("Kort & Klarna via Stripe (18+)")}
               </li>
               <li className="flex items-center gap-2">
-                <Smartphone className="size-4 text-emerald-300" aria-hidden /> Swish för UF-företag under 18
+                <Smartphone className="size-4 text-emerald-300" aria-hidden /> {t("Swish för UF-företag under 18")}
               </li>
               <li className="flex items-center gap-2">
-                <BadgeCheck className="size-4 text-emerald-300" aria-hidden /> {LISTING_FEE_SEK} kr en gång per läsår – Plus om ni vill mer
+                <BadgeCheck className="size-4 text-emerald-300" aria-hidden />{" "}
+                {t("{avgift} kr en gång per läsår – Plus om ni vill mer", { avgift: LISTING_FEE_SEK })}
               </li>
             </ul>
           </div>
-          <p className="relative text-xs text-white/50">Ett konto per UF-företag – dela inloggningen inom teamet.</p>
+          <p className="relative text-xs text-white/50">{t("Ett konto per UF-företag – dela inloggningen inom teamet.")}</p>
         </div>
         <div className="p-6 sm:p-10">
           <h1 className="text-3xl font-extrabold tracking-tight">{title}</h1>

@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/components/i18n/i18n-provider";
 import { Field } from "@/components/form-field";
 import { ImageUpload } from "@/components/dashboard/image-upload";
 import { Input } from "@/components/ui/input";
@@ -83,6 +84,7 @@ export function ProductFields({
   /** Set when the plan's visible-product limit is reached: the product can only be saved hidden. */
   activeLockedReason?: string | null;
 }) {
+  const t = useT();
   const set = <K extends keyof ProductDraft>(key: K, value: ProductDraft[K]) => onChange({ ...draft, [key]: value });
 
   return (
@@ -91,7 +93,7 @@ export function ProductFields({
         value={draft.type}
         onValueChange={(value) => set("type", value as OfferingType)}
         className="grid-cols-2"
-        aria-label="Produkt eller tjänst"
+        aria-label={t("Produkt eller tjänst")}
       >
         {TYPES.map((type) => (
           <Label
@@ -101,14 +103,14 @@ export function ProductFields({
           >
             <RadioGroupItem value={type.value} id={`${idPrefix}-typ-${type.value}`} className="mt-0.5" />
             <span className="grid gap-0.5">
-              <span className="font-semibold">{type.label}</span>
-              <span className="text-xs font-normal text-muted-foreground">{type.hint}</span>
+              <span className="font-semibold">{t(type.label)}</span>
+              <span className="text-xs font-normal text-muted-foreground">{t(type.hint)}</span>
             </span>
           </Label>
         ))}
       </RadioGroup>
 
-      <Field id={`${idPrefix}-namn`} label="Namn" error={errors.name}>
+      <Field id={`${idPrefix}-namn`} label={t("Namn")} error={errors.name}>
         <Input
           value={draft.name}
           onChange={(e) => set("name", e.target.value)}
@@ -118,7 +120,7 @@ export function ProductFields({
       </Field>
 
       <div className="grid gap-5 sm:grid-cols-2">
-        <Field id={`${idPrefix}-pris`} label="Pris (kr)" error={errors.priceSek}>
+        <Field id={`${idPrefix}-pris`} label={t("Pris (kr)")} error={errors.priceSek}>
           <Input
             type="number"
             inputMode="numeric"
@@ -131,10 +133,10 @@ export function ProductFields({
         </Field>
         <Field
           id={`${idPrefix}-lager`}
-          label="Antal i lager"
+          label={t("Antal i lager")}
           optional
           error={errors.stock}
-          hint="Tomt = ingen gräns (tjänster, beställningsvaror)"
+          hint={t("Tomt = ingen gräns (tjänster, beställningsvaror)")}
         >
           <Input
             type="number"
@@ -143,26 +145,26 @@ export function ProductFields({
             step={1}
             value={draft.stock}
             onChange={(e) => set("stock", e.target.value)}
-            placeholder="Obegränsat"
+            placeholder={t("Obegränsat")}
           />
         </Field>
       </div>
 
-      <Field id={`${idPrefix}-beskrivning`} label="Beskrivning" optional error={errors.description}>
+      <Field id={`${idPrefix}-beskrivning`} label={t("Beskrivning")} optional error={errors.description}>
         <Textarea
           rows={3}
           value={draft.description}
           onChange={(e) => set("description", e.target.value)}
-          placeholder="Vad ingår, material, storlek, hur lång tid tar det…"
+          placeholder={t("Vad ingår, material, storlek, hur lång tid tar det…")}
           maxLength={1000}
         />
       </Field>
 
       <div className="grid gap-2">
-        <span className="text-sm font-semibold">Bild</span>
+        <span className="text-sm font-semibold">{t("Bild")}</span>
         <ImageUpload
           kind="product"
-          label="Produktbild"
+          label={t("Produktbild")}
           value={draft.imageUrl}
           onChange={(url) => set("imageUrl", url)}
           error={errors.imageUrl}
@@ -173,9 +175,9 @@ export function ProductFields({
       {showActive && (
         <div className="flex items-center justify-between gap-4 rounded-2xl border bg-background p-4">
           <Label htmlFor={`${idPrefix}-aktiv`} className="grid gap-1 leading-snug">
-            <span className="font-semibold">Visas i butiken</span>
+            <span className="font-semibold">{t("Visas i butiken")}</span>
             <span className="text-xs font-normal text-muted-foreground">
-              {activeLockedReason && !draft.isActive ? activeLockedReason : "Dolda produkter kan inte beställas."}
+              {activeLockedReason && !draft.isActive ? activeLockedReason : t("Dolda produkter kan inte beställas.")}
             </span>
           </Label>
           <Switch

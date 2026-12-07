@@ -4,9 +4,15 @@ import { NextResponse, type NextRequest } from "next/server";
 import type { Database } from "@/lib/supabase/database.types";
 import { supabasePublishableKey, supabaseUrl } from "@/lib/env";
 
-/** Refreshes the Supabase auth session cookie on every matched request. */
-export async function updateSession(request: NextRequest) {
-  let response = NextResponse.next({ request });
+type ResponseFactory = (request: NextRequest) => NextResponse;
+const passThrough: ResponseFactory = (request) => NextResponse.next({ request });
+
+/**
+ * Refreshes the Supabase auth session cookie on every matched request.
+ * `respond` builds the response (a pass-through, or the locale rewrite).
+ */
+export async function updateSession(request: NextRequest, respond: ResponseFactory = passThrough) {
+  let response = respond(request);
   const url = supabaseUrl();
   const key = supabasePublishableKey();
   if (!url || !key) return response;
@@ -18,7 +24,7 @@ export async function updateSession(request: NextRequest) {
       },
       setAll(cookiesToSet, headers) {
         cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
-        response = NextResponse.next({ request });
+        response = respond(request);
         cookiesToSet.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
         Object.entries(headers ?? {}).forEach(([key, value]) => response.headers.set(key, value));
       },

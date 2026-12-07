@@ -1,9 +1,10 @@
 "use client";
 
 import * as React from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { MessageCircle, PackageOpen, ShoppingBag, Wrench } from "lucide-react";
 
+import { usePagePathname, useT } from "@/components/i18n/i18n-provider";
 import { FillImage } from "@/components/marketplace/media-image";
 import { ProductDialog, type StoreCompany } from "@/components/storefront/product-dialog";
 import { trackProductClick } from "@/lib/track";
@@ -25,7 +26,8 @@ export function ProductGrid({
   track?: boolean;
 }) {
   const router = useRouter();
-  const pathname = usePathname();
+  const t = useT();
+  const pathname = usePagePathname();
   const [openId, setOpenId] = React.useState<string | null>(
     initialProductId && products.some((p) => p.id === initialProductId) ? initialProductId : null,
   );
@@ -43,9 +45,9 @@ export function ProductGrid({
     return (
       <div className="flex flex-col items-center gap-3 rounded-3xl border border-dashed bg-card px-6 py-14 text-center">
         <PackageOpen className="size-8 text-muted-foreground" aria-hidden />
-        <p className="font-semibold">Inga produkter eller tjänster ännu</p>
+        <p className="font-semibold">{t("Inga produkter eller tjänster ännu")}</p>
         <p className="max-w-sm text-sm text-muted-foreground">
-          {preview ? "Lägg till produkter i steg 5 så syns de här." : "Titta in snart igen – eller skicka ett meddelande till teamet!"}
+          {preview ? t("Lägg till produkter i steg 5 så syns de här.") : t("Titta in snart igen – eller skicka ett meddelande till teamet!")}
         </p>
       </div>
     );
@@ -75,12 +77,12 @@ export function ProductGrid({
                   />
                   {product.type === "service" && (
                     <span className="absolute top-3 left-3 inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-semibold text-violet-700 shadow-sm">
-                      <Wrench className="size-3" aria-hidden /> Tjänst
+                      <Wrench className="size-3" aria-hidden /> {t("Tjänst")}
                     </span>
                   )}
                   {soldOut && (
                     <span className="absolute right-3 bottom-3 rounded-full bg-navy px-2.5 py-1 text-[11px] font-semibold text-white">
-                      Slutsåld
+                      {t("Slutsåld")}
                     </span>
                   )}
                 </div>
@@ -98,8 +100,8 @@ export function ProductGrid({
                       )}
                     >
                       {canCheckout ? <ShoppingBag className="size-3.5" aria-hidden /> : <MessageCircle className="size-3.5" aria-hidden />}
-                      <span className="hidden sm:inline">Kontakta / Beställ</span>
-                      <span className="sm:hidden">{canCheckout ? "Beställ" : "Kontakta"}</span>
+                      <span className="hidden sm:inline">{t("Kontakta / Beställ")}</span>
+                      <span className="sm:hidden">{canCheckout ? t("Beställ") : t("Kontakta")}</span>
                     </span>
                   </div>
                 </div>
