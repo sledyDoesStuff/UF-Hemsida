@@ -1,3 +1,4 @@
+import { paymentOptions } from "@/lib/company";
 import type { Json, Tables } from "@/lib/supabase/database.types";
 import type {
   CategorySlug,
@@ -9,11 +10,79 @@ import type {
   OrderStatus,
   PaymentMethod,
   Product,
+  PublicCompany,
   PublicOrder,
   RegionSlug,
   TeamMember,
 } from "@/lib/types";
 
+/**
+ * The uf_companies columns that anon and authenticated may SELECT
+ * (supabase/migrations/003_private_company_columns.sql): what PublicCompany
+ * needs plus the two payment flags. Selecting any other column, or "*", is
+ * refused with a permission error. The owner's full row comes from the
+ * get_own_company() RPC instead.
+ */
+export const PUBLIC_COMPANY_COLUMNS =
+  "id, slug, name, tagline, about, category, region, city, school, logo_url, cover_url, instagram_url, tiktok_url, linkedin_url, website_url, contact_email, shipping_fee_sek, is_sustainable, is_featured, is_verified, is_published, school_year, stripe_charges_enabled, swish_enabled";
+
+export type PublicCompanyRow = Pick<
+  Tables<"uf_companies">,
+  | "id"
+  | "slug"
+  | "name"
+  | "tagline"
+  | "about"
+  | "category"
+  | "region"
+  | "city"
+  | "school"
+  | "logo_url"
+  | "cover_url"
+  | "instagram_url"
+  | "tiktok_url"
+  | "linkedin_url"
+  | "website_url"
+  | "contact_email"
+  | "shipping_fee_sek"
+  | "is_sustainable"
+  | "is_featured"
+  | "is_verified"
+  | "is_published"
+  | "school_year"
+  | "stripe_charges_enabled"
+  | "swish_enabled"
+>;
+
+export function toPublicCompanyFromRow(row: PublicCompanyRow): PublicCompany {
+  return {
+    id: row.id,
+    slug: row.slug,
+    name: row.name,
+    tagline: row.tagline,
+    about: row.about,
+    category: row.category as CategorySlug,
+    region: row.region as RegionSlug,
+    city: row.city,
+    school: row.school,
+    logoUrl: row.logo_url,
+    coverUrl: row.cover_url,
+    instagramUrl: row.instagram_url,
+    tiktokUrl: row.tiktok_url,
+    linkedinUrl: row.linkedin_url,
+    websiteUrl: row.website_url,
+    contactEmail: row.contact_email,
+    shippingFeeSek: row.shipping_fee_sek,
+    isSustainable: row.is_sustainable,
+    isFeatured: row.is_featured,
+    isVerified: row.is_verified,
+    isPublished: row.is_published,
+    schoolYear: row.school_year,
+    ...paymentOptions({ stripeChargesEnabled: row.stripe_charges_enabled, swishEnabled: row.swish_enabled }),
+  };
+}
+
+/** The owner's full row, from get_own_company(). */
 export function toCompany(row: Tables<"uf_companies">): Company {
   return {
     id: row.id,

@@ -44,6 +44,7 @@ The Swish numbers in the seed data are placeholders. Never send real money to th
 2. Apply the migrations in order with the SQL editor (or `supabase db push`):
    - `supabase/migrations/001_initial_schema.sql`: tables, RLS, `place_order()`, the order status guard and the `uf-media` storage bucket
    - `supabase/migrations/002_swish_fallback.sql`: Swish settings, `payment_method`, `swish_reference`, the `pending_swish` status, buyer and owner policies and RPCs
+   - `supabase/migrations/003_private_company_columns.sql`: column privileges that keep the Swish number, Stripe account and owner of a UF company private, and the owner's `get_own_company()` RPC
 3. Copy `.env.example` to `.env.local` and fill in `NEXT_PUBLIC_SUPABASE_URL`,
    `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` and `SUPABASE_SECRET_KEY` (server only).
 4. In *Authentication → URL Configuration*, add `http://localhost:3000/auth/callback`
@@ -98,6 +99,13 @@ and click *Koppla Stripe-konto*.
 The Swish number is never shown publicly on the storefront. Buyers only see it at checkout, together
 with the order's reference, so payments can be matched and a teenager's mobile number isn't published.
 
+The database enforces this, not just the UI. The API roles (`anon`, `authenticated`) may only select the
+storefront columns of `uf_companies` (migration 003), so `select=*` or `select=swish_number` against
+PostgREST is refused. The owner reads the full row through `get_own_company()`, and buyers get the number
+from `get_order_public()` for their own Swish order. Both functions are `SECURITY DEFINER`. Any new column
+on `uf_companies` stays private until it is added to the grant in a migration and to
+`PUBLIC_COMPANY_COLUMNS` in `src/lib/data/mappers.ts`.
+
 ## Scripts
 
 | Command | What it does |
@@ -105,7 +113,7 @@ with the order's reference, so payments can be matched and a teenager's mobile n
 | `npm run dev` | Development server |
 | `npm run build` | Production build (type-checks) |
 | `npm run lint` | ESLint |
-| `npm run test:db` | Runs both migrations against a real Postgres (PGlite) and tests RLS, checkout RPCs and status rules. Also verifies that the seed rows satisfy every constraint. |
+| `npm run test:db` | Runs all migrations against a real Postgres (PGlite) and tests RLS, column privileges, checkout RPCs and status rules. Also verifies that the seed rows satisfy every constraint. |
 | `npm run seed` | Seeds a Supabase project (needs `SUPABASE_SECRET_KEY`) |
 
 ## Project structure

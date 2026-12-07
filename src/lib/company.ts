@@ -1,12 +1,17 @@
 import type { Company, PublicCompany, StripeConnectStatus } from "@/lib/types";
 
-type PaymentFields = Pick<Company, "stripeAccountId" | "stripeChargesEnabled" | "swishEnabled" | "swishNumber">;
+type PaymentFlags = Pick<Company, "stripeChargesEnabled" | "swishEnabled">;
 
-/** Which checkout options a buyer gets for this company. */
-export function paymentOptions(company: PaymentFields): { acceptsStripe: boolean; acceptsSwish: boolean } {
+/**
+ * Which checkout options a buyer gets for this company. The two flags decide
+ * on their own: the database only allows them together with a Stripe account
+ * and a Swish number (constraints in migrations 002 and 003), and those
+ * columns are not readable on the public storefront.
+ */
+export function paymentOptions(company: PaymentFlags): { acceptsStripe: boolean; acceptsSwish: boolean } {
   return {
-    acceptsStripe: Boolean(company.stripeAccountId) && company.stripeChargesEnabled,
-    acceptsSwish: company.swishEnabled && Boolean(company.swishNumber),
+    acceptsStripe: company.stripeChargesEnabled,
+    acceptsSwish: company.swishEnabled,
   };
 }
 

@@ -2,10 +2,10 @@ import "server-only";
 
 import type { PostgrestError } from "@supabase/supabase-js";
 
-import { paymentOptions, toPublicCompany } from "@/lib/company";
+import { paymentOptions } from "@/lib/company";
 import { CATEGORIES } from "@/lib/constants";
 import { createAdminClient } from "@/lib/supabase/admin";
-import type { Json, Tables, TablesInsert } from "@/lib/supabase/database.types";
+import type { Json, TablesInsert } from "@/lib/supabase/database.types";
 import { createClient } from "@/lib/supabase/server";
 import type {
   CategorySlug,
@@ -24,12 +24,26 @@ import { slugify } from "@/lib/utils";
 import type { CompanyProfileInput, DataBackend, ProductInput } from "./backend";
 import { sanitizeForPostgrest, sortProducts } from "./catalog-filter";
 import { DataError } from "./errors";
-import { parsePublicOrder, toCompany, toMessage, toOrder, toProduct, toTeamMember } from "./mappers";
+import {
+  PUBLIC_COMPANY_COLUMNS,
+  parsePublicOrder,
+  toCompany,
+  toMessage,
+  toOrder,
+  toProduct,
+  toPublicCompanyFromRow,
+  toTeamMember,
+} from "./mappers";
 
 /**
  * Supabase implementation. Reads and owner writes go through the cookie-aware
  * client, so Row Level Security from supabase/migrations applies. Only the
- * Stripe methods (webhook + Connect onboarding) use the service-role client.
+ * Stripe methods (checkout, webhook, Connect onboarding) use the service-role
+ * client.
+ *
+ * uf_companies: the API roles may only SELECT PUBLIC_COMPANY_COLUMNS (003), so
+ * never select "*" there. The owner's full row (Swish number, Stripe account)
+ * comes from the get_own_company() RPC.
  */
 
 type DbError = Pick<PostgrestError, "code" | "message">;
@@ -123,7 +137,7 @@ export const supabaseBackend: DataBackend = {
     const supabase = await createClient();
     let query = supabase
       .from("uf_companies")
-      .select("*, products(type, price_sek, is_active)")
+      .select(`${PUBLIC_COMPANY_COLUMNS}, products(type, price_sek, is_active)` as const)
       .eq("is_published", true)
       .order("is_featured", { ascending: false })
       .order("name", { ascending: true });
@@ -147,7 +161,7 @@ export const supabaseBackend: DataBackend = {
     const items: CompanyListItem[] = (data ?? []).map(({ products, ...row }) => {
       const active = (products ?? []).filter((p) => p.is_active);
       return {
-        ...toPublicCompany(toCompany(row)),
+        ...toPublicCompanyFromRow(row),
         offeringTypes: [...new Set(active.map((p) => p.type as OfferingType))],
         productCount: active.length,
         minPriceSek: active.length ? Math.min(...active.map((p) => p.price_sek)) : null,
@@ -178,7 +192,7 @@ export const supabaseBackend: DataBackend = {
     let query = supabase
       .from("products")
       .select(
-        "*, company:uf_companies!inner(id, slug, name, city, region, category, is_sustainable, logo_url, is_published, stripe_account_id, stripe_charges_enabled, swish_enabled, swish_number)",
+        "*, company:uf_companies!inner(id, slug, name, city, region, category, is_sustainable, logo_url, is_published, stripe_charges_enabled, swish_enabled)",
       )
       .eq("is_active", true)
       .eq("company.is_published", true);
@@ -214,10 +228,8 @@ export const supabaseBackend: DataBackend = {
         isSustainable: company.is_sustainable,
         logoUrl: company.logo_url,
         ...paymentOptions({
-          stripeAccountId: company.stripe_account_id,
           stripeChargesEnabled: company.stripe_charges_enabled,
           swishEnabled: company.swish_enabled,
-          swishNumber: company.swish_number,
         }),
       },
     }));
@@ -227,7 +239,11 @@ export const supabaseBackend: DataBackend = {
   async getStorefront(slug) {
     const supabase = await createClient();
     // RLS returns unpublished companies only to their owner.
-    const { data: row, error } = await supabase.from("uf_companies").select("*").eq("slug", slug).maybeSingle();
+    const { data: row, error } = await supabase
+      .from("uf_companies")
+      .select(PUBLIC_COMPANY_COLUMNS)
+      .eq("slug", slug)
+      .maybeSingle();
     check(error, "Kunde inte hämta UF-företaget.");
     if (!row) return null;
 
@@ -245,7 +261,7 @@ export const supabaseBackend: DataBackend = {
     check(team.error, "Kunde inte hämta teamet.");
 
     return {
-      company: toPublicCompany(toCompany(row)),
+      company: toPublicCompanyFromRow(row),
       products: (products.data ?? []).map(toProduct),
       team: (team.data ?? []).map(toTeamMember),
       isOwnerPreview: !row.is_published,
@@ -286,7 +302,7 @@ export const supabaseBackend: DataBackend = {
     const supabase = await createClient();
     const { data: row, error } = await supabase
       .from("uf_companies")
-      .select("*")
+      .select("id, slug, name, logo_url, city, shipping_fee_sek, stripe_charges_enabled, swish_enabled")
       .eq("id", companyId)
       .eq("is_published", true)
       .maybeSingle();
@@ -297,16 +313,15 @@ export const supabaseBackend: DataBackend = {
       .select("id, name, price_sek, stock, type, image_url, is_active")
       .eq("company_id", companyId);
     check(productsError, "Kunde inte hämta produkterna.");
-    const company = toCompany(row);
     return {
       company: {
-        id: company.id,
-        slug: company.slug,
-        name: company.name,
-        logoUrl: company.logoUrl,
-        city: company.city,
-        shippingFeeSek: company.shippingFeeSek,
-        ...paymentOptions(company),
+        id: row.id,
+        slug: row.slug,
+        name: row.name,
+        logoUrl: row.logo_url,
+        city: row.city,
+        shippingFeeSek: row.shipping_fee_sek,
+        ...paymentOptions({ stripeChargesEnabled: row.stripe_charges_enabled, swishEnabled: row.swish_enabled }),
       },
       products: (products ?? []).map((p) => ({
         id: p.id,
@@ -382,13 +397,10 @@ export const supabaseBackend: DataBackend = {
     return { userId: data.claims.sub, email, isDemo: false };
   },
 
-  async getOwnCompany(viewer) {
+  async getOwnCompany() {
     const supabase = await createClient();
-    const { data, error } = await supabase
-      .from("uf_companies")
-      .select("*")
-      .eq("owner_id", viewer.userId)
-      .maybeSingle();
+    // SECURITY DEFINER: the full row (incl. Swish number) of auth.uid()'s company.
+    const { data, error } = await supabase.rpc("get_own_company").maybeSingle();
     check(error, "Kunde inte hämta ditt UF-företag.");
     return data ? toCompany(data) : null;
   },
@@ -424,8 +436,8 @@ export const supabaseBackend: DataBackend = {
     const base = slugify(input.profile.name) || "uf-foretag";
 
     // Drafts from other owners are hidden by RLS, so resolve slug clashes on insert.
-    let row: Tables<"uf_companies"> | null = null;
-    for (let attempt = 0; attempt < 6 && !row; attempt++) {
+    let companyId: string | null = null;
+    for (let attempt = 0; attempt < 6 && !companyId; attempt++) {
       const slug = attempt === 0 ? base : `${base}-${attempt === 1 ? 2 : Math.floor(100 + Math.random() * 900)}`;
       const { data, error } = await supabase
         .from("uf_companies")
@@ -435,10 +447,10 @@ export const supabaseBackend: DataBackend = {
           slug,
           is_published: input.publish,
         })
-        .select("*")
+        .select("id")
         .single();
       if (!error) {
-        row = data;
+        companyId = data.id;
         break;
       }
       const isSlugClash = error.code === "23505" && /slug/i.test(`${error.message} ${error.details ?? ""}`);
@@ -447,16 +459,20 @@ export const supabaseBackend: DataBackend = {
         throw toDataError(error, "Kunde inte skapa UF-företaget.");
       }
     }
-    if (!row) throw new DataError("conflict", "Namnet är upptaget – prova ett annat namn.");
+    if (!companyId) throw new DataError("conflict", "Namnet är upptaget – prova ett annat namn.");
+    const id = companyId;
 
-    await replaceTeam(supabase, row.id, input.team);
+    await replaceTeam(supabase, id, input.team);
     if (input.products.length) {
       const { error } = await supabase
         .from("products")
-        .insert(input.products.map((p, index) => ({ ...productColumns(p), company_id: row.id, sort_order: index })));
+        .insert(input.products.map((p, index) => ({ ...productColumns(p), company_id: id, sort_order: index })));
       check(error, "UF-företaget skapades men produkterna kunde inte sparas. Lägg till dem under Produkter.");
     }
-    return toCompany(row);
+    // The insert may only return public columns; the full row comes from the RPC.
+    const company = await supabaseBackend.getOwnCompany(viewer);
+    if (!company) throw new DataError("unavailable", "UF-företaget skapades men kunde inte läsas. Ladda om sidan.");
+    return company;
   },
 
   async updateCompany(companyId, profile, team) {
@@ -608,10 +624,11 @@ export const supabaseBackend: DataBackend = {
   // ---------------------------------------------------------------------------
 
   async getCompanyPaymentAccount(companyId) {
-    const supabase = await createClient();
-    const { data: row, error } = await supabase
+    // stripe_account_id is not readable by the API roles (003). The service
+    // role bypasses RLS, so filter on is_published here.
+    const { data: row, error } = await createAdminClient()
       .from("uf_companies")
-      .select("id, stripe_account_id, stripe_charges_enabled, swish_enabled, swish_number")
+      .select("id, stripe_account_id, stripe_charges_enabled")
       .eq("id", companyId)
       .eq("is_published", true)
       .maybeSingle();
@@ -620,12 +637,7 @@ export const supabaseBackend: DataBackend = {
     return {
       companyId: row.id,
       stripeAccountId: row.stripe_account_id,
-      acceptsStripe: paymentOptions({
-        stripeAccountId: row.stripe_account_id,
-        stripeChargesEnabled: row.stripe_charges_enabled,
-        swishEnabled: row.swish_enabled,
-        swishNumber: row.swish_number,
-      }).acceptsStripe,
+      acceptsStripe: Boolean(row.stripe_account_id) && row.stripe_charges_enabled,
     };
   },
 
