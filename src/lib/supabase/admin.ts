@@ -7,7 +7,9 @@ import { supabaseSecretKey, supabaseUrl } from "@/lib/env";
 
 /**
  * Service-role client that BYPASSES Row Level Security. Only for trusted
- * server code: the Stripe webhook, Stripe Connect onboarding and the seed script.
+ * server code: Stripe checkout (reads the connected account id, which the API
+ * roles may not select), the Stripe webhook, Stripe Connect onboarding and the
+ * seed script.
  */
 export function createAdminClient() {
   const url = supabaseUrl();

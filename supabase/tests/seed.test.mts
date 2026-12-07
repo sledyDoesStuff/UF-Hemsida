@@ -1,6 +1,6 @@
 /**
  * Inserts exactly the rows `npm run seed` writes (scripts/seed-rows.ts) into a
- * real Postgres with both migrations applied – the same way the seed script
+ * real Postgres with all migrations applied – the same way the seed script
  * does it with the service role – and checks that both checkout flows work on
  * the seeded data and that the seed can be re-run.
  *
@@ -11,6 +11,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { buildSeedRows, type SeedRows } from "../../scripts/seed-rows";
+import { PUBLIC_COMPANY_COLUMNS } from "../../src/lib/data/mappers";
 import { SEED_COMPANIES, SEED_ORDERS } from "../../src/lib/demo-data";
 import { asRole, createTestDb } from "./setup.mjs";
 
@@ -108,6 +109,8 @@ console.log("\nCheckout on seeded companies (anon)");
 await asRole(db, "anon", null, async () => {
   const [{ n }] = await q<{ n: number }>(`select count(*)::int n from public.uf_companies`);
   ok(n === SEED_COMPANIES.length, "all seeded companies are public");
+  const storefronts = await q(`select ${PUBLIC_COMPANY_COLUMNS} from public.uf_companies`);
+  ok(storefronts.length === SEED_COMPANIES.length, "anon can read every column the app selects (PUBLIC_COMPANY_COLUMNS)");
 
   const [{ r: swish }] = await q<{ r: { status: string; swish_reference: string } }>(
     `select public.place_order($1, 'swish', $2::jsonb, $3::jsonb) as r`,

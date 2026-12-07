@@ -1,5 +1,5 @@
 /**
- * Database types for supabase/migrations (001 + 002), in the same shape that
+ * Database types for supabase/migrations (001–003), in the same shape that
  * `supabase gen types typescript` produces. Regenerate with:
  *   npx supabase gen types typescript --project-id <ref> > src/lib/supabase/database.types.ts
  */
@@ -307,6 +307,11 @@ export type Database = {
       mark_swish_sent: { Args: { p_order_id: string }; Returns: boolean };
       is_company_owner: { Args: { p_company_id: string }; Returns: boolean };
       company_accepts_swish: { Args: { p_company_id: string }; Returns: boolean };
+      get_own_company: {
+        Args: never;
+        Returns: Database["public"]["Tables"]["uf_companies"]["Row"][];
+        SetofOptions: { from: "*"; to: "uf_companies"; isOneToOne: false; isSetofReturn: true };
+      };
     };
     Enums: { [_ in never]: never };
     CompositeTypes: { [_ in never]: never };

@@ -20,7 +20,7 @@ async function expectError(fn, re, msg) {
 }
 
 const db = await createTestDb(MIG, { log: (message) => console.log(message) });
-ok(true, "both migrations applied without errors");
+ok(true, "all migrations applied without errors");
 
 const OWNER_A = "aaaaaaaa-0000-4000-8000-000000000001";
 const OWNER_B = "bbbbbbbb-0000-4000-8000-000000000002";
@@ -66,6 +66,66 @@ await as("anon", null, async () => {
   ok((await q("select count(*)::int n from public.orders"))[0].n === 0, "anon cannot read orders");
 });
 
+console.log("\nPrivate company columns (003)");
+// What PublicCompany needs plus the payment flags; must match the GRANT in 003
+// and PUBLIC_COMPANY_COLUMNS in src/lib/data/mappers.ts.
+const PUBLIC_COMPANY_COLUMNS = [
+  "id", "slug", "name", "tagline", "about", "category", "region", "city", "school",
+  "logo_url", "cover_url", "instagram_url", "tiktok_url", "linkedin_url", "website_url", "contact_email",
+  "shipping_fee_sek", "is_sustainable", "is_featured", "is_verified", "is_published", "school_year",
+  "stripe_charges_enabled", "swish_enabled",
+];
+const PRIVATE_COMPANY_COLUMNS = ["swish_number", "swish_recipient_name", "stripe_account_id", "owner_id"];
+for (const role of ["anon", "authenticated"]) {
+  const readable = (await q(`select a.attname from pg_attribute a
+    where a.attrelid = 'public.uf_companies'::regclass and a.attnum > 0 and not a.attisdropped
+      and has_column_privilege($1, a.attrelid, a.attnum, 'SELECT')`, [role])).map(r => r.attname).sort();
+  ok(readable.join() === [...PUBLIC_COMPANY_COLUMNS].sort().join(), `${role} may SELECT exactly the public columns (${readable.length})`);
+}
+await as("anon", null, async () => {
+  for (const column of PRIVATE_COMPANY_COLUMNS) {
+    await expectError(() => q(`select ${column} from public.uf_companies`), /permission denied/, `anon cannot select ${column}`);
+  }
+  await expectError(() => q(`select * from public.uf_companies`), /permission denied/, "anon cannot select *");
+  await expectError(() => q(`select slug from public.uf_companies where swish_number like '123%'`), /permission denied/, "anon cannot filter on swish_number");
+  const rows = await q(`select ${PUBLIC_COMPANY_COLUMNS.join(", ")} from public.uf_companies order by slug`);
+  const [kaffe, ljus] = rows;
+  ok(rows.length === 2 && Object.keys(ljus).length === PUBLIC_COMPANY_COLUMNS.length, "anon reads every public column of published companies");
+  ok(ljus.swish_enabled && !ljus.stripe_charges_enabled && kaffe.stripe_charges_enabled && !kaffe.swish_enabled, "payment flags are public (acceptsSwish / acceptsStripe)");
+  const catalogue = await q(`select p.name, c.slug, c.swish_enabled from public.products p join public.uf_companies c on c.id = p.company_id`);
+  ok(catalogue.length === 3, "products join the public company columns (catalogue)");
+  await expectError(() => q(`select * from public.get_own_company()`), /permission denied/, "anon cannot call get_own_company()");
+});
+await as("authenticated", OWNER_A, async () => {
+  await expectError(() => q(`select swish_number from public.uf_companies where id = $1`, [COMPANY_A]), /permission denied/, "owner cannot select swish_number from the table either");
+  const own = await q(`select * from public.get_own_company()`);
+  ok(own.length === 1 && own[0].id === COMPANY_A && own[0].owner_id === OWNER_A
+    && own[0].swish_number === "123 456 78 90" && own[0].swish_recipient_name === "Ljus UF / Kassör Anna",
+    "get_own_company() returns the owner's full row");
+  const saved = await q(`update public.uf_companies set swish_number = '070-123 45 67' where id = $1 returning id`, [COMPANY_A]);
+  const [{ swish_number }] = await q(`select swish_number from public.get_own_company()`);
+  ok(saved.length === 1 && swish_number === "070-123 45 67", "owner still saves Swish settings (Betalningar)");
+  await q(`update public.uf_companies set swish_number = '123 456 78 90' where id = $1`, [COMPANY_A]);
+  await expectError(() => q(`update public.uf_companies set tagline = tagline where id = $1 returning swish_number`, [COMPANY_A]), /permission denied/, "RETURNING a private column is refused");
+});
+await as("authenticated", OWNER_B, async () => {
+  const own = await q(`select id, stripe_account_id from public.get_own_company()`);
+  ok(own.length === 1 && own[0].id === COMPANY_B && own[0].stripe_account_id === "acct_demo_b", "get_own_company() returns only the caller's company");
+});
+await as("authenticated", BUYER, async () => {
+  ok((await q(`select * from public.get_own_company()`)).length === 0, "get_own_company() is empty without a company");
+  const insert = `insert into public.uf_companies (slug, name, category, region, city, school) values ('ny-uf', 'Ny UF', 'event', 'skane', 'Lund', 'Skola')`;
+  await expectError(() => q(`${insert} returning *`), /permission denied/, "insert … returning * is refused");
+  const [created] = await q(`${insert} returning id`);
+  const own = await q(`select id, owner_id from public.get_own_company()`);
+  ok(own.length === 1 && own[0].id === created.id && own[0].owner_id === BUYER, "new company: insert … returning id, full row via get_own_company()");
+  const draft = await q(`select slug, is_published from public.uf_companies where id = $1`, [created.id]);
+  ok(draft.length === 1 && draft[0].is_published === false, "owner previews own unpublished draft through the public columns");
+  ok((await q(`delete from public.uf_companies where id = $1 returning id`, [created.id])).length === 1, "owner can delete own company");
+});
+await expectError(() => q(`update public.uf_companies set stripe_account_id = null where id = $1`, [COMPANY_B]),
+  /stripe_charges_require_account/, "stripe_charges_enabled requires a Stripe account (flag alone is public)");
+
 console.log("\nSwish checkout via place_order (anon guest)");
 let swishOrder;
 await as("anon", null, async () => {
@@ -104,7 +164,7 @@ await as("anon", null, async () => {
 console.log("\nBuyer helpers");
 await as("anon", null, async () => {
   const [{ r }] = await q(`select public.get_order_public($1) as r`, [swishOrder.order_id]);
-  ok(r.company.swish_number === "123 456 78 90" && r.swish_reference === swishOrder.swish_reference && r.items.length === 2, "get_order_public returns Swish payment details");
+  ok(r.company.swish_number === "123 456 78 90" && r.swish_reference === swishOrder.swish_reference && r.items.length === 2, "get_order_public (SECURITY DEFINER) still returns the Swish number for the buyer's Swish order");
   ok(!("buyer_email" in r), "receipt exposes no buyer personal data");
   const [{ s }] = await q(`select public.mark_swish_sent($1) as s`, [swishOrder.order_id]);
   ok(s === true, "mark_swish_sent ('Jag har swishat') succeeds");
