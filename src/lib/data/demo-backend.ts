@@ -5,16 +5,29 @@ import { cookies } from "next/headers";
 import { paymentOptions, toPublicCompany } from "@/lib/company";
 import { CATEGORIES, CURRENT_SCHOOL_YEAR } from "@/lib/constants";
 import { SEED_COMPANIES, SEED_MESSAGES, SEED_ORDERS } from "@/lib/demo-data";
+import { buildSeedBilling, buildSeedStats, type SeedClickRow, type SeedViewRow } from "@/lib/demo-stats";
+import {
+  LISTING_FEE_REQUIRED_MESSAGE,
+  MAX_PRODUCTS,
+  MAX_PRODUCTS_MESSAGE,
+  PLANS,
+  type PlanId,
+  planForSubscriptionStatus,
+  visibleLimitMessage,
+} from "@/lib/plans";
+import { buildStorefrontStats, STATS_DAYS, stockholmDay } from "@/lib/stats";
 import type {
   CategorySlug,
   CheckoutInfo,
   Company,
+  CompanyBilling,
   CompanyListItem,
   Message,
   Order,
   OrderItem,
   PlacedOrder,
   PlaceOrderInput,
+  PlatformPayment,
   Product,
   ProductWithCompany,
   PublicOrder,
@@ -42,12 +55,29 @@ interface DemoOrder extends Order {
   stripePaymentIntentId: string | null;
 }
 
+interface DemoBilling {
+  stripeCustomerId: string | null;
+  stripeSubscriptionId: string | null;
+  status: string | null;
+  currentPeriodEnd: string | null;
+  cancelAtPeriodEnd: boolean;
+}
+
+interface DemoPayment extends PlatformPayment {
+  companyId: string;
+  reference: string;
+}
+
 interface DemoDb {
   companies: Company[];
   products: Product[];
   team: TeamMember[];
   orders: DemoOrder[];
   messages: Omit<Message, "productName">[];
+  billing: Map<string, DemoBilling>;
+  payments: DemoPayment[];
+  views: SeedViewRow[];
+  clicks: SeedClickRow[];
 }
 
 const HOUR = 60 * 60 * 1000;
@@ -92,6 +122,9 @@ function seedDb(): DemoDb {
     swishEnabled: Boolean(seed.payments.swish),
     swishNumber: seed.payments.swish?.number ?? null,
     swishRecipientName: seed.payments.swish?.recipientName ?? null,
+    plan: seed.plan,
+    listingFeePaidAt: iso(seed.createdDaysAgo * DAY),
+    announcement: seed.announcement,
     createdAt: iso(seed.createdDaysAgo * DAY),
   }));
 
@@ -105,7 +138,8 @@ function seedDb(): DemoDb {
       priceSek: p.priceSek,
       stock: p.stock,
       imageUrl: p.imageUrl,
-      isActive: true,
+      // Bas shows 3 – the seeded Bas companies keep their 4th product hidden.
+      isActive: index < PLANS[seed.plan].visibleProductLimit,
       sortOrder: index,
       createdAt: iso(seed.createdDaysAgo * DAY - (index + 1) * 7 * HOUR),
     })),
@@ -171,7 +205,32 @@ function seedDb(): DemoDb {
     createdAt: iso(m.createdHoursAgo * HOUR),
   }));
 
-  return { companies, products, team, orders, messages };
+  const seededBilling = buildSeedBilling(now);
+  const payments: DemoPayment[] = seededBilling.payments.map(({ companyId, kind, amountSek, description, reference, paidAt }) => ({
+    id: crypto.randomUUID(),
+    companyId,
+    kind,
+    amountSek,
+    description,
+    reference,
+    receiptUrl: null,
+    paidAt,
+  }));
+  const billing = new Map<string, DemoBilling>(
+    seededBilling.subscriptions.map((sub) => [
+      sub.companyId,
+      {
+        stripeCustomerId: sub.stripeCustomerId,
+        stripeSubscriptionId: sub.stripeSubscriptionId,
+        status: sub.status,
+        currentPeriodEnd: sub.currentPeriodEnd,
+        cancelAtPeriodEnd: false,
+      },
+    ]),
+  );
+
+  const stats = buildSeedStats(now);
+  return { companies, products, team, orders, messages, billing, payments, views: stats.views, clicks: stats.clicks };
 }
 
 function db(): DemoDb {
@@ -199,6 +258,29 @@ function restoreStock(order: DemoOrder) {
     const product = db().products.find((p) => p.id === item.productId);
     if (product && product.stock !== null) product.stock += item.quantity;
   }
+}
+
+/** Same rule as the enforce_product_limits() trigger. */
+function checkProductLimits(company: Company, product: { id?: string; isActive: boolean }, wasActive: boolean) {
+  const siblings = db().products.filter((p) => p.companyId === company.id && p.id !== product.id);
+  if (!product.id && siblings.length >= MAX_PRODUCTS) throw new DataError("conflict", MAX_PRODUCTS_MESSAGE);
+  if (product.isActive && !wasActive) {
+    const visible = siblings.filter((p) => p.isActive).length;
+    if (visible >= PLANS[company.plan].visibleProductLimit) {
+      throw new DataError("conflict", visibleLimitMessage(company.plan));
+    }
+  }
+}
+
+/** Same as apply_company_plan(): going back to Bas hides products beyond its limit. */
+function applyPlan(company: Company, plan: PlanId) {
+  company.plan = plan;
+  const limit = PLANS[plan].visibleProductLimit;
+  db()
+    .products.filter((p) => p.companyId === company.id && p.isActive)
+    .sort((a, b) => a.sortOrder - b.sortOrder || a.createdAt.localeCompare(b.createdAt))
+    .slice(limit)
+    .forEach((p) => (p.isActive = false));
 }
 
 function toListItem(company: Company): CompanyListItem {
@@ -231,12 +313,18 @@ export const demoBackend: DataBackend = {
           (!filters.region || c.region === filters.region) &&
           (!filters.category || c.category === filters.category) &&
           (!filters.sustainable || c.isSustainable) &&
-          (!opts.featuredOnly || c.isFeatured) &&
+          (!opts.featuredOnly || c.isFeatured || c.plan === "plus") &&
           matchesQuery(filters.q, c.name, c.tagline, c.about, c.city, c.school),
       )
       .map(toListItem)
       .filter((c) => !filters.type || c.offeringTypes.includes(filters.type))
-      .sort((a, b) => Number(b.isFeatured) - Number(a.isFeatured) || a.name.localeCompare(b.name, "sv"));
+      // Plus companies first (a Plus perk), then featured ones.
+      .sort(
+        (a, b) =>
+          Number(b.plan === "plus") - Number(a.plan === "plus") ||
+          Number(b.isFeatured) - Number(a.isFeatured) ||
+          a.name.localeCompare(b.name, "sv"),
+      );
     return items.slice(0, opts.limit ?? 60);
   },
 
@@ -499,7 +587,7 @@ export const demoBackend: DataBackend = {
       slug,
       ...input.profile,
       isFeatured: false,
-      isPublished: input.publish,
+      isPublished: false,
       isVerified: false,
       schoolYear: CURRENT_SCHOOL_YEAR,
       stripeAccountId: null,
@@ -509,6 +597,9 @@ export const demoBackend: DataBackend = {
       swishEnabled: false,
       swishNumber: null,
       swishRecipientName: null,
+      plan: "bas",
+      listingFeePaidAt: null,
+      announcement: null,
       createdAt: nowIso(),
     };
     db().companies.push(company);
@@ -535,16 +626,21 @@ export const demoBackend: DataBackend = {
   },
 
   async setCompanyPublished(companyId, published) {
-    companyOf(companyId).isPublished = published;
+    const company = companyOf(companyId);
+    if (published && !company.listingFeePaidAt) throw new DataError("invalid", LISTING_FEE_REQUIRED_MESSAGE);
+    company.isPublished = published;
   },
 
   async saveProduct(companyId, input, productId) {
+    const company = companyOf(companyId);
     if (productId) {
       const product = db().products.find((p) => p.id === productId && p.companyId === companyId);
       if (!product) throw new DataError("not_found", "Produkten hittades inte.");
+      checkProductLimits(company, { id: product.id, isActive: input.isActive }, product.isActive);
       Object.assign(product, input);
       return product;
     }
+    checkProductLimits(company, { isActive: input.isActive }, false);
     const siblings = db().products.filter((p) => p.companyId === companyId);
     const product: Product = {
       id: crypto.randomUUID(),
@@ -618,6 +714,61 @@ export const demoBackend: DataBackend = {
     if (message) message.isRead = true;
   },
 
+  async getBilling(companyId): Promise<CompanyBilling> {
+    const company = companyOf(companyId);
+    const billing = db().billing.get(companyId);
+    return {
+      plan: company.plan,
+      listingFeePaidAt: company.listingFeePaidAt,
+      subscription: billing?.status
+        ? { status: billing.status, currentPeriodEnd: billing.currentPeriodEnd, cancelAtPeriodEnd: billing.cancelAtPeriodEnd }
+        : null,
+      payments: db()
+        .payments.filter((p) => p.companyId === companyId)
+        .sort((a, b) => b.paidAt.localeCompare(a.paidAt))
+        .map(({ companyId: _c, reference: _r, ...payment }) => payment),
+    };
+  },
+
+  async getStorefrontStats(companyId, days = STATS_DAYS) {
+    const state = db();
+    return buildStorefrontStats(
+      {
+        views: state.views.filter((v) => v.companyId === companyId),
+        productClicks: state.clicks.filter((c) => c.companyId === companyId),
+        paidOrders: state.orders
+          .filter((o) => o.companyId === companyId && (o.status === "paid" || o.status === "shipped"))
+          .map((o) => ({ createdAt: o.createdAt, totalSek: o.totalSek })),
+        productNames: new Map(state.products.filter((p) => p.companyId === companyId).map((p) => [p.id, p.name])),
+      },
+      days,
+    );
+  },
+
+  async saveAnnouncement(companyId, text) {
+    companyOf(companyId).announcement = text;
+  },
+
+  async recordStorefrontView(companyId, productId) {
+    const company = db().companies.find((c) => c.id === companyId && c.isPublished);
+    if (!company) return;
+    const day = stockholmDay();
+    let row = db().views.find((v) => v.companyId === companyId && v.day === day);
+    if (!row) {
+      row = { companyId, day, views: 0, productClicks: 0 };
+      db().views.push(row);
+    }
+    if (!productId) {
+      row.views += 1;
+      return;
+    }
+    if (!db().products.some((p) => p.id === productId && p.companyId === companyId && p.isActive)) return;
+    row.productClicks += 1;
+    const click = db().clicks.find((c) => c.productId === productId && c.day === day);
+    if (click) click.clicks += 1;
+    else db().clicks.push({ productId, companyId, day, clicks: 1 });
+  },
+
   async getCompanyPaymentAccount(companyId) {
     const company = db().companies.find((c) => c.id === companyId && c.isPublished);
     if (!company) return null;
@@ -625,6 +776,7 @@ export const demoBackend: DataBackend = {
       companyId: company.id,
       stripeAccountId: company.stripeAccountId,
       acceptsStripe: paymentOptions(company).acceptsStripe,
+      plan: company.plan,
     };
   },
 
@@ -637,6 +789,7 @@ export const demoBackend: DataBackend = {
       paymentMethod: order.paymentMethod,
       totalSek: order.totalSek,
       stripeCheckoutSessionId: order.stripeCheckoutSessionId,
+      stripeAccountId: companyOf(order.companyId).stripeAccountId,
     };
   },
 
@@ -673,6 +826,87 @@ export const demoBackend: DataBackend = {
     order.status = "cancelled";
     order.cancelledAt = nowIso();
     restoreStock(order);
+  },
+
+  async getBillingAccount(companyId) {
+    if (!db().companies.some((c) => c.id === companyId)) return null;
+    const billing = db().billing.get(companyId);
+    return {
+      companyId,
+      stripeCustomerId: billing?.stripeCustomerId ?? null,
+      stripeSubscriptionId: billing?.stripeSubscriptionId ?? null,
+    };
+  },
+
+  async findCompanyIdByCustomer(customerId) {
+    for (const [companyId, billing] of db().billing) if (billing.stripeCustomerId === customerId) return companyId;
+    return null;
+  },
+
+  async saveStripeCustomer(companyId, customerId) {
+    const billing = db().billing.get(companyId);
+    if (billing) billing.stripeCustomerId = customerId;
+    else
+      db().billing.set(companyId, {
+        stripeCustomerId: customerId,
+        stripeSubscriptionId: null,
+        status: null,
+        currentPeriodEnd: null,
+        cancelAtPeriodEnd: false,
+      });
+  },
+
+  async recordListingFee(companyId, payment) {
+    const company = companyOf(companyId);
+    if (!db().payments.some((p) => p.reference === payment.reference)) {
+      db().payments.push({
+        id: crypto.randomUUID(),
+        companyId,
+        kind: "listing_fee",
+        amountSek: payment.amountSek,
+        description: "Registreringsavgift",
+        reference: payment.reference,
+        receiptUrl: payment.receiptUrl,
+        paidAt: nowIso(),
+      });
+    }
+    if (company.listingFeePaidAt) return false;
+    company.listingFeePaidAt = nowIso();
+    company.isPublished = true;
+    return true;
+  },
+
+  async syncPlusSubscription(companyId, update) {
+    const company = companyOf(companyId);
+    const current = db().billing.get(companyId);
+    const plan = planForSubscriptionStatus(update.status);
+    // An old, ended subscription must not switch off a newer one.
+    if (current?.stripeSubscriptionId && current.stripeSubscriptionId !== update.subscriptionId && plan === "bas") {
+      return company.plan;
+    }
+    db().billing.set(companyId, {
+      stripeCustomerId: update.customerId ?? current?.stripeCustomerId ?? null,
+      stripeSubscriptionId: update.subscriptionId,
+      status: update.status,
+      currentPeriodEnd: update.currentPeriodEnd,
+      cancelAtPeriodEnd: update.cancelAtPeriodEnd,
+    });
+    applyPlan(company, plan);
+    return plan;
+  },
+
+  async recordPlusPayment(companyId, payment) {
+    if (db().payments.some((p) => p.reference === payment.reference)) return;
+    db().payments.push({
+      id: crypto.randomUUID(),
+      companyId,
+      kind: "plus",
+      amountSek: payment.amountSek,
+      description: "UF-Torget Plus – 1 månad",
+      reference: payment.reference,
+      receiptUrl: payment.receiptUrl,
+      paidAt: nowIso(),
+    });
   },
 };
 

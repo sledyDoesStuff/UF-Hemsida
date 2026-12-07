@@ -11,12 +11,17 @@ import {
   Rocket,
   ShieldCheck,
   Smartphone,
+  Sparkles,
   Store,
   Users,
 } from "lucide-react";
 
+import { PlanCard } from "@/components/plans/plan-card";
 import { SectionHeading } from "@/components/section-heading";
 import { Button } from "@/components/ui/button";
+import { CURRENT_SCHOOL_YEAR } from "@/lib/constants";
+import { LISTING_FEE_SEK, PLANS, plusBreakEvenSek } from "@/lib/plans";
+import { formatSek } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "För UF-företag",
@@ -29,14 +34,22 @@ const FEATURES = [
   { icon: Eye, title: "Live-förhandsvisning", text: "Se exakt hur butiken ser ut medan ni fyller i, innan ni publicerar." },
   { icon: PackagePlus, title: "Produkter & tjänster", text: "Priser i kronor, lagersaldo och bilder. Sälj fysiska varor eller boka tjänster." },
   { icon: Inbox, title: "Beställningar & meddelanden", text: "Allt samlat i UF-panelen – bekräfta Swish, markera som skickat och svara kunder." },
-  { icon: ChartColumn, title: "Koll på försäljningen", text: "Se intäkter och ordrar direkt – perfekt underlag till årsredovisningen." },
+  { icon: ChartColumn, title: "Koll på försäljningen", text: "Se intäkter och ordrar direkt – och med Plus även besök, klick och konvertering." },
   { icon: Users, title: "Hela teamet syns", text: "Visa VD, ekonomi, marknadsföring och sälj – kunder gillar att se vilka ni är." },
 ];
 
 const FAQ = [
   {
-    q: "Kostar det något?",
-    a: "Nej. Det är gratis att skapa butik och sälja. Stripe tar sin vanliga kortavgift på kortbetalningar, och Swish-avgiften beror på er bank.",
+    q: "Vad kostar det?",
+    a: `${LISTING_FEE_SEK} kr i registreringsavgift, en gång per läsår. Med Bas tar UF-Torget sedan ${PLANS.bas.cardFeePercent} % av kort- och Klarnaförsäljningen – med Plus (${PLANS.plus.monthlyPriceSek} kr/mån) bara ${PLANS.plus.cardFeePercent} %. Swish-betalningar går direkt till er och UF-Torget tar ingen avgift på dem.`,
+  },
+  {
+    q: "Vem betalar Stripes avgifter?",
+    a: "Ni. Kortbetalningarna går direkt till ert eget Stripe-konto, och Stripe drar sin ordinarie avgift där innan pengarna betalas ut. Swish-avgiften beror på er bank.",
+  },
+  {
+    q: "Kan vi säga upp Plus?",
+    a: "Ja, när som helst – det finns ingen bindningstid. Plus gäller månaden ut. Sedan syns de tre första produkterna och resten döljs, inget raderas.",
   },
   {
     q: "Vi är under 18 – kan vi ändå ta betalt?",
@@ -64,8 +77,8 @@ export default function ForCompaniesPage() {
               Ge ert UF-företag en butik som känns som en riktig startup
             </h1>
             <p className="max-w-xl text-lg text-muted-foreground">
-              Skapa profil, lägg upp produkter och börja sälja – på en eftermiddag. Gratis för alla registrerade
-              UF-företag.
+              Skapa profil, lägg upp produkter och börja sälja – på en eftermiddag. {LISTING_FEE_SEK} kr för hela läsåret,
+              sedan betalar ni bara när ni säljer.
             </p>
             <div className="flex flex-col gap-3 sm:flex-row">
               <Button asChild size="xl">
@@ -82,7 +95,7 @@ export default function ForCompaniesPage() {
             {[
               ["1", "Skapa profil", "Namn, län, skola, kategori, pitch och team."],
               ["2", "Lägg upp produkter/tjänster", "Bilder, priser och lager – förhandsgranska live."],
-              ["3", "Nå fler kunder", "Publicera och dela länken på Instagram och TikTok."],
+              ["3", "Publicera och nå fler kunder", `Betala ${LISTING_FEE_SEK} kr och dela länken på Instagram och TikTok.`],
             ].map(([n, title, text]) => (
               <li key={n} className="flex items-start gap-4 rounded-3xl border bg-background p-5">
                 <span className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-brand text-lg font-extrabold text-primary-foreground">
@@ -174,7 +187,30 @@ export default function ForCompaniesPage() {
         </div>
       </section>
 
-      <section className="container-page py-16">
+      <section id="priser" aria-labelledby="priser-rubrik" className="container-page scroll-mt-24 py-16">
+        <SectionHeading
+          id="priser-rubrik"
+          align="center"
+          eyebrow="Priser"
+          title="Ett pris för att synas – sedan väljer ni nivå"
+          description={`Registreringsavgiften (${LISTING_FEE_SEK} kr) betalas en gång och gäller hela läsåret ${CURRENT_SCHOOL_YEAR}. Betala med kort eller Swish.`}
+        />
+        <div className="mx-auto grid max-w-4xl items-stretch gap-5 md:grid-cols-2">
+          <PlanCard plan={PLANS.bas} />
+          <PlanCard plan={PLANS.plus}>
+            <p className="rounded-2xl bg-sun-soft/70 p-3 text-sm text-amber-950">
+              <Sparkles className="mr-1.5 inline size-4 align-[-3px] text-sun-strong" aria-hidden />
+              Lönar sig redan vid ca {formatSek(plusBreakEvenSek())} i kortförsäljning per månad. Ingen bindningstid.
+            </p>
+          </PlanCard>
+        </div>
+        <p className="mx-auto mt-6 max-w-2xl text-center text-sm text-muted-foreground">
+          Stripes egna avgifter för kort och Klarna dras från ert Stripe-konto. Swish-betalningar går direkt till ert
+          Swish-nummer – UF-Torget tar ingen avgift på dem.
+        </p>
+      </section>
+
+      <section className="container-page border-t py-16">
         <SectionHeading eyebrow="Frågor & svar" title="Bra att veta innan ni börjar" />
         <dl className="grid gap-4 md:grid-cols-2">
           {FAQ.map((item) => (
@@ -187,7 +223,7 @@ export default function ForCompaniesPage() {
         <div className="mt-10 flex justify-center">
           <Button asChild size="xl">
             <Link href="/registrera">
-              Kom igång gratis <ArrowRight />
+              Kom igång <ArrowRight />
             </Link>
           </Button>
         </div>

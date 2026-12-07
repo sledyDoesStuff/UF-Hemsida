@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CreditCard, Inbox, LayoutDashboard, MessageCircle, Package, UserRound } from "lucide-react";
+import { ChartColumn, CreditCard, Inbox, LayoutDashboard, MessageCircle, Package, Sparkles, UserRound } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
@@ -10,7 +10,9 @@ const TABS = [
   { href: "/dashboard", label: "Översikt", icon: LayoutDashboard },
   { href: "/dashboard/bestallningar", label: "Beställningar", icon: Inbox },
   { href: "/dashboard/produkter", label: "Produkter", icon: Package },
+  { href: "/dashboard/statistik", label: "Statistik", icon: ChartColumn },
   { href: "/dashboard/betalningar", label: "Betalningar", icon: CreditCard },
+  { href: "/dashboard/abonnemang", label: "Abonnemang", icon: Sparkles },
   { href: "/dashboard/profil", label: "Profil & team", icon: UserRound },
   { href: "/dashboard/meddelanden", label: "Meddelanden", icon: MessageCircle },
 ];

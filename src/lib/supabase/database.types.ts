@@ -41,6 +41,9 @@ export type Database = {
           swish_enabled: boolean;
           swish_number: string | null;
           swish_recipient_name: string | null;
+          plan: string;
+          listing_fee_paid_at: string | null;
+          announcement: string | null;
           created_at: string;
           updated_at: string;
         };
@@ -75,6 +78,9 @@ export type Database = {
           swish_enabled?: boolean;
           swish_number?: string | null;
           swish_recipient_name?: string | null;
+          plan?: string;
+          listing_fee_paid_at?: string | null;
+          announcement?: string | null;
           created_at?: string;
           updated_at?: string;
         };
@@ -295,6 +301,64 @@ export type Database = {
           },
         ];
       };
+      company_billing: {
+        Row: {
+          company_id: string;
+          stripe_customer_id: string | null;
+          stripe_subscription_id: string | null;
+          subscription_status: string | null;
+          current_period_end: string | null;
+          cancel_at_period_end: boolean;
+          updated_at: string;
+        };
+        Insert: {
+          company_id: string;
+          stripe_customer_id?: string | null;
+          stripe_subscription_id?: string | null;
+          subscription_status?: string | null;
+          current_period_end?: string | null;
+          cancel_at_period_end?: boolean;
+          updated_at?: string;
+        };
+        Update: Partial<Database["public"]["Tables"]["company_billing"]["Insert"]>;
+        Relationships: [];
+      };
+      platform_payments: {
+        Row: {
+          id: string;
+          company_id: string;
+          kind: string;
+          amount_sek: number;
+          description: string;
+          stripe_reference: string;
+          receipt_url: string | null;
+          paid_at: string;
+        };
+        Insert: {
+          id?: string;
+          company_id: string;
+          kind: string;
+          amount_sek: number;
+          description: string;
+          stripe_reference: string;
+          receipt_url?: string | null;
+          paid_at?: string;
+        };
+        Update: Partial<Database["public"]["Tables"]["platform_payments"]["Insert"]>;
+        Relationships: [];
+      };
+      storefront_daily_stats: {
+        Row: { company_id: string; day: string; views: number; product_clicks: number };
+        Insert: { company_id: string; day: string; views?: number; product_clicks?: number };
+        Update: Partial<Database["public"]["Tables"]["storefront_daily_stats"]["Insert"]>;
+        Relationships: [];
+      };
+      product_daily_stats: {
+        Row: { product_id: string; company_id: string; day: string; clicks: number };
+        Insert: { product_id: string; company_id: string; day: string; clicks?: number };
+        Update: Partial<Database["public"]["Tables"]["product_daily_stats"]["Insert"]>;
+        Relationships: [];
+      };
     };
     Views: { [_ in never]: never };
     Functions: {
@@ -312,6 +376,13 @@ export type Database = {
         Returns: Database["public"]["Tables"]["uf_companies"]["Row"][];
         SetofOptions: { from: "*"; to: "uf_companies"; isOneToOne: false; isSetofReturn: true };
       };
+      plan_visible_product_limit: { Args: { p_plan: string }; Returns: number };
+      record_listing_fee: {
+        Args: { p_company_id: string; p_amount_sek: number; p_reference: string; p_receipt_url?: string | null };
+        Returns: boolean;
+      };
+      apply_company_plan: { Args: { p_company_id: string; p_plan: string }; Returns: undefined };
+      record_storefront_view: { Args: { p_company_id: string; p_product_id?: string | null }; Returns: undefined };
     };
     Enums: { [_ in never]: never };
     CompositeTypes: { [_ in never]: never };

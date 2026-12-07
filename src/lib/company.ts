@@ -48,5 +48,7 @@ export function toPublicCompany(company: Company): PublicCompany {
     isPublished: company.isPublished,
     schoolYear: company.schoolYear,
     ...paymentOptions(company),
+    plan: company.plan,
+    announcement: company.plan === "plus" ? company.announcement : null,
   };
 }

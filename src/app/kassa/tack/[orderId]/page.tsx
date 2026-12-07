@@ -36,8 +36,9 @@ async function confirmFromStripe(order: PublicOrder, sessionId: string | undefin
   if (order.status !== "pending" || !sessionId || isStripeSimulated()) return order;
   try {
     const info = await data.getOrderPaymentInfo(order.id);
-    if (!info || info.stripeCheckoutSessionId !== sessionId) return order;
-    const session = await getStripe().checkout.sessions.retrieve(sessionId);
+    if (!info?.stripeAccountId || info.stripeCheckoutSessionId !== sessionId) return order;
+    // Direct charge: the session lives on the UF company's connected account.
+    const session = await getStripe().checkout.sessions.retrieve(sessionId, {}, { stripeAccount: info.stripeAccountId });
     const orderId = session.metadata?.order_id ?? session.client_reference_id;
     if (orderId !== order.id || session.payment_status !== "paid") return order;
     const paymentIntent =

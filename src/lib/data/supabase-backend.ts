@@ -4,12 +4,15 @@ import type { PostgrestError } from "@supabase/supabase-js";
 
 import { paymentOptions } from "@/lib/company";
 import { CATEGORIES } from "@/lib/constants";
+import { LISTING_FEE_REQUIRED_MESSAGE, planForSubscriptionStatus } from "@/lib/plans";
+import { addDays, buildStorefrontStats, STATS_DAYS, stockholmDay } from "@/lib/stats";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { Json, TablesInsert } from "@/lib/supabase/database.types";
 import { createClient } from "@/lib/supabase/server";
 import type {
   CategorySlug,
   CheckoutInfo,
+  CompanyBilling,
   CompanyListItem,
   OfferingType,
   OrderStatus,
@@ -139,13 +142,15 @@ export const supabaseBackend: DataBackend = {
       .from("uf_companies")
       .select(`${PUBLIC_COMPANY_COLUMNS}, products(type, price_sek, is_active)` as const)
       .eq("is_published", true)
+      // Plus companies first ('plus' > 'bas'), then featured ones.
+      .order("plan", { ascending: false })
       .order("is_featured", { ascending: false })
       .order("name", { ascending: true });
 
     if (filters.region) query = query.eq("region", filters.region);
     if (filters.category) query = query.eq("category", filters.category);
     if (filters.sustainable) query = query.eq("is_sustainable", true);
-    if (opts.featuredOnly) query = query.eq("is_featured", true);
+    if (opts.featuredOnly) query = query.or("is_featured.eq.true,plan.eq.plus");
     const q = filters.q ? sanitizeForPostgrest(filters.q) : "";
     if (q) {
       query = query.or(
@@ -445,7 +450,7 @@ export const supabaseBackend: DataBackend = {
           ...profileColumns(input.profile),
           owner_id: viewer.userId,
           slug,
-          is_published: input.publish,
+          is_published: false,
         })
         .select("id")
         .single();
@@ -485,6 +490,7 @@ export const supabaseBackend: DataBackend = {
   async setCompanyPublished(companyId, published) {
     const supabase = await createClient();
     const { error } = await supabase.from("uf_companies").update({ is_published: published }).eq("id", companyId);
+    if (error?.code === "23514" && published) throw new DataError("invalid", LISTING_FEE_REQUIRED_MESSAGE);
     check(error, "Kunde inte ändra publiceringen.");
   },
 
@@ -619,6 +625,84 @@ export const supabaseBackend: DataBackend = {
     check(error, "Kunde inte uppdatera meddelandet.");
   },
 
+  async getBilling(companyId): Promise<CompanyBilling> {
+    const supabase = await createClient();
+    const [company, billing, payments] = await Promise.all([
+      // listing_fee_paid_at is private (003): the owner reads it through get_own_company().
+      supabase.rpc("get_own_company").maybeSingle(),
+      supabase.from("company_billing").select("*").eq("company_id", companyId).maybeSingle(),
+      supabase.from("platform_payments").select("*").eq("company_id", companyId).order("paid_at", { ascending: false }),
+    ]);
+    check(company.error, "Kunde inte hämta abonnemanget.");
+    check(billing.error, "Kunde inte hämta abonnemanget.");
+    check(payments.error, "Kunde inte hämta kvittona.");
+    if (!company.data || company.data.id !== companyId) throw new DataError("not_found", "UF-företaget hittades inte.");
+    const sub = billing.data;
+    return {
+      plan: company.data.plan === "plus" ? "plus" : "bas",
+      listingFeePaidAt: company.data.listing_fee_paid_at,
+      subscription: sub?.subscription_status
+        ? {
+            status: sub.subscription_status,
+            currentPeriodEnd: sub.current_period_end,
+            cancelAtPeriodEnd: sub.cancel_at_period_end,
+          }
+        : null,
+      payments: (payments.data ?? []).map((p) => ({
+        id: p.id,
+        kind: p.kind === "plus" ? "plus" : "listing_fee",
+        amountSek: p.amount_sek,
+        description: p.description,
+        receiptUrl: p.receipt_url,
+        paidAt: p.paid_at,
+      })),
+    };
+  },
+
+  async getStorefrontStats(companyId, days = STATS_DAYS) {
+    const supabase = await createClient();
+    const today = stockholmDay();
+    const from = addDays(today, -(days - 1));
+    const [views, clicks, orders, products] = await Promise.all([
+      supabase.from("storefront_daily_stats").select("*").eq("company_id", companyId).gte("day", from),
+      supabase.from("product_daily_stats").select("*").eq("company_id", companyId).gte("day", from),
+      supabase
+        .from("orders")
+        .select("created_at, total_sek")
+        .eq("company_id", companyId)
+        .in("status", ["paid", "shipped"])
+        // A day of margin: buildStorefrontStats buckets by Swedish date.
+        .gte("created_at", `${addDays(from, -1)}T00:00:00Z`),
+      supabase.from("products").select("id, name").eq("company_id", companyId),
+    ]);
+    check(views.error ?? clicks.error ?? orders.error ?? products.error, "Kunde inte hämta statistiken.");
+    return buildStorefrontStats(
+      {
+        views: (views.data ?? []).map((v) => ({ day: v.day, views: v.views, productClicks: v.product_clicks })),
+        productClicks: (clicks.data ?? []).map((c) => ({ productId: c.product_id, day: c.day, clicks: c.clicks })),
+        paidOrders: (orders.data ?? []).map((o) => ({ createdAt: o.created_at, totalSek: o.total_sek })),
+        productNames: new Map((products.data ?? []).map((p) => [p.id, p.name])),
+      },
+      days,
+      today,
+    );
+  },
+
+  async saveAnnouncement(companyId, text) {
+    const supabase = await createClient();
+    const { error } = await supabase.from("uf_companies").update({ announcement: text }).eq("id", companyId);
+    check(error, "Kunde inte spara kampanjbannern.");
+  },
+
+  async recordStorefrontView(companyId, productId) {
+    const supabase = await createClient();
+    const { error } = await supabase.rpc("record_storefront_view", {
+      p_company_id: companyId,
+      p_product_id: productId,
+    });
+    check(error, "Kunde inte spara besöket.");
+  },
+
   // ---------------------------------------------------------------------------
   // Stripe – trusted server code only (service role bypasses RLS)
   // ---------------------------------------------------------------------------
@@ -628,7 +712,7 @@ export const supabaseBackend: DataBackend = {
     // role bypasses RLS, so filter on is_published here.
     const { data: row, error } = await createAdminClient()
       .from("uf_companies")
-      .select("id, stripe_account_id, stripe_charges_enabled")
+      .select("id, plan, stripe_account_id, stripe_charges_enabled")
       .eq("id", companyId)
       .eq("is_published", true)
       .maybeSingle();
@@ -636,6 +720,7 @@ export const supabaseBackend: DataBackend = {
     if (!row) return null;
     return {
       companyId: row.id,
+      plan: row.plan === "plus" ? "plus" : "bas",
       stripeAccountId: row.stripe_account_id,
       acceptsStripe: Boolean(row.stripe_account_id) && row.stripe_charges_enabled,
     };
@@ -644,7 +729,7 @@ export const supabaseBackend: DataBackend = {
   async getOrderPaymentInfo(orderId) {
     const { data: row, error } = await createAdminClient()
       .from("orders")
-      .select("company_id, status, payment_method, total_sek, stripe_checkout_session_id")
+      .select("company_id, status, payment_method, total_sek, stripe_checkout_session_id, company:uf_companies(stripe_account_id)")
       .eq("id", orderId)
       .maybeSingle();
     check(error, "Kunde inte läsa ordern.");
@@ -655,6 +740,7 @@ export const supabaseBackend: DataBackend = {
       paymentMethod: row.payment_method as PaymentMethod,
       totalSek: row.total_sek,
       stripeCheckoutSessionId: row.stripe_checkout_session_id,
+      stripeAccountId: row.company?.stripe_account_id ?? null,
     };
   },
 
@@ -709,5 +795,98 @@ export const supabaseBackend: DataBackend = {
     if (!order || order.status !== "pending" || order.payment_method !== "stripe") return;
     const { error } = await admin.rpc("cancel_order", { p_order_id: orderId });
     if (error && error.code !== "P0001") check(error, "Kunde inte avbryta ordern.");
+  },
+
+  // ---------------------------------------------------------------------------
+  // What UF companies pay UF-Torget – service role (webhook, checkout, return)
+  // ---------------------------------------------------------------------------
+
+  async getBillingAccount(companyId) {
+    const admin = createAdminClient();
+    const [company, billing] = await Promise.all([
+      admin.from("uf_companies").select("id").eq("id", companyId).maybeSingle(),
+      admin.from("company_billing").select("*").eq("company_id", companyId).maybeSingle(),
+    ]);
+    check(company.error ?? billing.error, "Kunde inte läsa abonnemanget.");
+    if (!company.data) return null;
+    return {
+      companyId,
+      stripeCustomerId: billing.data?.stripe_customer_id ?? null,
+      stripeSubscriptionId: billing.data?.stripe_subscription_id ?? null,
+    };
+  },
+
+  async findCompanyIdByCustomer(customerId) {
+    const { data, error } = await createAdminClient()
+      .from("company_billing")
+      .select("company_id")
+      .eq("stripe_customer_id", customerId)
+      .maybeSingle();
+    check(error, "Kunde inte läsa abonnemanget.");
+    return data?.company_id ?? null;
+  },
+
+  async saveStripeCustomer(companyId, customerId) {
+    const { error } = await createAdminClient()
+      .from("company_billing")
+      .upsert({ company_id: companyId, stripe_customer_id: customerId }, { onConflict: "company_id" });
+    check(error, "Kunde inte spara Stripe-kunden.");
+  },
+
+  async recordListingFee(companyId, payment) {
+    const { data, error } = await createAdminClient().rpc("record_listing_fee", {
+      p_company_id: companyId,
+      p_amount_sek: payment.amountSek,
+      p_reference: payment.reference,
+      p_receipt_url: payment.receiptUrl,
+    });
+    check(error, "Kunde inte registrera avgiften.");
+    return Boolean(data);
+  },
+
+  async syncPlusSubscription(companyId, update) {
+    const admin = createAdminClient();
+    const { data: current, error: readError } = await admin
+      .from("company_billing")
+      .select("stripe_subscription_id")
+      .eq("company_id", companyId)
+      .maybeSingle();
+    check(readError, "Kunde inte läsa abonnemanget.");
+    const plan = planForSubscriptionStatus(update.status);
+    // An old, ended subscription must not switch off a newer one.
+    if (current?.stripe_subscription_id && current.stripe_subscription_id !== update.subscriptionId && plan === "bas") {
+      const { data: company } = await admin.from("uf_companies").select("plan").eq("id", companyId).single();
+      return company?.plan === "plus" ? "plus" : "bas";
+    }
+    const { error } = await admin.from("company_billing").upsert(
+      {
+        company_id: companyId,
+        ...(update.customerId ? { stripe_customer_id: update.customerId } : {}),
+        stripe_subscription_id: update.subscriptionId,
+        subscription_status: update.status,
+        current_period_end: update.currentPeriodEnd,
+        cancel_at_period_end: update.cancelAtPeriodEnd,
+      },
+      { onConflict: "company_id" },
+    );
+    check(error, "Kunde inte spara abonnemanget.");
+    const { error: planError } = await admin.rpc("apply_company_plan", { p_company_id: companyId, p_plan: plan });
+    check(planError, "Kunde inte byta nivå.");
+    return plan;
+  },
+
+  async recordPlusPayment(companyId, payment) {
+    const { error } = await createAdminClient().from("platform_payments").upsert(
+      {
+        company_id: companyId,
+        kind: "plus",
+        amount_sek: payment.amountSek,
+        description: "UF-Torget Plus – 1 månad",
+        stripe_reference: payment.reference,
+        receipt_url: payment.receiptUrl,
+      },
+      { onConflict: "stripe_reference", ignoreDuplicates: true },
+    );
+    check(error, "Kunde inte spara kvittot.");
   },
 };

@@ -8,11 +8,15 @@
  *  - Swish only  (2): Cykelfixarna UF, Festfabriken UF   (123-nummer)
  *  - Both        (1): EcoWrap UF                          (kassörens mobilnummer)
  *
+ * Plans: EcoWrap UF and KaffeKultur UF are on Plus, the rest on Bas (their 4th
+ * product is hidden – Bas shows 3). Every company has paid the registration fee.
+ *
  * Swish numbers are placeholders: 123 118 11 89 is Swish's public test number and
  * 070-174 06 xx is reserved by PTS for fiction – never send real money to them.
  *
  * NOTE: imports types only, so scripts/seed.ts can run it with tsx.
  */
+import type { PlanId } from "./plans";
 import type {
   CategorySlug,
   DeliveryMethod,
@@ -60,6 +64,9 @@ export interface SeedCompany {
   shippingFeeSek: number;
   isSustainable: boolean;
   isFeatured: boolean;
+  plan: PlanId;
+  /** Campaign banner (Plus). */
+  announcement: string | null;
   createdDaysAgo: number;
   payments: {
     stripe: boolean;
@@ -122,6 +129,8 @@ export const SEED_COMPANIES: SeedCompany[] = [
     shippingFeeSek: 49,
     isSustainable: true,
     isFeatured: true,
+    plan: "plus",
+    announcement: "Nyhet: Brödpåsen i bivax finns nu i tre färger – hitta den under Våra produkter.",
     createdDaysAgo: 41,
     payments: {
       stripe: true,
@@ -198,6 +207,8 @@ export const SEED_COMPANIES: SeedCompany[] = [
     shippingFeeSek: 59,
     isSustainable: true,
     isFeatured: true,
+    plan: "bas",
+    announcement: null,
     createdDaysAgo: 35,
     payments: { stripe: true, swish: null },
     products: [
@@ -270,6 +281,8 @@ export const SEED_COMPANIES: SeedCompany[] = [
     shippingFeeSek: 39,
     isSustainable: false,
     isFeatured: true,
+    plan: "plus",
+    announcement: "Veckans rost: Espresso Domkyrkan – rostad i Uppsala och skickad samma vecka.",
     createdDaysAgo: 28,
     payments: { stripe: true, swish: null },
     products: [
@@ -339,6 +352,8 @@ export const SEED_COMPANIES: SeedCompany[] = [
     shippingFeeSek: 0,
     isSustainable: false,
     isFeatured: false,
+    plan: "bas",
+    announcement: null,
     createdDaysAgo: 19,
     payments: { stripe: true, swish: null },
     products: [
@@ -409,6 +424,8 @@ export const SEED_COMPANIES: SeedCompany[] = [
     shippingFeeSek: 49,
     isSustainable: true,
     isFeatured: true,
+    plan: "bas",
+    announcement: null,
     createdDaysAgo: 12,
     payments: {
       stripe: false,
@@ -480,6 +497,8 @@ export const SEED_COMPANIES: SeedCompany[] = [
     shippingFeeSek: 69,
     isSustainable: false,
     isFeatured: false,
+    plan: "bas",
+    announcement: null,
     createdDaysAgo: 6,
     payments: {
       stripe: false,

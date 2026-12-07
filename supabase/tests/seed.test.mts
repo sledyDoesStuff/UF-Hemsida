@@ -55,7 +55,8 @@ async function insert(table: string, rows: object[], onConflict?: string) {
   );
   let sql = `insert into public.${table} (${columns.join(", ")}) values ${values.join(", ")}`;
   if (onConflict) {
-    const updates = columns.filter((c) => c !== onConflict).map((c) => `${c} = excluded.${c}`);
+    const keys = onConflict.split(",").map((c) => c.trim());
+    const updates = columns.filter((c) => !keys.includes(c)).map((c) => `${c} = excluded.${c}`);
     sql += ` on conflict (${onConflict}) do update set ${updates.join(", ")}`;
   }
   await db.query(sql, params);
@@ -71,6 +72,10 @@ async function seed(rows: SeedRows) {
   await insert("orders", rows.orders);
   await insert("order_items", rows.orderItems);
   await insert("messages", rows.messages, "id");
+  await insert("company_billing", rows.billing, "company_id");
+  await insert("platform_payments", rows.payments, "stripe_reference");
+  await insert("storefront_daily_stats", rows.storefrontStats, "company_id, day");
+  await insert("product_daily_stats", rows.productStats, "product_id, day");
 }
 
 const ownerIds = Object.fromEntries(SEED_COMPANIES.map((c) => [c.id, randomUUID()]));
@@ -91,6 +96,19 @@ ok(
   mix.stripe_only === 3 && mix.swish_only === 2 && mix.both === 1,
   `payment mix: 3 Stripe, 2 Swish, 1 both (got ${mix.stripe_only}/${mix.swish_only}/${mix.both})`,
 );
+const [plans] = await q<{ plus: number; bas_over_limit: number }>(`
+  select count(*) filter (where plan = 'plus')::int as plus,
+         (select count(*)::int from public.uf_companies c
+          where (select count(*) from public.products p where p.company_id = c.id and p.is_active)
+                > public.plan_visible_product_limit(c.plan)) as bas_over_limit
+  from public.uf_companies`);
+ok(plans.plus === 2 && plans.bas_over_limit === 0, `2 Plus companies, nobody shows more than their plan allows`);
+const [{ n: unpaid }] = await q<{ n: number }>(
+  `select count(*)::int n from public.uf_companies where is_published and listing_fee_paid_at is null`,
+);
+ok(unpaid === 0, "every published company has paid the registration fee");
+const [{ n: statDays }] = await q<{ n: number }>(`select count(*)::int n from public.storefront_daily_stats`);
+ok(statDays > 100, `seeded statistics (${statDays} shop-days)`);
 const [{ n: orderCount }] = await q<{ n: number }>(`select count(*)::int n from public.orders`);
 ok(orderCount === SEED_ORDERS.length, `${SEED_ORDERS.length} sample orders`);
 const [{ n: badTotals }] = await q<{ n: number }>(`

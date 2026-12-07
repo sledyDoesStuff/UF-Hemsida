@@ -3,9 +3,12 @@ import { BadgeCheck, CalendarDays, Eye, GraduationCap, Leaf, MapPin, Truck } fro
 import { CategoryBadge } from "@/components/marketplace/category-icon";
 import { CompanyLogo, FillImage } from "@/components/marketplace/media-image";
 import { PaymentBadges } from "@/components/marketplace/payment-badges";
+import { PlusBadge } from "@/components/marketplace/plus-badge";
+import { AnnouncementBanner } from "@/components/storefront/announcement-banner";
 import { CompanyContactButton } from "@/components/storefront/company-contact-button";
 import { ProductGrid } from "@/components/storefront/product-grid";
 import { SocialLinks } from "@/components/storefront/social-links";
+import { StorefrontTracker } from "@/components/storefront/storefront-tracker";
 import { TeamGrid } from "@/components/storefront/team-section";
 import { REGION_BY_SLUG } from "@/lib/constants";
 import type { Storefront } from "@/lib/types";
@@ -28,6 +31,8 @@ export function StorefrontView({
   const preview = mode === "preview";
   const region = REGION_BY_SLUG[company.region];
   const hasPhysical = products.some((p) => p.type === "product");
+  // Visits by the public (not the owner's preview, not the wizard) count towards the Plus statistics.
+  const track = !preview && !storefront.isOwnerPreview;
 
   return (
     <div className={cn(preview ? "pb-10" : "container-page pt-6 pb-4 sm:pt-8")}>
@@ -36,6 +41,8 @@ export function StorefrontView({
           <Eye className="size-4 shrink-0" aria-hidden /> Förhandsvisning: butiken är inte publicerad och syns bara för dig.
         </div>
       )}
+      {track && <StorefrontTracker companyId={company.id} />}
+      {company.announcement && <AnnouncementBanner text={company.announcement} className="mb-4" />}
 
       {/* Omslag + logotyp */}
       <section aria-label="Omslagsbild" className="relative">
@@ -73,6 +80,7 @@ export function StorefrontView({
             <h1 className={cn("font-extrabold tracking-tight", preview ? "text-2xl" : "text-3xl sm:text-4xl")}>
               {company.name || "Ert UF-företag"}
             </h1>
+            {company.plan === "plus" && <PlusBadge />}
             {company.isVerified && (
               <span className="inline-flex items-center gap-1 rounded-full bg-brand-soft px-2.5 py-1 text-xs font-semibold text-brand-strong">
                 <BadgeCheck className="size-3.5" aria-hidden /> Verifierat UF-företag
@@ -176,6 +184,7 @@ export function StorefrontView({
           products={products}
           initialProductId={initialProductId}
           preview={preview}
+          track={track}
         />
       </section>
 

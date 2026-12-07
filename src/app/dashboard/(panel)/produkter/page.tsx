@@ -18,7 +18,7 @@ export default function ProductsPage() {
 async function Products() {
   const { company } = await requireOwnCompany("/dashboard/produkter");
   const products = await data.getOwnProducts(company.id);
-  return <ProductManager products={products} />;
+  return <ProductManager products={products} plan={company.plan} />;
 }
 
 function ProductsSkeleton() {

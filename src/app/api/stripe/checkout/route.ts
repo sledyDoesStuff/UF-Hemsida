@@ -3,16 +3,19 @@ import type Stripe from "stripe";
 import { badRequest, json, jsonError, readJson, requestOrigin } from "@/lib/api";
 import { STRIPE_MIN_TOTAL_SEK } from "@/lib/constants";
 import { DataError, data } from "@/lib/data";
-import { platformFeePercent, siteUrl } from "@/lib/env";
+import { siteUrl } from "@/lib/env";
+import { cardFeeOre } from "@/lib/plans";
 import { getStripe, isPlaceholderStripeAccount, isStripeSimulated, toOre } from "@/lib/stripe";
 import { checkoutRequestSchema, fieldErrors, firstError } from "@/lib/validation";
 
 /**
  * POST /api/stripe/checkout – "Betala direkt med Kort / Klarna".
  * 1. place_order() creates a `pending` order (server-side prices, stock reserved)
- * 2. a Stripe Checkout Session is created as a destination charge to the UF
- *    company's connected account (card + Klarna)
- * 3. the webhook (or the thank-you page) marks the order as paid.
+ * 2. a Stripe Checkout Session is created as a *direct charge* on the UF
+ *    company's own connected account (card + Klarna). The UF company is the
+ *    merchant of record and pays Stripe's fees itself; UF-Torget only takes
+ *    its application fee (5 % on Bas, 2 % on Plus – src/lib/plans.ts).
+ * 3. the Connect webhook (or the thank-you page) marks the order as paid.
  */
 export async function POST(request: Request) {
   const parsed = checkoutRequestSchema.safeParse(await readJson(request));
@@ -63,9 +66,9 @@ export async function POST(request: Request) {
         price_data: { currency: "sek", unit_amount: toOre(details.shippingSek), product_data: { name: "Frakt" } },
       });
     }
-    const feePercent = platformFeePercent();
-    const applicationFee = feePercent > 0 ? Math.round(toOre(details.totalSek) * (feePercent / 100)) : undefined;
+    const applicationFee = cardFeeOre(details.totalSek, account.plan);
     const metadata = { order_id: order.orderId, company_id: input.companyId };
+    const stripeAccount = account.stripeAccountId;
 
     let session: Stripe.Checkout.Session;
     try {
@@ -80,9 +83,7 @@ export async function POST(request: Request) {
           metadata,
           payment_intent_data: {
             description: `${details.company.name} via UF-Torget`,
-            on_behalf_of: account.stripeAccountId,
-            transfer_data: { destination: account.stripeAccountId },
-            application_fee_amount: applicationFee,
+            application_fee_amount: applicationFee > 0 ? applicationFee : undefined,
             metadata,
           },
           // Reserved stock is released when an unpaid session expires (minimum 30 min).
@@ -90,7 +91,7 @@ export async function POST(request: Request) {
           success_url: `${origin}/kassa/tack/${order.orderId}?session_id={CHECKOUT_SESSION_ID}`,
           cancel_url: `${origin}/kassa?avbruten=${order.orderId}`,
         },
-        { idempotencyKey: `uf-torget-checkout-${order.orderId}` },
+        { stripeAccount, idempotencyKey: `uf-torget-checkout-${order.orderId}` },
       );
     } catch (stripeError) {
       console.error("[stripe] checkout.sessions.create failed", stripeError);

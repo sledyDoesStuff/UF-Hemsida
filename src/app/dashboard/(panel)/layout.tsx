@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { ExternalLink, LogOut } from "lucide-react";
+import { ExternalLink, LogOut, Sparkles } from "lucide-react";
 
 import { signOutAction } from "@/app/actions/auth";
 import { DashboardNav } from "@/components/dashboard/dashboard-nav";
@@ -40,6 +40,13 @@ async function PanelHeader() {
             ) : (
               <Badge variant="amber">Utkast – syns inte publikt</Badge>
             )}
+            {company.plan === "plus" ? (
+              <Badge variant="navy">
+                <Sparkles aria-hidden /> Plus
+              </Badge>
+            ) : (
+              <Badge variant="outline">Bas</Badge>
+            )}
             {viewer.isDemo && <Badge variant="muted">Demokonto</Badge>}
           </div>
         </div>
@@ -50,7 +57,7 @@ async function PanelHeader() {
             <ExternalLink /> Visa butik
           </Link>
         </Button>
-        <PublishToggle published={company.isPublished} />
+        <PublishToggle published={company.isPublished} feePaid={Boolean(company.listingFeePaidAt)} />
         <form action={signOutAction}>
           <Button type="submit" variant="ghost" aria-label="Logga ut">
             <LogOut /> <span className="hidden sm:inline">Logga ut</span>

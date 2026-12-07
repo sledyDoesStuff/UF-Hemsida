@@ -31,12 +31,6 @@ export function isStripeConfigured(): boolean {
   return Boolean(process.env.STRIPE_SECRET_KEY);
 }
 
-/** Optional platform fee in percent (e.g. "2.5"). Defaults to 0 – UF-Torget is free for students. */
-export function platformFeePercent(): number {
-  const raw = Number(process.env.STRIPE_PLATFORM_FEE_PERCENT ?? "0");
-  return Number.isFinite(raw) && raw > 0 ? Math.min(raw, 20) : 0;
-}
-
 /** Absolute origin for redirects (Stripe, auth e-mails). */
 export function siteUrl(fallbackOrigin?: string): string {
   const configured = process.env.NEXT_PUBLIC_SITE_URL;

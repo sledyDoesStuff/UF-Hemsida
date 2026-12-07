@@ -4,6 +4,7 @@ import { ArrowRight, BadgeCheck, Leaf, MapPin } from "lucide-react";
 import { CategoryBadge } from "@/components/marketplace/category-icon";
 import { CompanyLogo, FillImage } from "@/components/marketplace/media-image";
 import { PaymentBadges } from "@/components/marketplace/payment-badges";
+import { PlusBadge } from "@/components/marketplace/plus-badge";
 import type { CompanyListItem } from "@/lib/types";
 import { formatSek, pluralize } from "@/lib/utils";
 
@@ -26,6 +27,7 @@ export function CompanyCard({ company, priority }: { company: CompanyListItem; p
             <Leaf className="size-3.5" aria-hidden /> Hållbart UF
           </span>
         )}
+        {company.plan === "plus" && <PlusBadge className="absolute top-3 right-3 py-1 shadow-sm" />}
       </div>
       <div className="flex flex-1 flex-col px-5 pb-5">
         <CompanyLogo

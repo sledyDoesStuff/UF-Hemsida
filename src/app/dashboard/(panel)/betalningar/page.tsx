@@ -10,6 +10,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { paymentOptions, stripeConnectStatus } from "@/lib/company";
 import { requireOwnCompany } from "@/lib/data";
 import { isStripeConfigured } from "@/lib/env";
+import { PLANS } from "@/lib/plans";
 import { isPlaceholderStripeAccount, isStripeSimulated } from "@/lib/stripe";
 
 export const metadata: Metadata = { title: "Betalningar" };
@@ -40,6 +41,18 @@ async function Payments({ searchParams }: { searchParams: PageProps<"/dashboard/
         </p>
       </div>
 
+      {query.publicerad === "1" && (
+        <Alert variant="success">
+          <PartyPopper aria-hidden />
+          <AlertTitle>Tack! Butiken är publicerad</AlertTitle>
+          <AlertDescription>
+            <p>
+              {company.name} syns nu på UF-Torget. Sista steget: välj hur kunderna ska betala. Är ingen i teamet 18 år?
+              Aktivera Swish nedan – det tar en minut.
+            </p>
+          </AlertDescription>
+        </Alert>
+      )}
       {query.valkommen === "1" && (
         <Alert variant="success">
           <PartyPopper aria-hidden />
@@ -103,6 +116,7 @@ async function Payments({ searchParams }: { searchParams: PageProps<"/dashboard/
             available={simulated || isStripeConfigured()}
             simulated={simulated}
             placeholder={placeholder}
+            cardFeePercent={PLANS[company.plan].cardFeePercent}
           />
           <SwishSettingsCard
             initial={{

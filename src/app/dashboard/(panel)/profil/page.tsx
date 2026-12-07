@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 
+import { AnnouncementCard } from "@/components/dashboard/announcement-card";
 import { ProfileForm } from "@/components/dashboard/profile-form";
 import { Skeleton } from "@/components/ui/skeleton";
 import { data, requireOwnCompany } from "@/lib/data";
@@ -18,7 +19,12 @@ export default function ProfilePage() {
 async function Profile() {
   const { company } = await requireOwnCompany("/dashboard/profil");
   const team = await data.getOwnTeam(company.id);
-  return <ProfileForm company={company} team={team} />;
+  return (
+    <div className="grid gap-6">
+      <ProfileForm company={company} team={team} />
+      <AnnouncementCard isPlus={company.plan === "plus"} initial={company.announcement} />
+    </div>
+  );
 }
 
 function ProfileSkeleton() {

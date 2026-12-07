@@ -26,6 +26,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { CATEGORIES, CURRENT_SCHOOL_YEAR } from "@/lib/constants";
 import { data } from "@/lib/data";
+import { LISTING_FEE_SEK } from "@/lib/plans";
 
 const HERO_COLLAGE = [
   { src: "/placeholders/products/ecowrap-3-pack.svg", label: "EcoWrap UF", price: "189 kr", className: "top-0 left-6 w-44 rotate-[-6deg] sm:w-52" },
@@ -163,7 +164,7 @@ export default function HomePage() {
             align="center"
             eyebrow="Hur det fungerar"
             title="Från idé till första kund på en eftermiddag"
-            description="UF-Torget är gratis för UF-företag. Ni sköter er försäljning – vi gör det enkelt att synas."
+            description={`Ni sköter er försäljning – vi gör det enkelt att synas. ${LISTING_FEE_SEK} kr i registreringsavgift per läsår, sedan betalar ni bara när ni säljer.`}
           />
           <ol className="grid gap-5 md:grid-cols-3">
             {STEPS.map((step) => (

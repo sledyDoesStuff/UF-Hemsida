@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { CATEGORIES, REGIONS } from "@/lib/constants";
+import { PLANS } from "@/lib/plans";
 import { formatSwishNumber, isValidSwishNumber } from "@/lib/swish";
 import type { CategorySlug, RegionSlug } from "@/lib/types";
 import { ensureUrl } from "@/lib/utils";
@@ -136,11 +137,14 @@ export type ProductValues = z.output<typeof productInputSchema>;
 export const onboardingSchema = z.object({
   profile: companyProfileSchema,
   team: teamSchema,
-  products: z.array(productInputSchema).max(30, "Max 30 produkter i onboardingen."),
+  products: z
+    .array(productInputSchema)
+    .max(PLANS.bas.visibleProductLimit, `Lägg till högst ${PLANS.bas.visibleProductLimit} produkter nu – fler kan läggas till efteråt.`),
   confirmRegistered: z.literal(true, {
     error: "Bekräfta att ert UF-företag är registrerat hos Ung Företagsamhet.",
   }),
-  publish: z.boolean(),
+  /** true → straight to paying the registration fee; false → save as a draft. */
+  payNow: z.boolean(),
 });
 
 export type OnboardingFormValues = z.input<typeof onboardingSchema>;
@@ -255,3 +259,16 @@ export function fieldErrors(error: z.ZodError): Record<string, string> {
 export function firstError(error: z.ZodError): string {
   return error.issues[0]?.message ?? "Kontrollera uppgifterna och försök igen.";
 }
+
+// -----------------------------------------------------------------------------
+// Plus
+// -----------------------------------------------------------------------------
+
+export const ANNOUNCEMENT_MAX = 120;
+
+/** Kampanjbanner (Plus). Empty = no banner. Same limit as the database constraint. */
+export const announcementSchema = z
+  .string()
+  .trim()
+  .max(ANNOUNCEMENT_MAX, `Max ${ANNOUNCEMENT_MAX} tecken.`)
+  .transform((value) => (value === "" ? null : value));

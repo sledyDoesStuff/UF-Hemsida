@@ -5,8 +5,12 @@ import { DataError, data, getOwnCompany, getViewer } from "@/lib/data";
 import { getStripe, isPlaceholderStripeAccount, isStripeSimulated } from "@/lib/stripe";
 
 /**
- * "Koppla Stripe-konto": creates (once) an Express-style connected account for
- * the signed-in owner's UF company and returns a Stripe-hosted onboarding link.
+ * "Koppla Stripe-konto": creates (once) a connected account for the signed-in
+ * owner's UF company and returns a Stripe-hosted onboarding link.
+ *
+ * The account is the UF company's own (full Stripe Dashboard): card and Klarna
+ * payments are direct charges on it, so the UF company pays Stripe's fees and
+ * carries refunds/disputes itself. UF-Torget only takes its application fee.
  * Stripe requires the account holder to be at least 18.
  */
 export async function startStripeOnboarding(origin: string): Promise<string> {
@@ -38,14 +42,13 @@ export async function startStripeOnboarding(origin: string): Promise<string> {
         country: "SE",
         email: viewer.email ?? company.contactEmail ?? undefined,
         controller: {
-          stripe_dashboard: { type: "express" },
-          fees: { payer: "application" },
-          losses: { payments: "application" },
+          stripe_dashboard: { type: "full" },
+          fees: { payer: "account" },
+          losses: { payments: "stripe" },
           requirement_collection: "stripe",
         },
         capabilities: {
           card_payments: { requested: true },
-          transfers: { requested: true },
           klarna_payments: { requested: true },
         },
         business_profile: {
@@ -55,7 +58,7 @@ export async function startStripeOnboarding(origin: string): Promise<string> {
         },
         metadata: { company_id: company.id, school_year: CURRENT_SCHOOL_YEAR },
       },
-      { idempotencyKey: `uf-torget-account-${company.id}` },
+      { idempotencyKey: `uf-torget-account-v2-${company.id}` },
     );
     accountId = account.id;
     await data.setStripeAccount(company.id, accountId);

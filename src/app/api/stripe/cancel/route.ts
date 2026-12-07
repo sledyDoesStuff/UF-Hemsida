@@ -21,11 +21,13 @@ export async function POST(request: Request) {
       return json({ cancelled: true });
     }
 
-    if (info.stripeCheckoutSessionId) {
+    if (info.stripeCheckoutSessionId && info.stripeAccountId) {
+      // Direct charges: the session lives on the UF company's connected account.
       const stripe = getStripe();
-      const session = await stripe.checkout.sessions.retrieve(info.stripeCheckoutSessionId);
+      const options = { stripeAccount: info.stripeAccountId };
+      const session = await stripe.checkout.sessions.retrieve(info.stripeCheckoutSessionId, {}, options);
       if (session.payment_status === "paid") return json({ cancelled: false });
-      if (session.status === "open") await stripe.checkout.sessions.expire(session.id);
+      if (session.status === "open") await stripe.checkout.sessions.expire(session.id, {}, options);
     }
     await data.cancelUnpaidStripeOrder(orderId);
     return json({ cancelled: true });

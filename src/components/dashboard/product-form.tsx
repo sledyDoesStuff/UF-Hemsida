@@ -73,12 +73,15 @@ export function ProductFields({
   errors = {},
   idPrefix,
   showActive = false,
+  activeLockedReason = null,
 }: {
   draft: ProductDraft;
   onChange: (draft: ProductDraft) => void;
   errors?: Record<string, string>;
   idPrefix: string;
   showActive?: boolean;
+  /** Set when the plan's visible-product limit is reached: the product can only be saved hidden. */
+  activeLockedReason?: string | null;
 }) {
   const set = <K extends keyof ProductDraft>(key: K, value: ProductDraft[K]) => onChange({ ...draft, [key]: value });
 
@@ -171,9 +174,16 @@ export function ProductFields({
         <div className="flex items-center justify-between gap-4 rounded-2xl border bg-background p-4">
           <Label htmlFor={`${idPrefix}-aktiv`} className="grid gap-1 leading-snug">
             <span className="font-semibold">Visas i butiken</span>
-            <span className="text-xs font-normal text-muted-foreground">Dolda produkter kan inte beställas.</span>
+            <span className="text-xs font-normal text-muted-foreground">
+              {activeLockedReason && !draft.isActive ? activeLockedReason : "Dolda produkter kan inte beställas."}
+            </span>
           </Label>
-          <Switch id={`${idPrefix}-aktiv`} checked={draft.isActive} onCheckedChange={(v) => set("isActive", v)} />
+          <Switch
+            id={`${idPrefix}-aktiv`}
+            checked={draft.isActive}
+            onCheckedChange={(v) => set("isActive", v)}
+            disabled={Boolean(activeLockedReason) && !draft.isActive}
+          />
         </div>
       )}
     </div>

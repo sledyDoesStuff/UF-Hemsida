@@ -1,8 +1,10 @@
+import type { PlanId } from "@/lib/plans";
 import type {
   CatalogFilters,
   CategorySlug,
   CheckoutInfo,
   Company,
+  CompanyBilling,
   CompanyListItem,
   Message,
   Order,
@@ -14,6 +16,7 @@ import type {
   ProductWithCompany,
   PublicOrder,
   Storefront,
+  StorefrontStats,
   TeamMember,
   Viewer,
 } from "@/lib/types";
@@ -58,12 +61,38 @@ export interface OrderPaymentInfo {
   paymentMethod: PaymentMethod;
   totalSek: number;
   stripeCheckoutSessionId: string | null;
+  /** The UF company's connected account – Checkout Sessions live there (direct charges). */
+  stripeAccountId: string | null;
 }
 
 export interface CompanyPaymentAccount {
   companyId: string;
   stripeAccountId: string | null;
   acceptsStripe: boolean;
+  /** Decides UF-Torget's share of card sales (src/lib/plans.ts). */
+  plan: PlanId;
+}
+
+/** Stripe ids for what a UF company pays UF-Torget – trusted server code only. */
+export interface BillingAccount {
+  companyId: string;
+  stripeCustomerId: string | null;
+  stripeSubscriptionId: string | null;
+}
+
+export interface SubscriptionUpdate {
+  subscriptionId: string;
+  customerId: string | null;
+  status: string;
+  currentPeriodEnd: string | null;
+  cancelAtPeriodEnd: boolean;
+}
+
+export interface PaymentRecord {
+  amountSek: number;
+  /** Checkout Session id or invoice id – recording the same one twice is a no-op. */
+  reference: string;
+  receiptUrl: string | null;
 }
 
 export interface MarketplaceStats {
@@ -98,9 +127,10 @@ export interface DataBackend {
   getOwnCompany(viewer: Viewer): Promise<Company | null>;
   getOwnProducts(companyId: string): Promise<Product[]>;
   getOwnTeam(companyId: string): Promise<TeamMember[]>;
+  /** Always created as an unpublished draft: publishing needs the registration fee. */
   createCompany(
     viewer: Viewer,
-    input: { profile: CompanyProfileInput; team: TeamMemberInput[]; products: ProductInput[]; publish: boolean },
+    input: { profile: CompanyProfileInput; team: TeamMemberInput[]; products: ProductInput[] },
   ): Promise<Company>;
   updateCompany(companyId: string, profile: CompanyProfileInput, team: TeamMemberInput[]): Promise<void>;
   setCompanyPublished(companyId: string, published: boolean): Promise<void>;
@@ -116,6 +146,12 @@ export interface DataBackend {
   markOrderShipped(companyId: string, orderId: string): Promise<void>;
   listOwnMessages(companyId: string): Promise<Message[]>;
   markMessageRead(companyId: string, messageId: string): Promise<void>;
+  getBilling(companyId: string): Promise<CompanyBilling>;
+  getStorefrontStats(companyId: string, days?: number): Promise<StorefrontStats>;
+  saveAnnouncement(companyId: string, text: string | null): Promise<void>;
+
+  // Statistics from the storefront (anyone)
+  recordStorefrontView(companyId: string, productId: string | null): Promise<void>;
 
   // Stripe (trusted server code only: checkout, webhook, Connect onboarding)
   getCompanyPaymentAccount(companyId: string): Promise<CompanyPaymentAccount | null>;
@@ -127,4 +163,14 @@ export interface DataBackend {
   markStripeOrderPaid(orderId: string, paymentIntentId: string | null): Promise<boolean>;
   /** pending → cancelled + restore stock (Checkout Session expired / failed). */
   cancelUnpaidStripeOrder(orderId: string): Promise<void>;
+
+  // What UF companies pay UF-Torget (trusted server code: checkout, return route, webhook)
+  getBillingAccount(companyId: string): Promise<BillingAccount | null>;
+  findCompanyIdByCustomer(customerId: string): Promise<string | null>;
+  saveStripeCustomer(companyId: string, customerId: string): Promise<void>;
+  /** Records the registration fee and publishes the shop. False if it was already paid. */
+  recordListingFee(companyId: string, payment: PaymentRecord): Promise<boolean>;
+  /** Stores the subscription and switches the plan (Plus ↔ Bas). Returns the resulting plan. */
+  syncPlusSubscription(companyId: string, update: SubscriptionUpdate): Promise<PlanId>;
+  recordPlusPayment(companyId: string, payment: PaymentRecord): Promise<void>;
 }

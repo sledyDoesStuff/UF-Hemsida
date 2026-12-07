@@ -6,6 +6,7 @@ import { MessageCircle, PackageOpen, ShoppingBag, Wrench } from "lucide-react";
 
 import { FillImage } from "@/components/marketplace/media-image";
 import { ProductDialog, type StoreCompany } from "@/components/storefront/product-dialog";
+import { trackProductClick } from "@/lib/track";
 import type { Product } from "@/lib/types";
 import { cn, formatSek } from "@/lib/utils";
 
@@ -14,11 +15,14 @@ export function ProductGrid({
   products,
   initialProductId = null,
   preview = false,
+  track = false,
 }: {
   company: StoreCompany;
   products: Product[];
   initialProductId?: string | null;
   preview?: boolean;
+  /** Count product clicks for the shop's statistics (public storefront only). */
+  track?: boolean;
 }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -56,7 +60,10 @@ export function ProductGrid({
             <li key={product.id}>
               <button
                 type="button"
-                onClick={() => setOpenId(product.id)}
+                onClick={() => {
+                  setOpenId(product.id);
+                  if (track) trackProductClick(company.id, product.id);
+                }}
                 className="group flex h-full w-full flex-col overflow-hidden rounded-3xl border bg-card text-left shadow-sm shadow-black/[0.03] transition duration-300 outline-none hover:-translate-y-1 hover:shadow-xl hover:shadow-emerald-900/5 focus-visible:ring-[3px] focus-visible:ring-ring/50"
               >
                 <div className="relative aspect-square w-full overflow-hidden bg-muted">

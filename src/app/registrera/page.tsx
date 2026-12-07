@@ -11,10 +11,11 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getViewer } from "@/lib/data";
 import { isDemoMode } from "@/lib/env";
+import { LISTING_FEE_SEK } from "@/lib/plans";
 
 export const metadata: Metadata = {
   title: "Registrera ditt UF-företag",
-  description: "Skapa ett konto och en butik för ert UF-företag – gratis för registrerade UF-företag.",
+  description: `Skapa ett konto och en butik för ert UF-företag. Registreringsavgift ${LISTING_FEE_SEK} kr per läsår.`,
 };
 
 export default function RegisterPage() {

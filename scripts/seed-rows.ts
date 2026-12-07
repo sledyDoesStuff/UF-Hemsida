@@ -6,6 +6,8 @@ import { randomUUID } from "node:crypto";
 
 import { CURRENT_SCHOOL_YEAR } from "../src/lib/constants";
 import { SEED_COMPANIES, SEED_MESSAGES, SEED_ORDERS, type SeedCompany } from "../src/lib/demo-data";
+import { buildSeedBilling, buildSeedStats } from "../src/lib/demo-stats";
+import { PLANS } from "../src/lib/plans";
 import type { Database } from "../src/lib/supabase/database.types";
 
 type Tables = Database["public"]["Tables"];
@@ -17,6 +19,10 @@ export interface SeedRows {
   orders: Tables["orders"]["Insert"][];
   orderItems: Tables["order_items"]["Insert"][];
   messages: Tables["messages"]["Insert"][];
+  billing: Tables["company_billing"]["Insert"][];
+  payments: Tables["platform_payments"]["Insert"][];
+  storefrontStats: Tables["storefront_daily_stats"]["Insert"][];
+  productStats: Tables["product_daily_stats"]["Insert"][];
 }
 
 const HOUR = 60 * 60 * 1000;
@@ -80,6 +86,9 @@ export function buildSeedRows({
       swish_enabled: Boolean(company.payments.swish),
       swish_number: company.payments.swish?.number ?? null,
       swish_recipient_name: company.payments.swish?.recipientName ?? null,
+      plan: company.plan,
+      listing_fee_paid_at: iso(company.createdDaysAgo * DAY),
+      announcement: company.announcement,
       created_at: iso(company.createdDaysAgo * DAY),
     };
   });
@@ -94,7 +103,8 @@ export function buildSeedRows({
       price_sek: p.priceSek,
       stock: p.stock,
       image_url: p.imageUrl,
-      is_active: true,
+      // Bas shows 3 – the seeded Bas companies keep their 4th product hidden.
+      is_active: sortOrder < PLANS[company.plan].visibleProductLimit,
       sort_order: sortOrder,
       created_at: iso(company.createdDaysAgo * DAY - (sortOrder + 1) * 7 * HOUR),
     })),
@@ -173,5 +183,38 @@ export function buildSeedRows({
     created_at: iso(m.createdHoursAgo * HOUR),
   }));
 
-  return { companies, products, team, orders, orderItems, messages };
+  const seededBilling = buildSeedBilling(now);
+  const billing: SeedRows["billing"] = seededBilling.subscriptions.map((sub) => ({
+    company_id: sub.companyId,
+    stripe_customer_id: sub.stripeCustomerId,
+    stripe_subscription_id: sub.stripeSubscriptionId,
+    subscription_status: sub.status,
+    current_period_end: sub.currentPeriodEnd,
+    cancel_at_period_end: false,
+  }));
+  const payments: SeedRows["payments"] = seededBilling.payments.map((p) => ({
+    company_id: p.companyId,
+    kind: p.kind,
+    amount_sek: p.amountSek,
+    description: p.description,
+    stripe_reference: p.reference,
+    receipt_url: null,
+    paid_at: p.paidAt,
+  }));
+
+  const stats = buildSeedStats(now);
+  const storefrontStats: SeedRows["storefrontStats"] = stats.views.map((v) => ({
+    company_id: v.companyId,
+    day: v.day,
+    views: v.views,
+    product_clicks: v.productClicks,
+  }));
+  const productStats: SeedRows["productStats"] = stats.clicks.map((c) => ({
+    product_id: c.productId,
+    company_id: c.companyId,
+    day: c.day,
+    clicks: c.clicks,
+  }));
+
+  return { companies, products, team, orders, orderItems, messages, billing, payments, storefrontStats, productStats };
 }

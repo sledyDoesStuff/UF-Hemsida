@@ -57,6 +57,7 @@ import { Progress } from "@/components/ui/progress";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { useUnsavedChangesWarning } from "@/hooks/use-unsaved-changes";
 import { CATEGORY_BY_SLUG, CURRENT_SCHOOL_YEAR, REGION_BY_SLUG } from "@/lib/constants";
+import { LISTING_FEE_SEK, PLANS } from "@/lib/plans";
 import { cn, formatSek, slugify } from "@/lib/utils";
 
 const STEPS = [
@@ -65,10 +66,12 @@ const STEPS = [
   { title: "Teamet", lead: "Vilka driver företaget? Kunder handlar gärna av människor de kan se." },
   { title: "Sociala medier & frakt", lead: "Var kan kunderna följa er, och vad kostar frakten?" },
   { title: "Produkter & tjänster", lead: "Lägg till det ni säljer – med bild och pris." },
-  { title: "Granska & publicera", lead: "Titta på förhandsvisningen. Sedan är ni redo!" },
+  { title: "Granska & publicera", lead: "Titta på förhandsvisningen, betala registreringsavgiften – sedan är ni live!" },
 ] as const;
 
 const LAST = STEPS.length - 1;
+/** Everything starts on Bas – more products can be added (hidden) or shown with Plus afterwards. */
+const WIZARD_PRODUCT_LIMIT = PLANS.bas.visibleProductLimit;
 /** One validation toast at a time; closed again as soon as the user moves to another step. */
 const VALIDATION_TOAST = "wizard-validation";
 const STEP_KEYS: Partial<Record<number, readonly ProfileKey[]>> = { 0: BASICS_KEYS, 1: PITCH_KEYS, 3: CONTACT_KEYS };
@@ -92,7 +95,7 @@ export function OnboardingWizard() {
   const [teamErrors, setTeamErrors] = React.useState<Record<string, string>>({});
   const [confirmed, setConfirmed] = React.useState(false);
   const [confirmError, setConfirmError] = React.useState<string | null>(null);
-  const [submitting, setSubmitting] = React.useState<"publish" | "draft" | null>(null);
+  const [submitting, setSubmitting] = React.useState<"pay" | "draft" | null>(null);
   const [previewOpen, setPreviewOpen] = React.useState(false);
   const [touched, setTouched] = React.useState(false);
   const [editor, setEditor] = React.useState<{ open: boolean; index: number | null; key: number }>({
@@ -176,7 +179,7 @@ export function OnboardingWizard() {
     goTo(index);
   };
 
-  const submit = async (publish: boolean) => {
+  const submit = async (payNow: boolean) => {
     for (let index = 0; index < LAST; index++) {
       if (!errorsForStep(index).ok) {
         goTo(index);
@@ -189,15 +192,15 @@ export function OnboardingWizard() {
       setConfirmError("Bekräfta att ert UF-företag är registrerat hos Ung Företagsamhet.");
       return;
     }
-    setSubmitting(publish ? "publish" : "draft");
+    setSubmitting(payNow ? "pay" : "draft");
     try {
-      // Redirects to /dashboard/betalningar on success; only errors come back.
+      // Redirects to the registration fee payment (or /dashboard/abonnemang) on success; only errors come back.
       const result = await createCompanyAction({
         profile: profileDraftToValues(profile),
         team: teamToValues(team),
         products: products.map(draftToValues),
         confirmRegistered: true,
-        publish,
+        payNow,
       });
       if (result.ok) return;
       setSubmitting(null);
@@ -333,8 +336,8 @@ export function OnboardingWizard() {
                   Spara som utkast
                 </Button>
                 <Button type="button" size="lg" onClick={() => submit(true)} disabled={submitting !== null}>
-                  {submitting === "publish" ? <LoaderCircle className="animate-spin" /> : <Rocket />}
-                  Publicera butiken
+                  {submitting === "pay" ? <LoaderCircle className="animate-spin" /> : <Rocket />}
+                  Betala {LISTING_FEE_SEK} kr och publicera
                 </Button>
               </div>
             )}
@@ -425,9 +428,16 @@ function ProductsStep({
           ))}
         </ul>
       )}
-      <Button type="button" variant="outline" className="justify-self-start" onClick={() => onEdit(null)}>
-        <Plus /> Lägg till produkt eller tjänst
-      </Button>
+      {products.length < WIZARD_PRODUCT_LIMIT ? (
+        <Button type="button" variant="outline" className="justify-self-start" onClick={() => onEdit(null)}>
+          <Plus /> Lägg till produkt eller tjänst
+        </Button>
+      ) : null}
+      <p className="text-sm text-muted-foreground">
+        {products.length} av {WIZARD_PRODUCT_LIMIT} · Med Bas syns {WIZARD_PRODUCT_LIMIT} produkter i butiken. Vill ni visa
+        fler kan ni uppgradera till Plus ({PLANS.plus.monthlyPriceSek} kr/mån, upp till {PLANS.plus.visibleProductLimit}{" "}
+        st) när butiken är skapad.
+      </p>
     </div>
   );
 }
@@ -525,8 +535,18 @@ function ReviewStep({
         ))}
       </dl>
 
+      <div className="rounded-2xl border border-brand/30 bg-brand-soft/40 p-4 text-sm">
+        <p className="flex flex-wrap items-baseline justify-between gap-x-3 font-semibold">
+          Registreringsavgift <span className="text-lg tabular-nums">{LISTING_FEE_SEK} kr</span>
+        </p>
+        <p className="mt-1 text-muted-foreground">
+          En engångsavgift som gäller hela läsåret {CURRENT_SCHOOL_YEAR}. Betala med kort eller Swish – butiken
+          publiceras direkt när betalningen är klar. Ni kan också spara som utkast och betala senare.
+        </p>
+      </div>
+
       <div className="rounded-2xl bg-secondary/60 p-4 text-sm">
-        <p className="font-semibold">Nästa steg: välj hur kunderna betalar</p>
+        <p className="font-semibold">Sedan: välj hur kunderna betalar</p>
         <p className="mt-1 text-muted-foreground">
           Direkt efter publiceringen kopplar ni{" "}
           <span className="inline-flex items-center gap-1 font-medium text-foreground">

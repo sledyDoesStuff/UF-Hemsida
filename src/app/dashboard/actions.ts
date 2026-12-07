@@ -1,16 +1,25 @@
 "use server";
 
-import { refresh } from "next/cache";
+import { refresh, revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { type ActionResult, actionError } from "@/lib/action-result";
+import {
+  actionOrigin,
+  completeDemoBilling,
+  setPlusCancellation,
+  startBillingCheckout,
+  startBillingCheckoutFor,
+} from "@/lib/billing";
 import { DataError, data, getOwnCompany, getViewer, userMessage } from "@/lib/data";
+import { type BillingKind, isBillingKind } from "@/lib/plans";
 import { toProfileInput } from "@/lib/profile";
 import { isStripeSimulated } from "@/lib/stripe";
 import { syncStripeAccountStatus } from "@/lib/stripe-connect";
 import type { Company } from "@/lib/types";
 import {
   type CompanyProfileFormValues,
+  announcementSchema,
   type OnboardingFormValues,
   type ProductFormValues,
   companyProfileSchema,
@@ -50,23 +59,38 @@ function checkId(id: unknown): asserts id is string {
 // -----------------------------------------------------------------------------
 
 /**
- * Creates the company from the onboarding wizard. On success it redirects to
- * the payments step (/dashboard/betalningar?valkommen=1) – it only returns on errors.
+ * Creates the company from the onboarding wizard as an unpublished draft. On
+ * success it redirects – straight to paying the registration fee ("payNow"),
+ * or to /dashboard/abonnemang – so it only returns on errors.
  */
 export async function createCompanyAction(input: OnboardingFormValues): Promise<ActionResult> {
   const parsed = onboardingSchema.safeParse(input);
   if (!parsed.success) return actionError(firstError(parsed.error), fieldErrors(parsed.error));
+  let created: { company: Company; email: string | null } | null = null;
   const result = await run<undefined>("Kunde inte skapa UF-företaget.", async () => {
     const viewer = await getViewer();
     if (!viewer) throw new DataError("unauthenticated", "Du är utloggad. Logga in igen.");
     if (await getOwnCompany()) throw new DataError("conflict", "Ni har redan ett UF-företag på UF-Torget.");
-    const { profile, team, products, publish } = parsed.data;
-    await data.createCompany(viewer, { profile: toProfileInput(profile), team, products, publish });
+    const { profile, team, products } = parsed.data;
+    const company = await data.createCompany(viewer, { profile: toProfileInput(profile), team, products });
+    created = { company, email: viewer.email ?? company.contactEmail ?? null };
     return { ok: true };
   });
+  if (!result.ok || !created) return result;
+  const { company, email } = created;
+
+  let next = "/dashboard/abonnemang?valkommen=1";
+  if (parsed.data.payNow) {
+    try {
+      // getOwnCompany() is cached per request (still null here), so pass the new company along.
+      next = await startBillingCheckoutFor(company, email, "listing_fee", await actionOrigin());
+    } catch (error) {
+      console.error("[onboarding] could not start the registration fee checkout", error);
+      next = "/dashboard/abonnemang?valkommen=1&betalning=fel";
+    }
+  }
   // redirect() throws, so it must stay outside run()'s try/catch.
-  if (result.ok) redirect("/dashboard/betalningar?valkommen=1");
-  return result;
+  redirect(next);
 }
 
 // -----------------------------------------------------------------------------
@@ -227,6 +251,61 @@ export async function simulateStripeApprovalAction(): Promise<ActionResult> {
     });
     refresh();
     return { ok: true, message: "Stripe-kontot är aktivt (demo) – kort och Klarna visas nu i kassan." };
+  });
+}
+
+// -----------------------------------------------------------------------------
+// Abonnemang (/dashboard/abonnemang)
+// -----------------------------------------------------------------------------
+
+/** Registration fee or Plus → Stripe Checkout (or the demo payment page). Only returns on errors. */
+export async function startBillingAction(kind: BillingKind): Promise<ActionResult> {
+  let url: string | null = null;
+  const result = await run<undefined>("Kunde inte starta betalningen.", async () => {
+    if (!isBillingKind(kind)) throw new DataError("invalid", "Okänd betalning.");
+    await requireCompany();
+    url = await startBillingCheckout(kind, await actionOrigin());
+    return { ok: true };
+  });
+  if (result.ok && url) redirect(url);
+  return result;
+}
+
+/** Demo mode only: "Betala" on the local stand-in for Stripe Checkout. Only returns on errors. */
+export async function completeDemoBillingAction(kind: BillingKind): Promise<ActionResult> {
+  const result = await run<undefined>("Kunde inte slutföra demobetalningen.", async () => {
+    if (!isBillingKind(kind)) throw new DataError("invalid", "Okänd betalning.");
+    await completeDemoBilling(kind);
+    return { ok: true };
+  });
+  if (!result.ok) return result;
+  // The panel header (plan, published) lives in the shared layout – re-render it too.
+  revalidatePath("/dashboard", "layout");
+  redirect(kind === "listing_fee" ? "/dashboard/betalningar?publicerad=1" : "/dashboard/abonnemang?plus=aktiv");
+}
+
+export async function setPlusCancellationAction(cancel: boolean): Promise<ActionResult> {
+  return run("Kunde inte ändra abonnemanget.", async () => {
+    await setPlusCancellation(cancel);
+    refresh();
+    return {
+      ok: true,
+      message: cancel
+        ? "Plus är uppsagt och avslutas när den betalda perioden är slut."
+        : "Uppsägningen är ångrad – Plus fortsätter som vanligt.",
+    };
+  });
+}
+
+export async function saveAnnouncementAction(text: string): Promise<ActionResult> {
+  const parsed = announcementSchema.safeParse(text);
+  if (!parsed.success) return actionError(firstError(parsed.error), { announcement: firstError(parsed.error) });
+  return run("Kunde inte spara kampanjbannern.", async () => {
+    const company = await requireCompany();
+    if (company.plan !== "plus") throw new DataError("forbidden", "Kampanjbannern ingår i Plus.");
+    await data.saveAnnouncement(company.id, parsed.data);
+    refresh();
+    return { ok: true, message: parsed.data ? "Kampanjbannern visas i butiken." : "Kampanjbannern är borttagen." };
   });
 }
 

@@ -1,6 +1,7 @@
 import { BadgeCheck, CreditCard, Eye, Smartphone } from "lucide-react";
 
 import { LogoMark } from "@/components/site/logo";
+import { LISTING_FEE_SEK } from "@/lib/plans";
 
 export function AuthShell({
   title,
@@ -36,7 +37,7 @@ export function AuthShell({
                 <Smartphone className="size-4 text-emerald-300" aria-hidden /> Swish för UF-företag under 18
               </li>
               <li className="flex items-center gap-2">
-                <BadgeCheck className="size-4 text-emerald-300" aria-hidden /> Gratis för registrerade UF-företag
+                <BadgeCheck className="size-4 text-emerald-300" aria-hidden /> {LISTING_FEE_SEK} kr en gång per läsår – Plus om ni vill mer
               </li>
             </ul>
           </div>

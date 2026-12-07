@@ -27,7 +27,12 @@ const SUPABASE_STUBS = `
   alter default privileges in schema public grant all on sequences to anon, authenticated, service_role;
 `;
 
-export const MIGRATIONS = ["001_initial_schema.sql", "002_swish_fallback.sql", "003_private_company_columns.sql"];
+export const MIGRATIONS = [
+  "001_initial_schema.sql",
+  "002_swish_fallback.sql",
+  "003_private_company_columns.sql",
+  "004_plans_and_billing.sql",
+];
 
 /** A fresh in-memory Postgres (PGlite, WASM) with the Supabase stubs and all migrations applied. */
 export async function createTestDb(migrationsDir, { log = () => {} } = {}) {

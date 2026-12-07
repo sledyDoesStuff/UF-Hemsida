@@ -23,6 +23,7 @@ export function StripeConnectCard({
   available,
   simulated,
   placeholder,
+  cardFeePercent,
 }: {
   status: StripeConnectStatus;
   detailsSubmitted: boolean;
@@ -32,6 +33,8 @@ export function StripeConnectCard({
   simulated: boolean;
   /** Seed-data account (acct_demo_…) while real Stripe is configured. */
   placeholder: boolean;
+  /** UF-Torget's share of card/Klarna sales on the company's plan. */
+  cardFeePercent: number;
 }) {
   const [pending, setPending] = React.useState<"connect" | "refresh" | "simulate" | null>(null);
   const badge = placeholder ? STATUS_BADGE.not_connected : STATUS_BADGE[status];
@@ -83,8 +86,8 @@ export function StripeConnectCard({
       </div>
 
       <p className="mt-4 text-muted-foreground">
-        Automatiska onlinebetalningar. Kunden betalar med kort eller Klarna, Stripe verifierar betalningen direkt och
-        pengarna betalas ut till ert konto.
+        Automatiska onlinebetalningar. Kunden betalar med kort eller Klarna direkt till ert eget Stripe-konto, och
+        pengarna betalas ut till ert bankkonto.
       </p>
       <ul className="mt-4 grid gap-2 text-sm">
         {[
@@ -97,6 +100,12 @@ export function StripeConnectCard({
           </li>
         ))}
       </ul>
+
+      <p className="mt-4 rounded-2xl bg-secondary/60 p-4 text-sm text-muted-foreground">
+        <strong className="text-foreground">Avgifter:</strong> Stripes ordinarie avgift dras från varje betalning på ert
+        Stripe-konto (ni betalar den själva), och UF-Torget tar {cardFeePercent} %.{" "}
+        {cardFeePercent > 2 ? "Med Plus är UF-Torgets del bara 2 %." : null}
+      </p>
 
       <Alert variant="warning" className="mt-5">
         <TriangleAlert aria-hidden />

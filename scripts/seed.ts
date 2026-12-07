@@ -114,13 +114,28 @@ async function main() {
   console.log(`  ✓ ${SEED_ORDERS.length} exempelordrar (Stripe + Swish)`);
 
   fail("Meddelanden", (await supabase.from("messages").upsert(rows.messages, { onConflict: "id" })).error);
-  console.log(`  ✓ ${SEED_MESSAGES.length} meddelanden\n`);
+  console.log(`  ✓ ${SEED_MESSAGES.length} meddelanden`);
+
+  fail("Abonnemang", (await supabase.from("company_billing").upsert(rows.billing, { onConflict: "company_id" })).error);
+  fail("Kvitton", (await supabase.from("platform_payments").upsert(rows.payments, { onConflict: "stripe_reference" })).error);
+  console.log(`  ✓ ${rows.billing.length} Plus-abonnemang (demo) och ${rows.payments.length} kvitton`);
+
+  fail(
+    "Statistik",
+    (await supabase.from("storefront_daily_stats").upsert(rows.storefrontStats, { onConflict: "company_id,day" })).error,
+  );
+  fail(
+    "Produktstatistik",
+    (await supabase.from("product_daily_stats").upsert(rows.productStats, { onConflict: "product_id,day" })).error,
+  );
+  console.log(`  ✓ ${rows.storefrontStats.length} dagar med besöksstatistik\n`);
 
   console.table(
     SEED_COMPANIES.map((company, index) => {
       const stripe = rows.companies[index].stripe_account_id;
       return {
         Företag: company.name,
+        Nivå: company.plan === "plus" ? "Plus" : "Bas",
         Betalning: [
           stripe && (stripe === realStripeAccount ? "Stripe (riktigt testkonto)" : "Stripe (demokonto)"),
           company.payments.swish && `Swish ${company.payments.swish.number}`,

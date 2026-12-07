@@ -35,10 +35,10 @@ const P_B1 = "b1000000-0000-4000-8000-0000000000b1"; // stock 2, 99 kr
 // Seed as postgres (privileged, like the seed script with service role)
 await db.exec(`
   insert into auth.users values ('${OWNER_A}','a@example.com'),('${OWNER_B}','b@example.com'),('${BUYER}','buyer@example.com');
-  insert into public.uf_companies (id, owner_id, slug, name, category, region, city, school, is_published, swish_enabled, swish_number, swish_recipient_name, shipping_fee_sek)
-    values ('${COMPANY_A}','${OWNER_A}','ljus-uf','Ljus UF','design-hantverk','skane','Malmö','Skola',true,true,'123 456 78 90','Ljus UF / Kassör Anna', 49);
-  insert into public.uf_companies (id, owner_id, slug, name, category, region, city, school, is_published, stripe_account_id, stripe_charges_enabled)
-    values ('${COMPANY_B}','${OWNER_B}','kaffe-uf','Kaffe UF','mat-dryck','uppsala','Uppsala','Skola',true,'acct_demo_b',true);
+  insert into public.uf_companies (id, owner_id, slug, name, category, region, city, school, is_published, listing_fee_paid_at, swish_enabled, swish_number, swish_recipient_name, shipping_fee_sek)
+    values ('${COMPANY_A}','${OWNER_A}','ljus-uf','Ljus UF','design-hantverk','skane','Malmö','Skola',true,now(),true,'123 456 78 90','Ljus UF / Kassör Anna', 49);
+  insert into public.uf_companies (id, owner_id, slug, name, category, region, city, school, is_published, listing_fee_paid_at, stripe_account_id, stripe_charges_enabled)
+    values ('${COMPANY_B}','${OWNER_B}','kaffe-uf','Kaffe UF','mat-dryck','uppsala','Uppsala','Skola',true,now(),'acct_demo_b',true);
   insert into public.uf_companies (id, slug, name, category, region, city, school, is_published)
     values ('${COMPANY_D}','draft-uf','Draft UF','event','halland','Halmstad','Skola',false);
   insert into public.products (id, company_id, name, type, price_sek, stock) values
@@ -67,15 +67,15 @@ await as("anon", null, async () => {
 });
 
 console.log("\nPrivate company columns (003)");
-// What PublicCompany needs plus the payment flags; must match the GRANT in 003
-// and PUBLIC_COMPANY_COLUMNS in src/lib/data/mappers.ts.
+// What PublicCompany needs plus the payment flags; must match the GRANTs in 003
+// and 004 and PUBLIC_COMPANY_COLUMNS in src/lib/data/mappers.ts.
 const PUBLIC_COMPANY_COLUMNS = [
   "id", "slug", "name", "tagline", "about", "category", "region", "city", "school",
   "logo_url", "cover_url", "instagram_url", "tiktok_url", "linkedin_url", "website_url", "contact_email",
   "shipping_fee_sek", "is_sustainable", "is_featured", "is_verified", "is_published", "school_year",
-  "stripe_charges_enabled", "swish_enabled",
+  "stripe_charges_enabled", "swish_enabled", "plan", "announcement",
 ];
-const PRIVATE_COMPANY_COLUMNS = ["swish_number", "swish_recipient_name", "stripe_account_id", "owner_id"];
+const PRIVATE_COMPANY_COLUMNS = ["swish_number", "swish_recipient_name", "stripe_account_id", "owner_id", "listing_fee_paid_at"];
 for (const role of ["anon", "authenticated"]) {
   const readable = (await q(`select a.attname from pg_attribute a
     where a.attrelid = 'public.uf_companies'::regclass and a.attnum > 0 and not a.attisdropped

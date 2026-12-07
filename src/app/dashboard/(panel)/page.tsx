@@ -12,6 +12,7 @@ import {
   Package,
   PackagePlus,
   Smartphone,
+  Sparkles,
   Truck,
   UserRound,
   Wallet,
@@ -24,6 +25,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { paymentOptions } from "@/lib/company";
+import { LISTING_FEE_SEK, PLANS } from "@/lib/plans";
 import { data, requireOwnCompany } from "@/lib/data";
 import { cn, formatDateTime, formatSek } from "@/lib/utils";
 
@@ -79,9 +81,14 @@ async function Overview() {
               <EyeOff aria-hidden />
               <AlertTitle>Butiken är ett utkast</AlertTitle>
               <AlertDescription>
-                <p>Den syns inte på UF-Torget förrän ni publicerar den. Ni kan förhandsgranska den via &quot;Visa butik&quot;.</p>
+                <p>
+                  {company.listingFeePaidAt
+                    ? "Den syns inte på UF-Torget förrän ni publicerar den."
+                    : `Den syns på UF-Torget så fort registreringsavgiften (${LISTING_FEE_SEK} kr) är betald.`}{" "}
+                  Ni kan förhandsgranska den via &quot;Visa butik&quot;.
+                </p>
                 <div className="mt-2">
-                  <PublishToggle published={false} size="sm" />
+                  <PublishToggle published={false} feePaid={Boolean(company.listingFeePaidAt)} size="sm" />
                 </div>
               </AlertDescription>
             </Alert>
@@ -188,12 +195,27 @@ async function Overview() {
             <ShareStoreLink path={`/uf/${company.slug}`} />
           </section>
           <nav aria-label="Genvägar" className="grid gap-2">
-            <QuickLink href="/dashboard/produkter" icon={Package} label="Produkter & tjänster" detail={`${activeProducts} synliga i butiken`} />
+            <QuickLink
+              href="/dashboard/produkter"
+              icon={Package}
+              label="Produkter & tjänster"
+              detail={`${activeProducts} av ${PLANS[company.plan].visibleProductLimit} synliga i butiken`}
+            />
             <QuickLink
               href="/dashboard/betalningar"
               icon={CreditCard}
               label="Betalningar"
               detail={[acceptsStripe && "Kort & Klarna", acceptsSwish && "Swish"].filter(Boolean).join(" + ") || "Inte aktiverat"}
+            />
+            <QuickLink
+              href="/dashboard/abonnemang"
+              icon={Sparkles}
+              label="Abonnemang"
+              detail={
+                company.plan === "plus"
+                  ? `Plus · ${PLANS.plus.cardFeePercent} % avgift på kortförsäljning`
+                  : `Bas · uppgradera för fler produkter`
+              }
             />
             <QuickLink href="/dashboard/profil" icon={UserRound} label="Profil & team" detail="Pitch, bilder och sociala medier" />
           </nav>

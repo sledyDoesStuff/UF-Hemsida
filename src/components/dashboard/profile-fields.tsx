@@ -14,6 +14,7 @@ import { NativeSelect } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
 import { CATEGORIES, CURRENT_SCHOOL_YEAR, DEFAULT_SHIPPING_FEE_SEK, ORDERED_REGIONS, TEAM_ROLES } from "@/lib/constants";
 import { socialInputValue } from "@/lib/profile";
+import type { PlanId } from "@/lib/plans";
 import type { CategorySlug, Company, Product, PublicCompany, RegionSlug, Storefront, TeamMember } from "@/lib/types";
 import {
   type CompanyProfileFormValues,
@@ -158,12 +159,16 @@ export function buildPreviewStorefront({
   products,
   acceptsStripe = false,
   acceptsSwish = false,
+  plan = "bas",
+  announcement = null,
 }: {
   profile: ProfileDraft;
   team: TeamDraft[];
   products: ProductDraft[];
   acceptsStripe?: boolean;
   acceptsSwish?: boolean;
+  plan?: PlanId;
+  announcement?: string | null;
 }): Storefront {
   const id = "00000000-0000-4000-8000-000000000000";
   const fee = Number(profile.shippingFeeSek);
@@ -192,6 +197,8 @@ export function buildPreviewStorefront({
     schoolYear: CURRENT_SCHOOL_YEAR,
     acceptsStripe,
     acceptsSwish,
+    plan,
+    announcement: plan === "plus" ? announcement : null,
   };
   const previewProducts: Product[] = products.map((p, index) => {
     const price = Number(p.priceSek);

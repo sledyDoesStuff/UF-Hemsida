@@ -18,13 +18,14 @@ import type {
 
 /**
  * The uf_companies columns that anon and authenticated may SELECT
- * (supabase/migrations/003_private_company_columns.sql): what PublicCompany
- * needs plus the two payment flags. Selecting any other column, or "*", is
+ * (supabase/migrations/003_private_company_columns.sql, plus plan and
+ * announcement from 004_plans_and_billing.sql): what PublicCompany needs plus
+ * the two payment flags. Selecting any other column, or "*", is
  * refused with a permission error. The owner's full row comes from the
  * get_own_company() RPC instead.
  */
 export const PUBLIC_COMPANY_COLUMNS =
-  "id, slug, name, tagline, about, category, region, city, school, logo_url, cover_url, instagram_url, tiktok_url, linkedin_url, website_url, contact_email, shipping_fee_sek, is_sustainable, is_featured, is_verified, is_published, school_year, stripe_charges_enabled, swish_enabled";
+  "id, slug, name, tagline, about, category, region, city, school, logo_url, cover_url, instagram_url, tiktok_url, linkedin_url, website_url, contact_email, shipping_fee_sek, is_sustainable, is_featured, is_verified, is_published, school_year, stripe_charges_enabled, swish_enabled, plan, announcement";
 
 export type PublicCompanyRow = Pick<
   Tables<"uf_companies">,
@@ -52,6 +53,8 @@ export type PublicCompanyRow = Pick<
   | "school_year"
   | "stripe_charges_enabled"
   | "swish_enabled"
+  | "plan"
+  | "announcement"
 >;
 
 export function toPublicCompanyFromRow(row: PublicCompanyRow): PublicCompany {
@@ -79,6 +82,9 @@ export function toPublicCompanyFromRow(row: PublicCompanyRow): PublicCompany {
     isPublished: row.is_published,
     schoolYear: row.school_year,
     ...paymentOptions({ stripeChargesEnabled: row.stripe_charges_enabled, swishEnabled: row.swish_enabled }),
+    plan: row.plan === "plus" ? "plus" : "bas",
+    // The campaign banner is a Plus feature: kept when downgrading, shown again after re-upgrading.
+    announcement: row.plan === "plus" ? row.announcement : null,
   };
 }
 
@@ -115,6 +121,9 @@ export function toCompany(row: Tables<"uf_companies">): Company {
     swishEnabled: row.swish_enabled,
     swishNumber: row.swish_number,
     swishRecipientName: row.swish_recipient_name,
+    plan: row.plan === "plus" ? "plus" : "bas",
+    listingFeePaidAt: row.listing_fee_paid_at,
+    announcement: row.announcement,
     createdAt: row.created_at,
   };
 }

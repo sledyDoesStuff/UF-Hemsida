@@ -1,3 +1,5 @@
+import type { PlanId } from "@/lib/plans";
+
 export type CategorySlug = "design-hantverk" | "tech-appar" | "mat-dryck" | "hallbarhet" | "tjanster" | "event";
 
 export type RegionSlug =
@@ -62,6 +64,11 @@ export interface Company {
   swishEnabled: boolean;
   swishNumber: string | null;
   swishRecipientName: string | null;
+  plan: PlanId;
+  /** null = the registration fee is not paid yet (the shop cannot be published). */
+  listingFeePaidAt: string | null;
+  /** "Kampanjbanner" text (only shown in the shop on Plus). */
+  announcement: string | null;
   createdAt: string;
 }
 
@@ -91,6 +98,9 @@ export interface PublicCompany {
   schoolYear: string;
   acceptsStripe: boolean;
   acceptsSwish: boolean;
+  plan: PlanId;
+  /** Campaign banner – null unless the company is on Plus. */
+  announcement: string | null;
 }
 
 export interface CompanyListItem extends PublicCompany {
@@ -263,4 +273,43 @@ export interface PlacedOrder {
   status: OrderStatus;
   totalSek: number;
   swishReference: string | null;
+}
+
+/** Something a UF company paid UF-Torget (registration fee or a Plus month). */
+export interface PlatformPayment {
+  id: string;
+  kind: "listing_fee" | "plus";
+  amountSek: number;
+  description: string;
+  receiptUrl: string | null;
+  paidAt: string;
+}
+
+export interface PlusSubscription {
+  /** Stripe status: active, trialing, past_due, canceled, unpaid … */
+  status: string;
+  currentPeriodEnd: string | null;
+  cancelAtPeriodEnd: boolean;
+}
+
+/** "Abonnemang" in the dashboard. */
+export interface CompanyBilling {
+  plan: PlanId;
+  listingFeePaidAt: string | null;
+  subscription: PlusSubscription | null;
+  payments: PlatformPayment[];
+}
+
+export interface StatsDay {
+  /** YYYY-MM-DD (Swedish time) */
+  day: string;
+  views: number;
+  productClicks: number;
+  orders: number;
+  revenueSek: number;
+}
+
+export interface StorefrontStats {
+  days: StatsDay[];
+  topProducts: { productId: string; name: string; clicks: number }[];
 }
