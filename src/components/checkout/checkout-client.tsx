@@ -24,6 +24,7 @@ import { useCart } from "@/components/cart/cart-provider";
 import { QuantityStepper } from "@/components/cart/quantity-stepper";
 import { Field } from "@/components/form-field";
 import { useT } from "@/components/i18n/i18n-provider";
+import { richText } from "@/components/i18n/rich-text";
 import { CompanyLogo } from "@/components/marketplace/media-image";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -477,6 +478,20 @@ export function CheckoutClient({ demo }: { demo: boolean }) {
             {method === "swish"
               ? t("Varorna reserveras åt dig. Swisha direkt efter beställningen så kan UF-företaget bekräfta.")
               : t("Du skickas vidare till Stripes säkra betalsida.")}
+          </p>
+          <p className="mt-2 text-center text-xs text-muted-foreground">
+            {richText(t("Genom att beställa godkänner du <villkor>villkoren</villkor>. Så hanterar vi dina uppgifter: <integritet>integritet</integritet>."), {
+              villkor: (chunk) => (
+                <Link href="/villkor" target="_blank" className="font-semibold underline underline-offset-2 hover:text-foreground">
+                  {chunk}
+                </Link>
+              ),
+              integritet: (chunk) => (
+                <Link href="/integritet" target="_blank" className="font-semibold underline underline-offset-2 hover:text-foreground">
+                  {chunk}
+                </Link>
+              ),
+            })}
           </p>
         </div>
         <Button asChild variant="ghost" className="justify-self-start">

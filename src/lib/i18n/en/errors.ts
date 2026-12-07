@@ -206,4 +206,18 @@ export const errors: Record<string, string> = {
   "Tack! Ditt meddelande är skickat.": "Thanks! Your message has been sent.",
   "Tack! Ditt meddelande är skickat – UF-företaget svarar via e-post.": "Thanks! Your message has been sent – the UF company will reply by email.",
   "Kunde inte skicka meddelandet. Försök igen om en stund.": "Couldn't send the message. Try again in a moment.",
+  // Password reset
+  "För många försök. Vänta en stund och försök igen.": "Too many attempts. Wait a moment and try again.",
+  "Om det finns ett konto för {epost} har vi skickat en länk för att välja ett nytt lösenord. Länken gäller i en timme.":
+    "If there is an account for {epost}, we've sent a link to choose a new password. The link is valid for one hour.",
+  "Lösenorden är inte likadana.": "The passwords don't match.",
+  "Länken har gått ut eller redan använts. Begär en ny länk.": "The link has expired or has already been used. Request a new link.",
+  "Välj ett annat lösenord än det gamla.": "Choose a different password from the old one.",
+  "Lösenordet är för lätt att gissa. Välj ett längre eller ovanligare.": "The password is too easy to guess. Choose a longer or less common one.",
+  "Kunde inte spara lösenordet. Försök igen om en stund.": "Couldn't save the password. Try again in a moment.",
+  // Rate limits
+  "Många beställningar har gjorts härifrån på kort tid. Vänta några minuter och försök igen.":
+    "Many orders have been placed from here in a short time. Wait a few minutes and try again.",
+  "Du har skickat många meddelanden på kort tid. Vänta några minuter och försök igen.":
+    "You've sent many messages in a short time. Wait a few minutes and try again.",
 };

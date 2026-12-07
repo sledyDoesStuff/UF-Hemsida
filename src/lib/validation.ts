@@ -244,10 +244,18 @@ export const signInSchema = z.object({
   password: z.string().min(1, "Ange ditt lösenord."),
 });
 
+const newPasswordSchema = z.string().min(8, "Lösenordet måste vara minst 8 tecken.").max(72, "Max 72 tecken.");
+
 export const signUpSchema = z.object({
   email: emailSchema,
-  password: z.string().min(8, "Lösenordet måste vara minst 8 tecken.").max(72, "Max 72 tecken."),
+  password: newPasswordSchema,
 });
+
+export const resetRequestSchema = z.object({ email: emailSchema });
+
+export const newPasswordFormSchema = z
+  .object({ password: newPasswordSchema, confirm: z.string() })
+  .refine((value) => value.password === value.confirm, { message: "Lösenorden är inte likadana.", path: ["confirm"] });
 
 /** First error message per field, for inline form errors. */
 export function fieldErrors(error: z.ZodError): Record<string, string> {

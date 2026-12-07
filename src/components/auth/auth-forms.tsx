@@ -1,11 +1,18 @@
 "use client";
 
 import { useT } from "@/components/i18n/i18n-provider";
+import { richText } from "@/components/i18n/rich-text";
 import * as React from "react";
 import Link from "next/link";
-import { CircleCheck, LoaderCircle, LogIn, Rocket } from "lucide-react";
+import { CircleCheck, KeyRound, LoaderCircle, LogIn, Mail, Rocket } from "lucide-react";
 
-import { type AuthFormState, signInAction, signUpAction } from "@/app/actions/auth";
+import {
+  type AuthFormState,
+  requestPasswordResetAction,
+  signInAction,
+  signUpAction,
+  updatePasswordAction,
+} from "@/app/actions/auth";
 import { Field } from "@/components/form-field";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -35,6 +42,9 @@ export function SignInForm({ next, linkError }: { next: string; linkError?: bool
       <Field id="login-losenord" label={t("Lösenord")} error={state.fieldErrors?.password}>
         <Input name="password" type="password" autoComplete="current-password" required />
       </Field>
+      <Link href="/glomt-losenord" className="-mt-2 justify-self-end text-sm font-semibold text-brand-strong hover:underline">
+        {t("Glömt lösenordet?")}
+      </Link>
       <Button type="submit" size="lg" disabled={pending}>
         {pending ? <LoaderCircle className="animate-spin" /> : <LogIn />} {t("Logga in")}
       </Button>
@@ -84,6 +94,20 @@ export function SignUpForm() {
         </div>
         {state.fieldErrors?.ufConfirm && <p className="text-xs font-medium text-destructive">{t(state.fieldErrors.ufConfirm)}</p>}
       </div>
+      <p className="text-xs text-muted-foreground">
+        {richText(t("Genom att skapa ett konto godkänner ni UF-Torgets <villkor>villkor</villkor> och <integritet>integritetspolicy</integritet>."), {
+        villkor: (chunk) => (
+          <Link href="/villkor" target="_blank" className="font-semibold underline underline-offset-2 hover:text-foreground">
+            {chunk}
+          </Link>
+        ),
+        integritet: (chunk) => (
+          <Link href="/integritet" target="_blank" className="font-semibold underline underline-offset-2 hover:text-foreground">
+            {chunk}
+          </Link>
+        ),
+      })}
+      </p>
       <Button type="submit" size="lg" disabled={pending}>
         {pending ? <LoaderCircle className="animate-spin" /> : <Rocket />} {t("Skapa konto")}
       </Button>
@@ -93,6 +117,71 @@ export function SignUpForm() {
           {t("Logga in")}
         </Link>
       </p>
+    </form>
+  );
+}
+
+export function ResetRequestForm({ linkError }: { linkError?: boolean }) {
+  const [state, action, pending] = React.useActionState<AuthFormState, FormData>(requestPasswordResetAction, {});
+  const t = useT();
+
+  if (state.message) {
+    return (
+      <div className="flex flex-col items-center gap-4 rounded-3xl border bg-brand-soft/50 p-8 text-center">
+        <Mail className="size-10 text-brand-strong" aria-hidden />
+        <p className="font-semibold">{t(state.message)}</p>
+        <p className="text-sm text-muted-foreground">{t("Hittar du inte mejlet? Kolla skräpposten.")}</p>
+      </div>
+    );
+  }
+
+  return (
+    <form action={action} className="grid gap-5" noValidate>
+      {linkError && !state.error && (
+        <Alert variant="warning">
+          <AlertDescription>{t("Länken har gått ut eller redan använts. Begär en ny länk nedan.")}</AlertDescription>
+        </Alert>
+      )}
+      {state.error && (
+        <Alert variant="destructive">
+          <AlertDescription>{t(state.error)}</AlertDescription>
+        </Alert>
+      )}
+      <Field id="aterstall-epost" label={t("E-post")} error={state.fieldErrors?.email} hint={t("Adressen ni loggar in med.")}>
+        <Input name="email" type="email" autoComplete="email" defaultValue={state.email} required />
+      </Field>
+      <Button type="submit" size="lg" disabled={pending}>
+        {pending ? <LoaderCircle className="animate-spin" /> : <Mail />} {t("Skicka länk")}
+      </Button>
+      <p className="text-center text-sm text-muted-foreground">
+        {t("Kom du på det?")}{" "}
+        <Link href="/logga-in" className="font-semibold text-brand-strong hover:underline">
+          {t("Logga in")}
+        </Link>
+      </p>
+    </form>
+  );
+}
+
+export function NewPasswordForm() {
+  const [state, action, pending] = React.useActionState<AuthFormState, FormData>(updatePasswordAction, {});
+  const t = useT();
+  return (
+    <form action={action} className="grid gap-5" noValidate>
+      {state.error && (
+        <Alert variant="destructive">
+          <AlertDescription>{t(state.error)}</AlertDescription>
+        </Alert>
+      )}
+      <Field id="nytt-losenord" label={t("Nytt lösenord")} error={state.fieldErrors?.password} hint={t("Minst 8 tecken.")}>
+        <Input name="password" type="password" autoComplete="new-password" required minLength={8} />
+      </Field>
+      <Field id="nytt-losenord-igen" label={t("Upprepa lösenordet")} error={state.fieldErrors?.confirm}>
+        <Input name="confirm" type="password" autoComplete="new-password" required minLength={8} />
+      </Field>
+      <Button type="submit" size="lg" disabled={pending}>
+        {pending ? <LoaderCircle className="animate-spin" /> : <KeyRound />} {t("Spara lösenordet")}
+      </Button>
     </form>
   );
 }

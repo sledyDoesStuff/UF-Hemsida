@@ -369,6 +369,7 @@ export type Database = {
       cancel_order: { Args: { p_order_id: string }; Returns: Json };
       get_order_public: { Args: { p_order_id: string }; Returns: Json };
       mark_swish_sent: { Args: { p_order_id: string }; Returns: boolean };
+      hit_rate_limit: { Args: { p_key: string; p_limit: number; p_window_seconds: number }; Returns: boolean };
       is_company_owner: { Args: { p_company_id: string }; Returns: boolean };
       company_accepts_swish: { Args: { p_company_id: string }; Returns: boolean };
       get_own_company: {

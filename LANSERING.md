@@ -1,0 +1,155 @@
+# Lansera UF-Torget på riktigt
+
+I dag körs UF-Torget i **demoläge**: exempelföretag, inga riktiga konton och simulerade kortbetalningar.
+Sajten går över till riktig drift av sig själv när Supabase-nycklarna finns på Netlify. Den här guiden tar dig
+dit, steg för steg. Räkna med ett par kvällar.
+
+Gör stegen i ordning. Kör allt med Stripes **testnycklar** först (steg 5) och byt till skarpa nycklar sist (steg 7).
+
+> **Viktigt om ålder:** Stripe-kontot för UF-Torget (plattformen) måste ägas av någon som är minst 18 år,
+> till exempel en förälder. Samma regel gäller UF-företagens egna Stripe-konton. Därför finns Swish för
+> UF-företag där ingen är 18.
+
+---
+
+## 1. Supabase: databas och inloggning
+
+1. Skapa ett konto på [supabase.com](https://supabase.com) och ett nytt projekt.
+   - Välj regionen **North EU (Stockholm)** så att datan ligger i Sverige.
+   - Spara databaslösenordet på ett säkert ställe.
+2. Öppna **SQL Editor** och kör filerna i `supabase/migrations/` **i ordning**, en i taget:
+   `001_initial_schema.sql`, `002_swish_fallback.sql`, `003_private_company_columns.sql`,
+   `004_plans_and_billing.sql`, `005_rate_limits.sql`.
+   Klistra in hela filen, klicka **Run** och vänta på "Success" innan du tar nästa.
+3. Gå till **Project Settings → API Keys** och kopiera:
+   - Project URL → `NEXT_PUBLIC_SUPABASE_URL`
+   - Publishable key (`sb_publishable_…`) → `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
+   - Secret key (`sb_secret_…`) → `SUPABASE_SECRET_KEY`. **Hemlig!** Den får aldrig synas för någon.
+4. Kör **inte** `npm run seed` mot den riktiga databasen. Den lägger in exempelföretagen.
+
+## 2. E-post: bekräftelse och glömt lösenord
+
+Supabases inbyggda e-post skickar bara till adresser i ditt eget Supabase-team, och bara några få mejl i
+timmen. Riktiga UF-företag får alltså inget bekräftelsemejl förrän du kopplar en egen e-posttjänst.
+
+1. Skapa ett konto hos en e-posttjänst med SMTP, till exempel [Resend](https://resend.com) eller
+   [Brevo](https://www.brevo.com). Båda har gratisnivåer.
+2. Lägg till och verifiera din domän där (kräver en egen domän, se steg 6). Utan egen domän hamnar mejlen
+   ofta i skräpposten.
+3. I Supabase: **Authentication → Emails → SMTP Settings**. Slå på **Custom SMTP** och fyll i uppgifterna
+   från e-posttjänsten. Avsändare till exempel `UF-Torget <hej@din-domän.se>`.
+4. **Authentication → URL Configuration:**
+   - Site URL: `https://uftorget.netlify.app` (eller din egen domän)
+   - Redirect URLs: lägg till `https://uftorget.netlify.app/**` (och `https://din-domän.se/**` när du har en)
+5. **Authentication → Emails → Templates.** Byt länken i två mallar så att de fungerar även när mejlet öppnas
+   på en annan enhet än den man registrerade sig på:
+   - **Confirm signup:** byt `{{ .ConfirmationURL }}` mot
+     `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email&next=/dashboard/skapa`
+   - **Reset password:** byt `{{ .ConfirmationURL }}` mot
+     `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery&next=/nytt-losenord`
+   - Översätt gärna texten i mallarna till svenska.
+
+## 3. Stripe: kort och Klarna
+
+1. Skapa ett konto på [stripe.com](https://stripe.com) och aktivera det. Det här är UF-Torgets eget konto: hit
+   går registreringsavgiften, Plus och era 5 % / 2 %.
+2. Aktivera **Connect** (Dashboard → Connect → Get started) och fyll i plattformsprofilen. Hur
+   UF-företagens konton ska fungera ställer koden in själv: de får en egen full Stripe-dashboard och betalar
+   sina egna Stripe-avgifter.
+3. **Settings → Payment methods:**
+   - Under ditt eget konto: slå på **Swish** om UF-företagen ska kunna betala registreringsavgiften med Swish.
+   - Under **Connected accounts**: se till att **Klarna** och kort är på. Då får alla UF-företag Klarna
+     automatiskt när de kopplar sitt konto.
+4. Börja i **testläge** (Test mode-knappen uppe till höger). Kopiera **Developers → API keys → Secret key**
+   (`sk_test_…`) → `STRIPE_SECRET_KEY`.
+5. **Developers → Webhooks → Add destination.** Skapa två, båda med adressen
+   `https://uftorget.netlify.app/api/stripe/webhook`:
+   - **Your account** med händelserna `checkout.session.completed`, `checkout.session.async_payment_succeeded`,
+     `checkout.session.async_payment_failed`, `checkout.session.expired`, `customer.subscription.created`,
+     `customer.subscription.updated`, `customer.subscription.deleted` och `invoice.paid`.
+     Signing secret (`whsec_…`) → `STRIPE_WEBHOOK_SECRET`.
+   - **Connected accounts** med händelserna `account.updated` och de fyra `checkout.session.*`-händelserna ovan.
+     Signing secret → `STRIPE_CONNECT_WEBHOOK_SECRET`.
+
+## 4. Netlify: lägg in inställningarna
+
+**Site configuration → Environment variables → Add a variable.** Lägg in:
+
+| Variabel | Vad |
+|---|---|
+| `NEXT_PUBLIC_SITE_URL` | `https://uftorget.netlify.app` (eller din domän), utan `/` på slutet |
+| `NEXT_PUBLIC_SUPABASE_URL` | från steg 1 |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | från steg 1 |
+| `SUPABASE_SECRET_KEY` | från steg 1, markera som **secret** |
+| `STRIPE_SECRET_KEY` | från steg 3, markera som **secret** |
+| `STRIPE_WEBHOOK_SECRET` | från steg 3, markera som **secret** |
+| `STRIPE_CONNECT_WEBHOOK_SECRET` | från steg 3, markera som **secret** |
+| `NEXT_PUBLIC_OPERATOR_NAME` | vem som driver UF-Torget, till exempel ditt namn eller UF-företagets namn |
+| `NEXT_PUBLIC_CONTACT_EMAIL` | adressen kunder och UF-företag kan mejla |
+| `NEXT_PUBLIC_OPERATOR_ORG_NUMBER` | valfritt: organisationsnummer om ni har ett |
+| `NEXT_PUBLIC_OPERATOR_ADDRESS` | valfritt: postadress |
+| `NEXT_PUBLIC_SCHOOL_YEAR` | `2026/27` |
+
+Gå sedan till **Deploys → Trigger deploy → Clear cache and deploy site**. Variabler som börjar med
+`NEXT_PUBLIC_` läses in när sajten byggs, så sajten måste byggas om varje gång du ändrar dem.
+
+När bygget är klart ska demorutan i sidfoten vara borta och **Logga in** visa ett vanligt inloggningsformulär.
+
+## 5. Provkör allt i testläge
+
+Gör hela resan själv innan någon annan får länken. Stripes testkort: `4242 4242 4242 4242`, valfritt
+framtida datum och valfri CVC.
+
+- [ ] Registrera ett UF-företag med din egen e-post. Kommer bekräftelsemejlet? Fungerar länken på mobilen?
+- [ ] Skapa butiken och betala registreringsavgiften med testkortet. Blir butiken publicerad?
+- [ ] **Betalningar → Koppla Stripe-konto.** Gå igenom Stripes formulär (i testläge kan du hoppa över det mesta).
+- [ ] Aktivera Swish med ett påhittat nummer.
+- [ ] Köp något i butiken från en annan webbläsare: en gång med kort, en gång med Klarna (testläge) och en gång
+      med Swish. Bekräfta Swish-ordern i **Beställningar**.
+- [ ] Uppgradera till Plus och avsluta Plus.
+- [ ] Logga ut och testa **Glömt lösenordet?**.
+- [ ] Skicka ett meddelande via kontaktformuläret i butiken.
+- [ ] Läs igenom `/villkor` och `/integritet`. Står ditt namn och din e-post där?
+
+Hittar du fel: hör av dig innan du går vidare. Ta sedan bort testföretaget i Supabase
+(**Table Editor → uf_companies**).
+
+## 6. Egen domän (rekommenderas)
+
+1. Köp en domän, till exempel `uftorget.se`, hos till exempel Loopia, One.com eller direkt i Netlify.
+2. Netlify: **Domain management → Add a domain** och följ instruktionerna. HTTPS ordnas automatiskt.
+3. Byt adressen överallt där du skrivit `uftorget.netlify.app`: `NEXT_PUBLIC_SITE_URL`, Supabases Site URL och
+   Redirect URLs, och båda webhooks i Stripe. Bygg om sajten (steg 4).
+4. QR-koden på affischen pekar på `uftorget.netlify.app`. Den adressen fortsätter att fungera, men gör gärna
+   en ny affisch med den nya domänen.
+
+## 7. Gå live
+
+1. I Stripe: stäng av testläget. Hämta de **skarpa** nycklarna (`sk_live_…`) och skapa de två webhooks igen
+   i live-läge. De har egna `whsec_…`.
+2. Byt `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` och `STRIPE_CONNECT_WEBHOOK_SECRET` på Netlify och bygg om.
+3. UF-företag som kopplade Stripe i testläget måste koppla igen. Testkonton fungerar inte med skarpa nycklar.
+4. Gör ett riktigt köp för några kronor (kortbetalning kräver minst 3 kr) och återbetala det sedan i Stripe.
+
+## Innan du delar länken
+
+- **Juridiken:** texterna i `/villkor` och `/integritet` är en bra grund, men inte juridisk rådgivning. Låt
+  gärna en vuxen med koll, er UF-rådgivare eller en jurist läsa dem. Texterna finns i `src/lib/legal.ts`.
+- **Ung Företagsamhet:** UF-Torget är inte anslutet till Ung Företagsamhet och får inte se ut att vara det.
+  Prata gärna med UF i din region innan ni marknadsför sajten mot UF-företag.
+- **Pengar och skatt:** avgifterna som kommer in på UF-Torgets Stripe-konto är inkomster för den som äger
+  kontot och ska bokföras och deklareras.
+- **Säkerhetskopior:** Supabases gratisnivå pausar projekt som inte används på en vecka och har inga
+  automatiska säkerhetskopior. Med riktiga kunder är Pro-planen (cirka 25 USD i månaden) värd pengarna.
+
+## Det här är redan klart i koden
+
+- Inloggning, registrering och **glömt lösenord** (`/glomt-losenord`).
+- **Villkor** (`/villkor`) och **integritet & cookies** (`/integritet`), länkade från sidfoten, registreringen
+  och kassan. Sajten använder bara nödvändiga cookies, så ingen cookie-banner behövs.
+- **Spärr mot spam:** högst 20 beställningar och 5 meddelanden per uppkoppling och tio minuter.
+- **Sökmotorer:** `robots.txt` och `sitemap.xml` med alla publicerade butiker. I demoläget ber sajten
+  sökmotorerna att inte indexera den.
+- **Säkerhetshuvuden** (HTTPS-krav, skydd mot inbäddning med mera).
+- Kortbetalningar simuleras **aldrig** när en riktig databas är kopplad: saknas Stripe-nycklar är
+  kortbetalning avstängd i stället.

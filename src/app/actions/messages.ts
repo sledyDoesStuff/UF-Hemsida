@@ -2,6 +2,7 @@
 
 import { type ActionResult, actionError } from "@/lib/action-result";
 import { data, userMessage } from "@/lib/data";
+import { enforceRateLimit } from "@/lib/rate-limit";
 import { fieldErrors, firstError, messageSchema } from "@/lib/validation";
 
 /** Contact form on storefronts ("Kontakta / Beställ" → Skicka meddelande). */
@@ -20,6 +21,7 @@ export async function sendMessageAction(input: {
   if (!parsed.success) return actionError(firstError(parsed.error), fieldErrors(parsed.error));
 
   try {
+    await enforceRateLimit("message");
     await data.sendMessage(parsed.data);
     return { ok: true, message: "Tack! Ditt meddelande är skickat – UF-företaget svarar via e-post." };
   } catch (error) {

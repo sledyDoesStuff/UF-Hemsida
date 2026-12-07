@@ -5,6 +5,7 @@ import { STRIPE_MIN_TOTAL_SEK } from "@/lib/constants";
 import { DataError, data } from "@/lib/data";
 import { siteUrl } from "@/lib/env";
 import { cardFeeOre } from "@/lib/plans";
+import { enforceRateLimit } from "@/lib/rate-limit";
 import { getStripe, isPlaceholderStripeAccount, isStripeSimulated, toOre } from "@/lib/stripe";
 import { checkoutRequestSchema, fieldErrors, firstError } from "@/lib/validation";
 
@@ -36,6 +37,7 @@ export async function POST(request: Request) {
       );
     }
 
+    await enforceRateLimit("order", request.headers);
     const order = await data.placeOrder({ ...input, paymentMethod: "stripe" });
 
     if (order.totalSek < STRIPE_MIN_TOTAL_SEK) {

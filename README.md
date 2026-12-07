@@ -26,6 +26,9 @@ discover and shop from them. The UI is in Swedish.
 Stack: Next.js 16 (App Router, Cache Components), TypeScript, Tailwind CSS v4,
 shadcn/ui (Radix), Supabase (Postgres, Auth, Storage, RLS), Stripe Connect, zod, `qrcode.react`.
 
+> **Going live?** Follow [`LANSERING.md`](LANSERING.md) (in Swedish): Supabase, e-mail, Stripe, Netlify and the
+> legal pages, step by step.
+
 ## Quick start (demo mode, no accounts needed)
 
 ```bash
@@ -65,11 +68,16 @@ The Swish numbers in the seed data are placeholders. Never send real money to th
    - `supabase/migrations/004_plans_and_billing.sql`: `plan`, the registration fee (a shop can't be published
      before it is paid), the visible-product limits (enforced by a trigger), `company_billing`, `platform_payments`
      (receipts) and the daily statistics tables. Shops that were already published count as paid.
+   - `supabase/migrations/005_rate_limits.sql`: per-visitor limits for orders and contact messages
+     (`hit_rate_limit()`, service role only). Stores a keyed hash of the IP for one window, never the IP.
 3. Copy `.env.example` to `.env.local` and fill in `NEXT_PUBLIC_SUPABASE_URL`,
    `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` and `SUPABASE_SECRET_KEY` (server only).
-4. In *Authentication → URL Configuration*, add `http://localhost:3000/auth/callback`
-   (and your production URL) to the redirect URLs.
-5. Optional: seed the six demo companies with owner logins, products, team, sample orders and messages:
+4. In *Authentication → URL Configuration*, set the Site URL and add `http://localhost:3000/**`
+   (and your production URL with `/**`) to the redirect URLs.
+5. For links that work on any device, change the e-mail templates (*Authentication → Emails*) to use
+   `/auth/confirm` with `{{ .TokenHash }}` – see `LANSERING.md`, step 2. The default `{{ .ConfirmationURL }}`
+   links also work, through `/auth/callback`, but only in the browser that asked for them.
+6. Optional: seed the six demo companies with owner logins, products, team, sample orders and messages:
 
    ```bash
    npm run seed
@@ -186,6 +194,6 @@ supabase/tests/          PGlite tests for the migrations and the seed data
 - Demo mode on Netlify keeps the whole demo database in one blob. It is meant for testing with a handful of
   people at a time, not for real traffic – connect Supabase for that.
 - Unpaid Swish orders don't expire automatically. The seller cancels them with *Avbryt / Ej betald*.
-- Order creation has no rate limiting. Add it at the edge, for example with Vercel or Cloudflare, before launch.
-- There is no password-reset page yet. Supabase's default e-mail flow can be enabled.
+- Orders and contact messages are rate limited per visitor (20 orders and 5 messages per 10 minutes, migration
+  005). Netlify's edge can add stricter rules on top.
 - UF-Torget is not affiliated with Ung Företagsamhet. Companies confirm their registration themselves.

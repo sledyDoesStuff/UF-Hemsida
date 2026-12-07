@@ -7,6 +7,7 @@ import {
   CreditCard,
   EyeOff,
   Inbox,
+  KeyRound,
   type LucideIcon,
   MessageCircle,
   Package,
@@ -35,16 +36,16 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("UF-panelen") };
 }
 
-export default function DashboardOverviewPage() {
+export default function DashboardOverviewPage({ searchParams }: PageProps<"/[lang]/dashboard">) {
   return (
     <Suspense fallback={<OverviewSkeleton />}>
-      <Overview />
+      <Overview searchParams={searchParams} />
     </Suspense>
   );
 }
 
-async function Overview() {
-  const [t, locale] = await Promise.all([getT(), getLocale()]);
+async function Overview({ searchParams }: { searchParams: PageProps<"/[lang]/dashboard">["searchParams"] }) {
+  const [t, locale, query] = await Promise.all([getT(), getLocale(), searchParams]);
   const { company } = await requireOwnCompany();
   const [orders, products, messages] = await Promise.all([
     data.listOwnOrders(company.id),
@@ -64,6 +65,13 @@ async function Overview() {
 
   return (
     <div className="grid grid-cols-1 gap-8">
+      {query.losenord === "nytt" && (
+        <Alert variant="success">
+          <KeyRound aria-hidden />
+          <AlertTitle>{t("Ditt nya lösenord är sparat")}</AlertTitle>
+          <AlertDescription>{t("Använd det nästa gång ni loggar in.")}</AlertDescription>
+        </Alert>
+      )}
       {/* Saker som behöver göras */}
       {(!acceptsStripe && !acceptsSwish) || !company.isPublished || activeProducts === 0 ? (
         <div className="grid gap-3">

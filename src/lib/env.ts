@@ -36,6 +36,8 @@ export function siteUrl(fallbackOrigin?: string): string {
   const configured = process.env.NEXT_PUBLIC_SITE_URL;
   if (configured) return configured.replace(/\/+$/, "");
   if (fallbackOrigin) return fallbackOrigin.replace(/\/+$/, "");
+  // Netlify sets URL to the site's main address (the custom domain once one is added).
+  if (process.env.URL) return process.env.URL.replace(/\/+$/, "");
   if (process.env.VERCEL_URL) return `https://${process.env.VERCEL_URL}`;
   return "http://localhost:3000";
 }

@@ -1,5 +1,6 @@
 import { badRequest, json, jsonError, readJson } from "@/lib/api";
 import { data } from "@/lib/data";
+import { enforceRateLimit } from "@/lib/rate-limit";
 import { checkoutRequestSchema, fieldErrors, firstError } from "@/lib/validation";
 
 /**
@@ -12,6 +13,7 @@ export async function POST(request: Request) {
   if (!parsed.success) return badRequest(firstError(parsed.error), fieldErrors(parsed.error));
 
   try {
+    await enforceRateLimit("order", request.headers);
     const order = await data.placeOrder({ ...parsed.data, paymentMethod: "swish" });
     return json(
       { orderId: order.orderId, swishReference: order.swishReference, totalSek: order.totalSek },

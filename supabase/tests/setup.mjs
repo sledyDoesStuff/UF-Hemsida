@@ -32,6 +32,7 @@ export const MIGRATIONS = [
   "002_swish_fallback.sql",
   "003_private_company_columns.sql",
   "004_plans_and_billing.sql",
+  "005_rate_limits.sql",
 ];
 
 /** A fresh in-memory Postgres (PGlite, WASM) with the Supabase stubs and all migrations applied. */

@@ -8,7 +8,14 @@ import { isDemoMode, siteUrl } from "@/lib/env";
 import { getRequestT } from "@/lib/i18n/server";
 import { safeNextPath } from "@/lib/safe-next";
 import { createClient } from "@/lib/supabase/server";
-import { fieldErrors, firstError, signInSchema, signUpSchema } from "@/lib/validation";
+import {
+  fieldErrors,
+  firstError,
+  newPasswordFormSchema,
+  resetRequestSchema,
+  signInSchema,
+  signUpSchema,
+} from "@/lib/validation";
 
 export interface AuthFormState {
   error?: string;
@@ -82,6 +89,59 @@ export async function signUpAction(_prev: AuthFormState, formData: FormData): Pr
     ),
     email,
   };
+}
+
+/**
+ * "Glömt lösenordet?" – e-mails a link that signs the owner in and opens /nytt-losenord.
+ * The answer is the same whether or not the address has an account, so the form can't be
+ * used to find out who is registered.
+ */
+export async function requestPasswordResetAction(_prev: AuthFormState, formData: FormData): Promise<AuthFormState> {
+  if (isDemoMode()) return { error: "I demoläget finns inga lösenord – välj ett exempelföretag under Logga in." };
+
+  const email = String(formData.get("email") ?? "");
+  const parsed = resetRequestSchema.safeParse({ email });
+  if (!parsed.success) return { error: firstError(parsed.error), fieldErrors: fieldErrors(parsed.error), email };
+
+  const origin = siteUrl((await headers()).get("origin") ?? undefined);
+  const supabase = await createClient();
+  const { error } = await supabase.auth.resetPasswordForEmail(parsed.data.email, {
+    redirectTo: `${origin}/auth/callback?next=/nytt-losenord`,
+  });
+  if (error && error.status === 429) {
+    return { error: "För många försök. Vänta en stund och försök igen.", email };
+  }
+  return {
+    message: (await getRequestT())(
+      "Om det finns ett konto för {epost} har vi skickat en länk för att välja ett nytt lösenord. Länken gäller i en timme.",
+      { epost: parsed.data.email },
+    ),
+    email,
+  };
+}
+
+/** /nytt-losenord – the reset link has signed the owner in; save the new password. */
+export async function updatePasswordAction(_prev: AuthFormState, formData: FormData): Promise<AuthFormState> {
+  if (isDemoMode()) return { error: "I demoläget finns inga lösenord – välj ett exempelföretag under Logga in." };
+
+  const parsed = newPasswordFormSchema.safeParse({ password: formData.get("password"), confirm: formData.get("confirm") });
+  if (!parsed.success) return { error: firstError(parsed.error), fieldErrors: fieldErrors(parsed.error) };
+
+  const supabase = await createClient();
+  const { data: user } = await supabase.auth.getUser();
+  if (!user.user) return { error: "Länken har gått ut eller redan använts. Begär en ny länk." };
+
+  const { error } = await supabase.auth.updateUser({ password: parsed.data.password });
+  if (error) {
+    return {
+      error: /different|same/i.test(error.message)
+        ? "Välj ett annat lösenord än det gamla."
+        : /weak|pwned|leaked/i.test(error.message)
+          ? "Lösenordet är för lätt att gissa. Välj ett längre eller ovanligare."
+          : "Kunde inte spara lösenordet. Försök igen om en stund.",
+    };
+  }
+  redirect("/dashboard?losenord=nytt");
 }
 
 /** Demo mode: sign in as one of the example UF companies. */

@@ -5,6 +5,7 @@ import { Logo } from "@/components/site/logo";
 import { CATEGORIES, CURRENT_SCHOOL_YEAR } from "@/lib/constants";
 import { isDemoMode } from "@/lib/env";
 import { getT } from "@/lib/i18n/server";
+import { operator } from "@/lib/operator";
 
 const COLUMNS = [
   {
@@ -31,6 +32,8 @@ const COLUMNS = [
       { href: "/om", label: "Om plattformen" },
       { href: "/om#trygghet", label: "Trygg handel" },
       { href: "/om#fragor", label: "Vanliga frågor" },
+      { href: "/villkor", label: "Villkor" },
+      { href: "/integritet", label: "Integritet & cookies" },
     ],
   },
 ];
@@ -38,6 +41,7 @@ const COLUMNS = [
 export async function SiteFooter() {
   const demo = isDemoMode();
   const t = await getT();
+  const contact = operator();
   return (
     <footer className="mt-24 bg-navy text-navy-foreground">
       <div className="container-page grid gap-10 py-14 md:grid-cols-[1.4fr_repeat(3,1fr)]">
@@ -69,6 +73,13 @@ export async function SiteFooter() {
                   </Link>
                 </li>
               ))}
+              {column.title === "Om UF-Torget" && contact.configured && (
+                <li>
+                  <a href={`mailto:${contact.email}`} className="text-sm text-white/70 transition hover:text-white">
+                    {t("Kontakta oss")}
+                  </a>
+                </li>
+              )}
             </ul>
           </div>
         ))}
