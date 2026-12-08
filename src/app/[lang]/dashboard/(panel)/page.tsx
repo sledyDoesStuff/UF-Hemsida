@@ -21,6 +21,7 @@ import {
 
 import { OrderStatusBadge, PaymentMethodBadge } from "@/components/dashboard/order-badges";
 import { PublishToggle } from "@/components/dashboard/publish-toggle";
+import { feeCheckoutIsDirect } from "@/lib/billing";
 import { ShareStoreLink } from "@/components/dashboard/share-store-link";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -101,7 +102,7 @@ async function Overview({ searchParams }: { searchParams: PageProps<"/[lang]/das
                   {t("Ni kan förhandsgranska den via ”Visa butik”.")}
                 </p>
                 <div className="mt-2">
-                  <PublishToggle published={false} feePaid={Boolean(company.listingFeePaidAt)} size="sm" />
+                  <PublishToggle published={false} feePaid={Boolean(company.listingFeePaidAt)} feeCheckout={feeCheckoutIsDirect()} size="sm" />
                 </div>
               </AlertDescription>
             </Alert>

@@ -6,6 +6,7 @@ import { ExternalLink, LogOut, Sparkles } from "lucide-react";
 import { signOutAction } from "@/app/actions/auth";
 import { DashboardNav } from "@/components/dashboard/dashboard-nav";
 import { PublishToggle } from "@/components/dashboard/publish-toggle";
+import { feeCheckoutIsDirect } from "@/lib/billing";
 import { CompanyLogo } from "@/components/marketplace/media-image";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -59,7 +60,7 @@ async function PanelHeader() {
             <ExternalLink /> {t("Visa butik")}
           </Link>
         </Button>
-        <PublishToggle published={company.isPublished} feePaid={Boolean(company.listingFeePaidAt)} />
+        <PublishToggle published={company.isPublished} feePaid={Boolean(company.listingFeePaidAt)} feeCheckout={feeCheckoutIsDirect()} />
         <form action={signOutAction}>
           <Button type="submit" variant="ghost" aria-label={t("Logga ut")}>
             <LogOut /> <span className="hidden sm:inline">{t("Logga ut")}</span>

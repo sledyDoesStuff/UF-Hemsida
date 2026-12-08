@@ -7,6 +7,7 @@ import { type ActionResult, actionError } from "@/lib/action-result";
 import {
   actionOrigin,
   canPayFeeByCard,
+  feeCheckoutIsDirect,
   completeDemoBilling,
   setPlusCancellation,
   startBillingCheckout,
@@ -84,7 +85,7 @@ export async function createCompanyAction(input: OnboardingFormValues): Promise<
 
   let next = "/dashboard/abonnemang?valkommen=1";
   // With Swish to UF-Torget on, the payment method is chosen on /dashboard/abonnemang.
-  if (parsed.data.payNow && canPayFeeByCard() && !feeSwishConfig()) {
+  if (parsed.data.payNow && feeCheckoutIsDirect()) {
     try {
       // getOwnCompany() is cached per request (still null here), so pass the new company along.
       next = await startBillingCheckoutFor(company, email, "listing_fee", await actionOrigin());
@@ -269,6 +270,11 @@ export async function startBillingAction(kind: BillingKind): Promise<ActionResul
   const result = await run<undefined>("Kunde inte starta betalningen.", async () => {
     if (!isBillingKind(kind)) throw new DataError("invalid", "Okänd betalning.");
     await requireCompany();
+    // No card payments (e.g. only Swish to UF-Torget) → the fee section, where Swish is.
+    if (kind === "listing_fee" && !canPayFeeByCard()) {
+      url = "/dashboard/abonnemang#registrering";
+      return { ok: true };
+    }
     url = await startBillingCheckout(kind, await actionOrigin());
     return { ok: true };
   });

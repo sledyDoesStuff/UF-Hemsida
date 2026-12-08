@@ -9,6 +9,7 @@ import type { SubscriptionUpdate } from "@/lib/data/backend";
 import { isStripeConfigured, siteUrl } from "@/lib/env";
 import { type BillingKind, LISTING_FEE_SEK, PLANS, type PlanId, isBillingKind } from "@/lib/plans";
 import { getStripe, isStripeSimulated, toOre } from "@/lib/stripe";
+import { feeSwishConfig } from "@/lib/swish-fee";
 import type { Company } from "@/lib/types";
 
 /**
@@ -31,6 +32,15 @@ const DEMO_CHECKOUT_PATH: Record<BillingKind, string> = {
  */
 export function canPayFeeByCard(): boolean {
   return isStripeSimulated() || isStripeConfigured();
+}
+
+/**
+ * Whether "Betala 19 kr och publicera" can go straight to the card checkout:
+ * card is the only way to pay. With Swish to UF-Torget on (or no card
+ * payments) the method is chosen on /dashboard/abonnemang instead.
+ */
+export function feeCheckoutIsDirect(): boolean {
+  return canPayFeeByCard() && !feeSwishConfig();
 }
 
 /** Absolute origin inside server actions, where there is no Request object. */

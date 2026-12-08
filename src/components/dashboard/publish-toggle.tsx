@@ -2,7 +2,8 @@
 
 import { useT } from "@/components/i18n/i18n-provider";
 import * as React from "react";
-import { Eye, EyeOff, LoaderCircle } from "lucide-react";
+import Link from "next/link";
+import { Eye, EyeOff, LoaderCircle, Lock } from "lucide-react";
 import { toast } from "sonner";
 
 import { setPublishedAction } from "@/app/actions/dashboard";
@@ -12,15 +13,19 @@ import { LISTING_FEE_SEK } from "@/lib/plans";
 
 /**
  * "Publicera butiken" / "Avpublicera". Before the registration fee is paid it
- * starts the fee checkout instead – paying publishes the shop.
+ * leads to paying it instead – paying publishes the shop. Card is the only way
+ * to pay (`feeCheckout`) → straight to the checkout; otherwise (Swish to
+ * UF-Torget on, or no card payments) → the fee section on /dashboard/abonnemang.
  */
 export function PublishToggle({
   published,
   feePaid,
+  feeCheckout,
   size = "default",
 }: {
   published: boolean;
   feePaid: boolean;
+  feeCheckout: boolean;
   size?: "default" | "sm";
 }) {
   const t = useT();
@@ -32,10 +37,20 @@ export function PublishToggle({
       else toast.error(t(result.error));
     });
   if (!feePaid) {
+    const label = t("Betala {avgift} kr och publicera", { avgift: LISTING_FEE_SEK });
+    if (feeCheckout) {
+      return (
+        <BillingCheckoutButton kind="listing_fee" size={size}>
+          {label}
+        </BillingCheckoutButton>
+      );
+    }
     return (
-      <BillingCheckoutButton kind="listing_fee" size={size}>
-        {t("Betala {avgift} kr och publicera", { avgift: LISTING_FEE_SEK })}
-      </BillingCheckoutButton>
+      <Button asChild size={size}>
+        <Link href="/dashboard/abonnemang#registrering">
+          <Lock /> {label}
+        </Link>
+      </Button>
     );
   }
   return (
