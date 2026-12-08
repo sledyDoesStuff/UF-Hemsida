@@ -24,8 +24,11 @@ Gör stegen i ordning. Kör allt med Stripes **testnycklar** först (steg 5) och
    - Spara databaslösenordet på ett säkert ställe.
 2. Skapa databasen: öppna filen [`supabase/install.sql`](supabase/install.sql) på GitHub, klicka på
    kopieringsknappen (**Copy raw file**), gå till **SQL Editor → New query** i Supabase, klistra in allt och
-   klicka **Run**. Den innehåller alla fem migrationerna och körs som en enda transaktion: går något fel skapas
+   klicka **Run**. Den innehåller alla migrationerna och körs som en enda transaktion: går något fel skapas
    ingenting och du kan köra den igen. Kör den bara en gång, i ett tomt projekt.
+   - **Körde du `install.sql` före 8 december 2026?** Då saknas Swish-avgiften. Kör bara
+     [`supabase/migrations/006_swish_listing_fee.sql`](supabase/migrations/006_swish_listing_fee.sql) på samma
+     sätt (**New query**, klistra in, **Run**). Kör inte `install.sql` igen.
 3. Hämta adressen och nycklarna: klicka **Connect** högst upp i projektet (eller **Project Settings → API Keys**)
    och kopiera:
    - Project URL (`https://….supabase.co`) → `NEXT_PUBLIC_SUPABASE_URL`
@@ -83,6 +86,26 @@ timmen. Riktiga UF-företag får alltså inget bekräftelsemejl förrän du kopp
    - **Connected accounts** med händelserna `account.updated` och de fyra `checkout.session.*`-händelserna ovan.
      Signing secret → `STRIPE_CONNECT_WEBHOOK_SECRET`.
 
+## 3b. Registreringsavgift med Swish till dig (valfritt)
+
+UF-företagen kan swisha avgiften direkt till ditt Swish-nummer i stället för att betala med kort. Du godkänner
+varje betalning själv, och först då publiceras butiken.
+
+1. **Registrera ditt eget konto på sajten först** (Registrera UF med din e-post). En e-postadress kan bara höra
+   till ett konto, så då kan ingen annan ta den.
+2. Lägg in de tre variablerna `FEE_SWISH_NUMBER`, `FEE_SWISH_NAME` och `ADMIN_EMAILS` i steg 4.
+3. Så fungerar det:
+   - UF-företaget ser ditt nummer, beloppet och en kod som `UFT-1A2B3C` under **Abonnemang**. De swishar med
+     koden som meddelande och trycker **Vi har swishat**.
+   - Du ser en **Admin**-knapp med en siffra uppe till höger. Där finns det som väntar (`/admin`).
+   - Öppna Swish-appen. Ser du betalningen med rätt kod och belopp: tryck **Godkänn**. Butiken publiceras direkt.
+     Hittar du den inte: tryck **Avvisa** och skriv varför. Då ser UF-företaget ditt meddelande och kan försöka igen.
+4. Utan Stripe-nycklar visas bara Swish. Med Stripe kan UF-företagen välja mellan kort (publiceras direkt) och
+   Swish. Plus och kortköp hos UF-företagen kräver fortfarande Stripe.
+
+Swish privat är egentligen till för privata betalningar. Kommer det in många avgifter kan banken vilja att du
+byter till Swish Företag. Fråga din bank vad som gäller.
+
 ## 4. Netlify: lägg in inställningarna
 
 **Site configuration → Environment variables → Add a variable.** Lägg in:
@@ -101,6 +124,9 @@ timmen. Riktiga UF-företag får alltså inget bekräftelsemejl förrän du kopp
 | `NEXT_PUBLIC_OPERATOR_ORG_NUMBER` | valfritt: organisationsnummer om ni har ett |
 | `NEXT_PUBLIC_OPERATOR_ADDRESS` | valfritt: postadress |
 | `NEXT_PUBLIC_SCHOOL_YEAR` | `2026/27` |
+| `FEE_SWISH_NUMBER` | valfritt (steg 3b): ditt Swish-nummer, till exempel `070-123 45 67` |
+| `FEE_SWISH_NAME` | valfritt (steg 3b): namnet som Swish-appen visar för numret |
+| `ADMIN_EMAILS` | e-postadressen till ditt konto på sajten. Flera adresser skiljs med komma |
 
 Gå sedan till **Deploys → Trigger deploy → Clear cache and deploy site**. Variabler som börjar med
 `NEXT_PUBLIC_` läses in när sajten byggs, så sajten måste byggas om varje gång du ändrar dem.
@@ -114,6 +140,8 @@ framtida datum och valfri CVC.
 
 - [ ] Registrera ett UF-företag med din egen e-post. Kommer bekräftelsemejlet? Fungerar länken på mobilen?
 - [ ] Skapa butiken och betala registreringsavgiften med testkortet. Blir butiken publicerad?
+- [ ] Har du slagit på Swish-avgiften (steg 3b)? Skapa ett till testföretag, swisha 19 kr till dig själv med
+      koden och godkänn under **Admin**. Blir butiken publicerad?
 - [ ] **Betalningar → Koppla Stripe-konto.** Gå igenom Stripes formulär (i testläge kan du hoppa över det mesta).
 - [ ] Aktivera Swish med ett påhittat nummer.
 - [ ] Köp något i butiken från en annan webbläsare: en gång med kort, en gång med Klarna (testläge) och en gång
@@ -159,6 +187,7 @@ Hittar du fel: hör av dig innan du går vidare. Ta sedan bort testföretaget i 
 - Inloggning, registrering och **glömt lösenord** (`/glomt-losenord`).
 - **Villkor** (`/villkor`) och **integritet & cookies** (`/integritet`), länkade från sidfoten, registreringen
   och kassan. Sajten använder bara nödvändiga cookies, så ingen cookie-banner behövs.
+- **Registreringsavgift med Swish** till ditt eget nummer, som du godkänner under **Admin** (steg 3b).
 - **Spärr mot spam:** högst 20 beställningar och 5 meddelanden per uppkoppling och tio minuter.
 - **Sökmotorer:** `robots.txt` och `sitemap.xml` med alla publicerade butiker. I demoläget ber sajten
   sökmotorerna att inte indexera den.

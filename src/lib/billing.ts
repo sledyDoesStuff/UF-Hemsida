@@ -6,7 +6,7 @@ import type Stripe from "stripe";
 import { CURRENT_SCHOOL_YEAR } from "@/lib/constants";
 import { DataError, data, getOwnCompany, getViewer } from "@/lib/data";
 import type { SubscriptionUpdate } from "@/lib/data/backend";
-import { siteUrl } from "@/lib/env";
+import { isStripeConfigured, siteUrl } from "@/lib/env";
 import { type BillingKind, LISTING_FEE_SEK, PLANS, type PlanId, isBillingKind } from "@/lib/plans";
 import { getStripe, isStripeSimulated, toOre } from "@/lib/stripe";
 import type { Company } from "@/lib/types";
@@ -24,6 +24,14 @@ const DEMO_CHECKOUT_PATH: Record<BillingKind, string> = {
   listing_fee: "/dashboard/abonnemang/demo-betalning?avgift=registrering",
   plus: "/dashboard/abonnemang/demo-betalning?avgift=plus",
 };
+
+/**
+ * Whether UF companies can pay UF-Torget by card: Stripe keys are set, or the
+ * local stand-in in pure demo mode. Otherwise only Swish (FEE_SWISH_NUMBER) is offered.
+ */
+export function canPayFeeByCard(): boolean {
+  return isStripeSimulated() || isStripeConfigured();
+}
 
 /** Absolute origin inside server actions, where there is no Request object. */
 export async function actionOrigin(): Promise<string> {

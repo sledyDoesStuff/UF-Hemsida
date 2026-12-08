@@ -1,5 +1,6 @@
 import type { PlanId } from "@/lib/plans";
 import type {
+  AdminFeeSwishRequest,
   CatalogFilters,
   CategorySlug,
   CheckoutInfo,
@@ -95,6 +96,12 @@ export interface PaymentRecord {
   receiptUrl: string | null;
 }
 
+export interface FeeSwishInput {
+  amountSek: number;
+  reference: string;
+  payerName: string | null;
+}
+
 export interface MarketplaceStats {
   companies: number;
   products: number;
@@ -173,4 +180,14 @@ export interface DataBackend {
   /** Stores the subscription and switches the plan (Plus ↔ Bas). Returns the resulting plan. */
   syncPlusSubscription(companyId: string, update: SubscriptionUpdate): Promise<PlanId>;
   recordPlusPayment(companyId: string, payment: PaymentRecord): Promise<void>;
+
+  // The registration fee swished to UF-Torget (trusted server code: owner and admin actions)
+  /** "Vi har swishat" → a pending request. Fails if the fee is paid or one is already pending. */
+  submitFeeSwishRequest(companyId: string, input: FeeSwishInput): Promise<void>;
+  /** Pending requests first (oldest first), then the latest handled ones. */
+  listFeeSwishRequests(opts?: { handledLimit?: number }): Promise<AdminFeeSwishRequest[]>;
+  /** Marks the fee paid and publishes the shop. Returns the company id. */
+  approveFeeSwishRequest(requestId: string): Promise<string>;
+  /** Returns the company id. */
+  rejectFeeSwishRequest(requestId: string, note: string | null): Promise<string>;
 }

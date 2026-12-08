@@ -1,8 +1,9 @@
 import Link from "next/link";
-import { LayoutDashboard } from "lucide-react";
+import { LayoutDashboard, ShieldCheck } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { getViewer } from "@/lib/data";
+import { isAdminViewer } from "@/lib/admin";
+import { data, getViewer } from "@/lib/data";
 import { getT } from "@/lib/i18n/server";
 
 /** "Logga in / Registrera UF" – or a shortcut to the dashboard when signed in. */
@@ -12,11 +13,14 @@ export async function AuthButtons() {
 
   if (viewer) {
     return (
-      <Button asChild variant="navy" className="hidden sm:inline-flex">
-        <Link href="/dashboard">
-          <LayoutDashboard /> {t("Min UF-panel")}
-        </Link>
-      </Button>
+      <div className="flex items-center gap-1.5">
+        {isAdminViewer(viewer) && <AdminButton />}
+        <Button asChild variant="navy" className="hidden sm:inline-flex">
+          <Link href="/dashboard">
+            <LayoutDashboard /> {t("Min UF-panel")}
+          </Link>
+        </Button>
+      </div>
     );
   }
 
@@ -29,5 +33,28 @@ export async function AuthButtons() {
         <Link href="/registrera">{t("Registrera UF")}</Link>
       </Button>
     </div>
+  );
+}
+
+/** For the people running UF-Torget: Swish fees waiting for approval. Visible on phones too. */
+async function AdminButton() {
+  const t = await getT();
+  let waiting = 0;
+  try {
+    waiting = (await data.listFeeSwishRequests({ handledLimit: 0 })).filter((r) => r.status === "pending").length;
+  } catch {
+    // The count is only a hint – the link still works.
+  }
+  return (
+    <Button asChild variant="outline" className="relative">
+      <Link href="/admin" aria-label={waiting ? t("Admin – {antal} väntar", { antal: waiting }) : t("Admin")}>
+        <ShieldCheck /> <span className="hidden md:inline">{t("Admin")}</span>
+        {waiting > 0 && (
+          <span className="absolute -top-1.5 -right-1.5 grid size-5 place-items-center rounded-full bg-sun-strong text-[11px] font-bold text-white">
+            {waiting}
+          </span>
+        )}
+      </Link>
+    </Button>
   );
 }

@@ -33,6 +33,7 @@ export const MIGRATIONS = [
   "003_private_company_columns.sql",
   "004_plans_and_billing.sql",
   "005_rate_limits.sql",
+  "006_swish_listing_fee.sql",
 ];
 
 /** A fresh in-memory Postgres (PGlite, WASM) with the Supabase stubs and all migrations applied. */

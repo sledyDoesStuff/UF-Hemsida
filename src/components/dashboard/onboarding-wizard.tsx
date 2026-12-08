@@ -549,7 +549,7 @@ function ReviewStep({
           {t("Registreringsavgift")} <span className="text-lg tabular-nums">{LISTING_FEE_SEK} kr</span>
         </p>
         <p className="mt-1 text-muted-foreground">
-          {t("En engångsavgift som gäller hela läsåret {år}. Betala med kort eller Swish – butiken publiceras direkt när betalningen är klar. Ni kan också spara som utkast och betala senare.", { år: CURRENT_SCHOOL_YEAR })}
+          {t("En engångsavgift som gäller hela läsåret {år}. Betala med kort eller Swish – butiken publiceras när betalningen är klar. Ni kan också spara som utkast och betala senare.", { år: CURRENT_SCHOOL_YEAR })}
         </p>
       </div>
 

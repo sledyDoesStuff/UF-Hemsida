@@ -15,7 +15,9 @@ discover and shop from them. The UI is in Swedish.
     unique reference (`UF-4821`) plus a QR code. The seller confirms the payment in the dashboard.
 
 - **Pricing for UF companies** (`src/lib/plans.ts`, the single place to change prices):
-  - **Registreringsavgift 19 kr**: one-time per school year, paid by card or Swish before the shop can be published
+  - **Registreringsavgift 19 kr**: one-time per school year, paid before the shop can be published – by card
+    (Stripe) or, with `FEE_SWISH_NUMBER` set, swished straight to the people running UF-Torget and approved by
+    an admin (`ADMIN_EMAILS`) on `/admin`
   - **Bas** (included): up to 3 products/services visible at once, UF-Torget takes 5 % of card & Klarna sales
   - **Plus, 49 kr/month** (card, cancel any time): up to 50 visible products, 2 % fee, a Plus badge and first place
     in Utforska, a place among Utvalda on the homepage, statistics (visits, product clicks, conversion) and a
@@ -72,6 +74,9 @@ The Swish numbers in the seed data are placeholders. Never send real money to th
      (receipts) and the daily statistics tables. Shops that were already published count as paid.
    - `supabase/migrations/005_rate_limits.sql`: per-visitor limits for orders and contact messages
      (`hit_rate_limit()`, service role only). Stores a keyed hash of the IP for one window, never the IP.
+   - `supabase/migrations/006_swish_listing_fee.sql`: the registration fee paid with Swish –
+     `fee_swish_requests` (owners read their own) and `submit_/approve_/reject_fee_swish_request()` (service
+     role only). Approving calls `record_listing_fee()`, which publishes the shop.
 3. Copy `.env.example` to `.env.local` and fill in `NEXT_PUBLIC_SUPABASE_URL`,
    `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` and `SUPABASE_SECRET_KEY` (server only).
 4. In *Authentication → URL Configuration*, set the Site URL and add `http://localhost:3000/**`
@@ -198,4 +203,6 @@ supabase/tests/          PGlite tests for the migrations and the seed data
 - Unpaid Swish orders don't expire automatically. The seller cancels them with *Avbryt / Ej betald*.
 - Orders and contact messages are rate limited per visitor (20 orders and 5 messages per 10 minutes, migration
   005). Netlify's edge can add stricter rules on top.
+- Registration fees paid with Swish are checked by hand: an admin compares the code (`UFT-…`) in the Swish
+  app with `/admin`. There is no e-mail when a new one arrives – the *Admin* button in the header shows the count.
 - UF-Torget is not affiliated with Ung Företagsamhet. Companies confirm their registration themselves.

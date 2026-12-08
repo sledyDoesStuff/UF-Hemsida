@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test:db": "node supabase/tests/install.test.mjs && node supabase/tests/migrations.test.mjs && node supabase/tests/plans.test.mjs && node supabase/tests/rate-limits.test.mjs && tsx supabase/tests/seed.test.mts",
+    "test:db": "node supabase/tests/install.test.mjs && node supabase/tests/migrations.test.mjs && node supabase/tests/plans.test.mjs && node supabase/tests/rate-limits.test.mjs && node supabase/tests/swish-fee.test.mjs && tsx supabase/tests/seed.test.mts",
     "seed": "tsx scripts/seed.ts",
     "db:bundle": "node scripts/bundle-migrations.mjs"
   },

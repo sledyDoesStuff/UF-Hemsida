@@ -347,6 +347,40 @@ export type Database = {
         Update: Partial<Database["public"]["Tables"]["platform_payments"]["Insert"]>;
         Relationships: [];
       };
+      fee_swish_requests: {
+        Row: {
+          id: string;
+          company_id: string;
+          reference: string;
+          amount_sek: number;
+          payer_name: string | null;
+          status: string;
+          note: string | null;
+          created_at: string;
+          decided_at: string | null;
+        };
+        Insert: {
+          id?: string;
+          company_id: string;
+          reference: string;
+          amount_sek: number;
+          payer_name?: string | null;
+          status?: string;
+          note?: string | null;
+          created_at?: string;
+          decided_at?: string | null;
+        };
+        Update: Partial<Database["public"]["Tables"]["fee_swish_requests"]["Insert"]>;
+        Relationships: [
+          {
+            foreignKeyName: "fee_swish_requests_company_id_fkey";
+            columns: ["company_id"];
+            isOneToOne: false;
+            referencedRelation: "uf_companies";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       storefront_daily_stats: {
         Row: { company_id: string; day: string; views: number; product_clicks: number };
         Insert: { company_id: string; day: string; views?: number; product_clicks?: number };
@@ -384,6 +418,12 @@ export type Database = {
       };
       apply_company_plan: { Args: { p_company_id: string; p_plan: string }; Returns: undefined };
       record_storefront_view: { Args: { p_company_id: string; p_product_id?: string | null }; Returns: undefined };
+      submit_fee_swish_request: {
+        Args: { p_company_id: string; p_amount_sek: number; p_reference: string; p_payer_name?: string | null };
+        Returns: string;
+      };
+      approve_fee_swish_request: { Args: { p_request_id: string }; Returns: string };
+      reject_fee_swish_request: { Args: { p_request_id: string; p_note?: string | null }; Returns: string };
     };
     Enums: { [_ in never]: never };
     CompositeTypes: { [_ in never]: never };

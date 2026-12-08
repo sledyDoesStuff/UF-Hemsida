@@ -4,6 +4,7 @@ import Link from "next/link";
 import {
   BadgeCheck,
   CircleAlert,
+  Clock,
   CreditCard,
   ExternalLink,
   Info,
@@ -16,14 +17,17 @@ import {
 } from "lucide-react";
 
 import { BillingCheckoutButton, PlusCancellationButton } from "@/components/dashboard/billing-buttons";
+import { FeeSwishPanel } from "@/components/dashboard/fee-swish-panel";
 import { PlanCard } from "@/components/plans/plan-card";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
+import { canPayFeeByCard } from "@/lib/billing";
 import { CURRENT_SCHOOL_YEAR } from "@/lib/constants";
 import { data, requireOwnCompany } from "@/lib/data";
 import { LISTING_FEE_SEK, PLANS, plusBreakEvenSek } from "@/lib/plans";
 import type { CompanyBilling } from "@/lib/types";
+import { feeSwishConfig, feeSwishReference } from "@/lib/swish-fee";
 import { formatDate, formatSek } from "@/lib/utils";
 import type { Locale } from "@/lib/i18n/config";
 import { getLocale, getT } from "@/lib/i18n/server";
@@ -47,6 +51,9 @@ async function Subscription({ searchParams }: { searchParams: PageProps<"/[lang]
   const billing = await data.getBilling(company.id);
   const feePaid = Boolean(billing.listingFeePaidAt);
   const isPlus = billing.plan === "plus";
+  const card = canPayFeeByCard();
+  const swish = feeSwishConfig();
+  const swishPending = billing.feeSwishRequest?.status === "pending";
 
   return (
     <div className="grid gap-6">
@@ -59,46 +66,85 @@ async function Subscription({ searchParams }: { searchParams: PageProps<"/[lang]
 
       {/* Registreringsavgift */}
       <section
+        id="registrering"
         aria-labelledby="registrering-rubrik"
-        className="flex flex-col gap-5 rounded-3xl border bg-card p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8"
+        className="grid scroll-mt-24 gap-6 rounded-3xl border bg-card p-6 sm:p-8"
       >
-        <div className="flex min-w-0 gap-4">
-          <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-brand-soft text-brand-strong">
-            <Store className="size-5" aria-hidden />
-          </span>
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <h3 id="registrering-rubrik" className="text-lg font-bold tracking-tight">
-                {t("Registreringsavgift")}
-              </h3>
-              {feePaid ? (
-                <Badge variant="emerald">
-                  <BadgeCheck aria-hidden /> {t("Betald")}
-                </Badge>
-              ) : (
-                <Badge variant="amber">
-                  <CircleAlert aria-hidden /> {t("Ej betald")}
-                </Badge>
-              )}
-            </div>
-            {feePaid ? (
-              <p className="mt-1 text-sm text-muted-foreground">
-                {t("Betald {datum} – butiken får synas på UF-Torget under läsåret {år}.", {
-                  datum: formatDate(billing.listingFeePaidAt!, locale),
-                  år: CURRENT_SCHOOL_YEAR,
-                })}
-              </p>
-            ) : (
+        <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex min-w-0 gap-4">
+            <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-brand-soft text-brand-strong">
+              <Store className="size-5" aria-hidden />
+            </span>
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <h3 id="registrering-rubrik" className="text-lg font-bold tracking-tight">
+                  {t("Registreringsavgift")}
+                </h3>
+                {feePaid ? (
+                  <Badge variant="emerald">
+                    <BadgeCheck aria-hidden /> {t("Betald")}
+                  </Badge>
+                ) : swishPending ? (
+                  <Badge variant="amber">
+                    <Clock aria-hidden /> {t("Väntar på godkännande")}
+                  </Badge>
+                ) : (
+                  <Badge variant="amber">
+                    <CircleAlert aria-hidden /> {t("Ej betald")}
+                  </Badge>
+                )}
+              </div>
               <p className="mt-1 max-w-xl text-sm text-muted-foreground">
-                {t("En engångsavgift på {avgift} kr för att synas på UF-Torget under läsåret {år}. Betala med kort eller Swish – butiken publiceras direkt när betalningen är klar.", { avgift: LISTING_FEE_SEK, år: CURRENT_SCHOOL_YEAR })}
+                {feePaid
+                  ? t("Betald {datum} – butiken får synas på UF-Torget under läsåret {år}.", {
+                      datum: formatDate(billing.listingFeePaidAt!, locale),
+                      år: CURRENT_SCHOOL_YEAR,
+                    })
+                  : card && swish
+                    ? t("En engångsavgift på {avgift} kr för att synas på UF-Torget under läsåret {år}. Betalar ni med kort publiceras butiken direkt. Swishar ni publiceras den när vi har sett betalningen – oftast samma dag.", { avgift: LISTING_FEE_SEK, år: CURRENT_SCHOOL_YEAR })
+                    : swish
+                      ? t("En engångsavgift på {avgift} kr för att synas på UF-Torget under läsåret {år}. Swisha till UF-Torget nedan – butiken publiceras när vi har sett betalningen, oftast samma dag.", { avgift: LISTING_FEE_SEK, år: CURRENT_SCHOOL_YEAR })
+                      : card
+                        ? t("En engångsavgift på {avgift} kr för att synas på UF-Torget under läsåret {år}. Betala med kort eller Swish – butiken publiceras direkt när betalningen är klar.", { avgift: LISTING_FEE_SEK, år: CURRENT_SCHOOL_YEAR })
+                        : t("En engångsavgift på {avgift} kr för att synas på UF-Torget under läsåret {år}. Betalningen är inte igång ännu – kontakta UF-Torget så hjälper vi er.", { avgift: LISTING_FEE_SEK, år: CURRENT_SCHOOL_YEAR })}
               </p>
-            )}
+            </div>
           </div>
+          {!feePaid && card && !swishPending && (
+            <BillingCheckoutButton kind="listing_fee" className="shrink-0">
+              {swish
+                ? t("Betala med kort – {avgift} kr", { avgift: LISTING_FEE_SEK })
+                : t("Betala {avgift} kr och publicera", { avgift: LISTING_FEE_SEK })}
+            </BillingCheckoutButton>
+          )}
         </div>
-        {!feePaid && (
-          <BillingCheckoutButton kind="listing_fee" className="shrink-0">
-            {t("Betala {avgift} kr och publicera", { avgift: LISTING_FEE_SEK })}
-          </BillingCheckoutButton>
+
+        {!feePaid && swish && (
+          <div className="grid gap-4 border-t pt-6">
+            {!swishPending && (
+              <h4 className="inline-flex items-center gap-2 font-bold">
+                <Smartphone className="size-5 text-sun-strong" aria-hidden />
+                {card ? t("Eller swisha till UF-Torget") : t("Swisha till UF-Torget")}
+              </h4>
+            )}
+            <FeeSwishPanel
+              number={swish.number}
+              displayNumber={swish.displayNumber}
+              recipientName={swish.recipientName}
+              reference={feeSwishReference(company.id)}
+              amountSek={LISTING_FEE_SEK}
+              latest={
+                billing.feeSwishRequest
+                  ? {
+                      status: billing.feeSwishRequest.status,
+                      note: billing.feeSwishRequest.note,
+                      amountSek: billing.feeSwishRequest.amountSek,
+                      createdLabel: formatDate(billing.feeSwishRequest.createdAt, locale),
+                    }
+                  : null
+              }
+            />
+          </div>
         )}
       </section>
 

@@ -22,6 +22,7 @@ import type {
   Company,
   CompanyBilling,
   CompanyListItem,
+  FeeSwishRequest,
   Message,
   Order,
   OrderItem,
@@ -72,6 +73,10 @@ interface DemoPayment extends PlatformPayment {
   reference: string;
 }
 
+interface DemoFeeSwishRequest extends FeeSwishRequest {
+  companyId: string;
+}
+
 interface DemoDb {
   version: number;
   seededAt: string;
@@ -84,6 +89,8 @@ interface DemoDb {
   payments: DemoPayment[];
   views: SeedViewRow[];
   clicks: SeedClickRow[];
+  /** Added after version 2 – older stored databases don't have it (see feeRequests()). */
+  feeSwishRequests?: DemoFeeSwishRequest[];
 }
 
 const HOUR = 60 * 60 * 1000;
@@ -251,6 +258,7 @@ function seedDb(): DemoDb {
     payments,
     views: stats.views,
     clicks: stats.clicks,
+    feeSwishRequests: [],
   };
 }
 
@@ -273,6 +281,7 @@ function reseed(old: DemoDb): DemoDb {
     payments: [...fresh.payments, ...visitors(old.payments)],
     views: [...fresh.views, ...visitors(old.views)],
     clicks: [...fresh.clicks, ...visitors(old.clicks)],
+    feeSwishRequests: visitors(old.feeSwishRequests ?? []),
   };
 }
 
@@ -289,6 +298,10 @@ const store = createDemoStore<DemoDb>({
 const db = store.current;
 
 const nowIso = () => new Date().toISOString();
+
+function feeRequests(): DemoFeeSwishRequest[] {
+  return (db().feeSwishRequests ??= []);
+}
 
 function companyOf(companyId: string): Company {
   const company = db().companies.find((c) => c.id === companyId);
@@ -776,6 +789,14 @@ const methods: DataBackend = {
         .payments.filter((p) => p.companyId === companyId)
         .sort((a, b) => b.paidAt.localeCompare(a.paidAt))
         .map(({ companyId: _c, reference: _r, ...payment }) => payment),
+      feeSwishRequest: (() => {
+        const latest = feeRequests()
+          .filter((r) => r.companyId === companyId)
+          .sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0];
+        if (!latest) return null;
+        const { companyId: _c, ...request } = latest;
+        return request;
+      })(),
     };
   },
 
@@ -959,6 +980,85 @@ const methods: DataBackend = {
       paidAt: nowIso(),
     });
   },
+
+  async submitFeeSwishRequest(companyId, input) {
+    const company = companyOf(companyId);
+    if (company.listingFeePaidAt) throw new DataError("conflict", "Registreringsavgiften är redan betald.");
+    if (feeRequests().some((r) => r.companyId === companyId && r.status === "pending")) {
+      throw new DataError("conflict", "Ni har redan en Swish-betalning som väntar på godkännande.");
+    }
+    feeRequests().push({
+      id: crypto.randomUUID(),
+      companyId,
+      reference: input.reference,
+      amountSek: input.amountSek,
+      payerName: input.payerName?.trim() || null,
+      status: "pending",
+      note: null,
+      createdAt: nowIso(),
+      decidedAt: null,
+    });
+  },
+
+  async listFeeSwishRequests(opts = {}) {
+    const withCompany = (request: DemoFeeSwishRequest) => {
+      const company = db().companies.find((c) => c.id === request.companyId);
+      if (!company) return [];
+      const { companyId: _c, ...rest } = request;
+      return [
+        {
+          ...rest,
+          company: {
+            id: company.id,
+            name: company.name,
+            slug: company.slug,
+            city: company.city,
+            school: company.school,
+            contactEmail: company.contactEmail,
+            listingFeePaidAt: company.listingFeePaidAt,
+          },
+        },
+      ];
+    };
+    const pending = feeRequests()
+      .filter((r) => r.status === "pending")
+      .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+    const handled = feeRequests()
+      .filter((r) => r.status !== "pending")
+      .sort((a, b) => (b.decidedAt ?? "").localeCompare(a.decidedAt ?? ""))
+      .slice(0, opts.handledLimit ?? 20);
+    return [...pending, ...handled].flatMap(withCompany);
+  },
+
+  async approveFeeSwishRequest(requestId) {
+    const request = feeRequests().find((r) => r.id === requestId);
+    if (!request) throw new DataError("not_found", "Swish-betalningen hittades inte.");
+    if (request.status !== "pending") throw new DataError("conflict", "Swish-betalningen är redan hanterad.");
+    if (companyOf(request.companyId).listingFeePaidAt) {
+      throw new DataError(
+        "conflict",
+        "Avgiften är redan betald på annat sätt. Avvisa Swish-betalningen och swisha tillbaka pengarna.",
+      );
+    }
+    request.status = "approved";
+    request.decidedAt = nowIso();
+    await methods.recordListingFee(request.companyId, {
+      amountSek: request.amountSek,
+      reference: `swish:${request.id}`,
+      receiptUrl: null,
+    });
+    return request.companyId;
+  },
+
+  async rejectFeeSwishRequest(requestId, note) {
+    const request = feeRequests().find((r) => r.id === requestId);
+    if (!request) throw new DataError("not_found", "Swish-betalningen hittades inte.");
+    if (request.status !== "pending") throw new DataError("conflict", "Swish-betalningen är redan hanterad.");
+    request.status = "rejected";
+    request.note = note?.trim() || null;
+    request.decidedAt = nowIso();
+    return request.companyId;
+  },
 };
 
 /** Whether a method only reads (shares the cached database) or writes (works on a copy that is saved). */
@@ -1006,6 +1106,10 @@ const ACCESS: Record<keyof DataBackend, "read" | "write"> = {
   recordListingFee: "write",
   syncPlusSubscription: "write",
   recordPlusPayment: "write",
+  submitFeeSwishRequest: "write",
+  listFeeSwishRequests: "read",
+  approveFeeSwishRequest: "write",
+  rejectFeeSwishRequest: "write",
 };
 
 export const demoBackend = Object.fromEntries(

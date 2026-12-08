@@ -293,11 +293,43 @@ export interface PlusSubscription {
 }
 
 /** "Abonnemang" in the dashboard. */
+/** The registration fee swished straight to UF-Torget, waiting for an admin (006). */
+export type FeeSwishStatus = "pending" | "approved" | "rejected";
+
+export interface FeeSwishRequest {
+  id: string;
+  /** "UFT-1A2B3C" – in the Swish message, so the payment can be matched. */
+  reference: string;
+  amountSek: number;
+  /** Who the payment came from, as given by the company. */
+  payerName: string | null;
+  status: FeeSwishStatus;
+  /** Why it was rejected. */
+  note: string | null;
+  createdAt: string;
+  decidedAt: string | null;
+}
+
+/** For the admin page: the request plus who sent it. */
+export interface AdminFeeSwishRequest extends FeeSwishRequest {
+  company: {
+    id: string;
+    name: string;
+    slug: string;
+    city: string;
+    school: string;
+    contactEmail: string | null;
+    listingFeePaidAt: string | null;
+  };
+}
+
 export interface CompanyBilling {
   plan: PlanId;
   listingFeePaidAt: string | null;
   subscription: PlusSubscription | null;
   payments: PlatformPayment[];
+  /** The latest Swish payment of the registration fee, if any. */
+  feeSwishRequest: FeeSwishRequest | null;
 }
 
 export interface StatsDay {

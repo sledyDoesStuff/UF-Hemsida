@@ -7,13 +7,14 @@ import { CATEGORIES } from "@/lib/constants";
 import { LISTING_FEE_REQUIRED_MESSAGE, planForSubscriptionStatus } from "@/lib/plans";
 import { addDays, buildStorefrontStats, STATS_DAYS, stockholmDay } from "@/lib/stats";
 import { createAdminClient } from "@/lib/supabase/admin";
-import type { Json, TablesInsert } from "@/lib/supabase/database.types";
+import type { Json, Tables, TablesInsert } from "@/lib/supabase/database.types";
 import { createClient } from "@/lib/supabase/server";
 import type {
   CategorySlug,
   CheckoutInfo,
   CompanyBilling,
   CompanyListItem,
+  FeeSwishRequest,
   OfferingType,
   OrderStatus,
   PaymentMethod,
@@ -627,15 +628,23 @@ export const supabaseBackend: DataBackend = {
 
   async getBilling(companyId): Promise<CompanyBilling> {
     const supabase = await createClient();
-    const [company, billing, payments] = await Promise.all([
+    const [company, billing, payments, feeSwish] = await Promise.all([
       // listing_fee_paid_at is private (003): the owner reads it through get_own_company().
       supabase.rpc("get_own_company").maybeSingle(),
       supabase.from("company_billing").select("*").eq("company_id", companyId).maybeSingle(),
       supabase.from("platform_payments").select("*").eq("company_id", companyId).order("paid_at", { ascending: false }),
+      supabase
+        .from("fee_swish_requests")
+        .select("*")
+        .eq("company_id", companyId)
+        .order("created_at", { ascending: false })
+        .limit(1)
+        .maybeSingle(),
     ]);
     check(company.error, "Kunde inte hämta abonnemanget.");
     check(billing.error, "Kunde inte hämta abonnemanget.");
     check(payments.error, "Kunde inte hämta kvittona.");
+    check(feeSwish.error, "Kunde inte hämta abonnemanget.");
     if (!company.data || company.data.id !== companyId) throw new DataError("not_found", "UF-företaget hittades inte.");
     const sub = billing.data;
     return {
@@ -656,6 +665,7 @@ export const supabaseBackend: DataBackend = {
         receiptUrl: p.receipt_url,
         paidAt: p.paid_at,
       })),
+      feeSwishRequest: feeSwish.data ? toFeeSwishRequest(feeSwish.data) : null,
     };
   },
 
@@ -889,4 +899,79 @@ export const supabaseBackend: DataBackend = {
     );
     check(error, "Kunde inte spara kvittot.");
   },
+
+  // ---------------------------------------------------------------------------
+  // The registration fee swished to UF-Torget – service role (owner/admin actions)
+  // ---------------------------------------------------------------------------
+
+  async submitFeeSwishRequest(companyId, input) {
+    const { error } = await createAdminClient().rpc("submit_fee_swish_request", {
+      p_company_id: companyId,
+      p_amount_sek: input.amountSek,
+      p_reference: input.reference,
+      p_payer_name: input.payerName,
+    });
+    check(error, "Kunde inte skicka in Swish-betalningen.");
+  },
+
+  async listFeeSwishRequests(opts = {}) {
+    const admin = createAdminClient();
+    const columns = "*, uf_companies (id, name, slug, city, school, contact_email, listing_fee_paid_at)";
+    const [pending, handled] = await Promise.all([
+      admin.from("fee_swish_requests").select(columns).eq("status", "pending").order("created_at", { ascending: true }),
+      admin
+        .from("fee_swish_requests")
+        .select(columns)
+        .neq("status", "pending")
+        .order("decided_at", { ascending: false })
+        .limit(opts.handledLimit ?? 20),
+    ]);
+    check(pending.error ?? handled.error, "Kunde inte hämta Swish-betalningarna.");
+    return [...(pending.data ?? []), ...(handled.data ?? [])].flatMap((row) => {
+      const company = row.uf_companies;
+      if (!company) return [];
+      return [
+        {
+          ...toFeeSwishRequest(row),
+          company: {
+            id: company.id,
+            name: company.name,
+            slug: company.slug,
+            city: company.city,
+            school: company.school,
+            contactEmail: company.contact_email,
+            listingFeePaidAt: company.listing_fee_paid_at,
+          },
+        },
+      ];
+    });
+  },
+
+  async approveFeeSwishRequest(requestId) {
+    const { data, error } = await createAdminClient().rpc("approve_fee_swish_request", { p_request_id: requestId });
+    check(error, "Kunde inte godkänna betalningen.");
+    return data as string;
+  },
+
+  async rejectFeeSwishRequest(requestId, note) {
+    const { data, error } = await createAdminClient().rpc("reject_fee_swish_request", {
+      p_request_id: requestId,
+      p_note: note,
+    });
+    check(error, "Kunde inte avvisa betalningen.");
+    return data as string;
+  },
 };
+
+function toFeeSwishRequest(row: Tables<"fee_swish_requests">): FeeSwishRequest {
+  return {
+    id: row.id,
+    reference: row.reference,
+    amountSek: row.amount_sek,
+    payerName: row.payer_name,
+    status: row.status === "approved" || row.status === "rejected" ? row.status : "pending",
+    note: row.note,
+    createdAt: row.created_at,
+    decidedAt: row.decided_at,
+  };
+}

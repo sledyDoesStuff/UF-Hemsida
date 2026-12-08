@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { type ActionResult, actionError } from "@/lib/action-result";
 import {
   actionOrigin,
+  canPayFeeByCard,
   completeDemoBilling,
   setPlusCancellation,
   startBillingCheckout,
@@ -13,10 +14,11 @@ import {
 } from "@/lib/billing";
 import { DataError, data, getOwnCompany, getViewer, userMessage } from "@/lib/data";
 import { getRequestT } from "@/lib/i18n/server";
-import { type BillingKind, isBillingKind } from "@/lib/plans";
+import { type BillingKind, LISTING_FEE_SEK, isBillingKind } from "@/lib/plans";
 import { toProfileInput } from "@/lib/profile";
 import { isStripeSimulated } from "@/lib/stripe";
 import { syncStripeAccountStatus } from "@/lib/stripe-connect";
+import { feeSwishConfig, feeSwishReference } from "@/lib/swish-fee";
 import type { Company } from "@/lib/types";
 import {
   type CompanyProfileFormValues,
@@ -81,7 +83,8 @@ export async function createCompanyAction(input: OnboardingFormValues): Promise<
   const { company, email } = created;
 
   let next = "/dashboard/abonnemang?valkommen=1";
-  if (parsed.data.payNow) {
+  // With Swish to UF-Torget on, the payment method is chosen on /dashboard/abonnemang.
+  if (parsed.data.payNow && canPayFeeByCard() && !feeSwishConfig()) {
     try {
       // getOwnCompany() is cached per request (still null here), so pass the new company along.
       next = await startBillingCheckoutFor(company, email, "listing_fee", await actionOrigin());
@@ -284,6 +287,26 @@ export async function completeDemoBillingAction(kind: BillingKind): Promise<Acti
   // The panel header (plan, published) lives in the shared layout – re-render it too.
   revalidatePath("/[lang]/dashboard", "layout");
   redirect(kind === "listing_fee" ? "/dashboard/betalningar?publicerad=1" : "/dashboard/abonnemang?plus=aktiv");
+}
+
+/** "Vi har swishat": the registration fee was swished to UF-Torget → waits for an admin. */
+export async function submitFeeSwishAction(payerName: string): Promise<ActionResult> {
+  const name = typeof payerName === "string" ? payerName.trim() : "";
+  if (name.length > 80) {
+    return actionError("Skriv högst 80 tecken.", { payerName: "Skriv högst 80 tecken." });
+  }
+  return run("Kunde inte skicka in Swish-betalningen.", async () => {
+    const company = await requireCompany();
+    if (!feeSwishConfig()) throw new DataError("unavailable", "Swish till UF-Torget är inte påslaget.");
+    if (company.listingFeePaidAt) throw new DataError("conflict", "Registreringsavgiften är redan betald.");
+    await data.submitFeeSwishRequest(company.id, {
+      amountSek: LISTING_FEE_SEK,
+      reference: feeSwishReference(company.id),
+      payerName: name || null,
+    });
+    refresh();
+    return { ok: true, message: "Tack! Butiken publiceras så snart vi har sett betalningen." };
+  });
 }
 
 export async function setPlusCancellationAction(cancel: boolean): Promise<ActionResult> {

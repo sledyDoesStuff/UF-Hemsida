@@ -14,7 +14,8 @@ import { formatSwishNumber, swishAppUrl, swishDigits, swishQrPayload } from "@/l
 import type { PublicOrder } from "@/lib/types";
 import { formatSek } from "@/lib/utils";
 
-function Row({
+/** One line of payment details with a copy button (also used for the registration fee). */
+export function SwishInfoRow({
   label,
   value,
   copyValue,
@@ -137,8 +138,8 @@ export function SwishPayment({ order }: { order: PublicOrder }) {
 
       <div className="grid gap-6 md:grid-cols-[1fr_auto] md:items-start">
         <div className="grid gap-3">
-          <Row label={t("Belopp")} value={formatSek(order.totalSek)} copyValue={String(order.totalSek)} copyLabel={t("beloppet")} />
-          <Row
+          <SwishInfoRow label={t("Belopp")} value={formatSek(order.totalSek)} copyValue={String(order.totalSek)} copyLabel={t("beloppet")} />
+          <SwishInfoRow
             label={t("Swish-nummer")}
             value={formatSwishNumber(number)}
             copyValue={swishDigits(number)}
@@ -151,7 +152,7 @@ export function SwishPayment({ order }: { order: PublicOrder }) {
               )
             }
           />
-          <Row
+          <SwishInfoRow
             highlight
             label={
               <span className="inline-flex items-center gap-1 text-sun-strong">

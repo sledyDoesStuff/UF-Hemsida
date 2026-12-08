@@ -220,4 +220,18 @@ export const errors: Record<string, string> = {
     "Many orders have been placed from here in a short time. Wait a few minutes and try again.",
   "Du har skickat många meddelanden på kort tid. Vänta några minuter och försök igen.":
     "You've sent many messages in a short time. Wait a few minutes and try again.",
+  "Skriv högst 80 tecken.": "Use at most 80 characters.",
+  "Skriv högst 300 tecken.": "Use at most 300 characters.",
+  "Swish till UF-Torget är inte påslaget.": "Swish to UF-Torget isn't switched on.",
+  "Tack! Butiken publiceras så snart vi har sett betalningen.": "Thanks! The shop will be published as soon as we've seen the payment.",
+  "Kunde inte skicka in Swish-betalningen.": "Couldn't submit the Swish payment.",
+  "Godkänd – butiken är publicerad.": "Approved – the shop is published.",
+  "Avvisad – UF-företaget ser meddelandet och kan försöka igen.": "Rejected – the UF company sees the message and can try again.",
+  "Kunde inte godkänna betalningen.": "Couldn't approve the payment.",
+  "Kunde inte avvisa betalningen.": "Couldn't reject the payment.",
+  "Kunde inte hämta Swish-betalningarna.": "Couldn't load the Swish payments.",
+  "Ni har redan en Swish-betalning som väntar på godkännande.": "You already have a Swish payment waiting for approval.",
+  "Swish-betalningen hittades inte.": "The Swish payment wasn't found.",
+  "Swish-betalningen är redan hanterad.": "The Swish payment has already been handled.",
+  "Avgiften är redan betald på annat sätt. Avvisa Swish-betalningen och swisha tillbaka pengarna.": "The fee has already been paid another way. Reject the Swish payment and send the money back with Swish.",
 };
