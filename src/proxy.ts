@@ -10,6 +10,18 @@ export async function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
   if (UNLOCALIZED.test(pathname)) return updateSession(request);
 
+  // Supabase falls back to the Site URL (/?code=…) when a link's redirect isn't on its allow list.
+  // Finish the sign-in anyway instead of showing the start page logged out.
+  const authCode = request.nextUrl.searchParams.get("code");
+  if (pathname === "/" && authCode && /^[0-9a-f-]{20,64}$/i.test(authCode)) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/auth/callback";
+    url.search = "";
+    url.searchParams.set("code", authCode);
+    url.searchParams.set("next", "/dashboard");
+    return NextResponse.redirect(url);
+  }
+
   // A language link (/en/utforska) remembers the choice and drops the prefix.
   const prefix = LOCALES.find((locale) => pathname === `/${locale}` || pathname.startsWith(`/${locale}/`));
   if (prefix) {
