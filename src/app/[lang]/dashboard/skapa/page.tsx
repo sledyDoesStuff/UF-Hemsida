@@ -45,12 +45,12 @@ async function Gate() {
 async function WizardSkeleton() {
   const t = await getT();
   return (
-    <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.95fr)]" role="status" aria-label={t("Laddar…")}>
+    <div className="grid items-start gap-8 xl:grid-cols-[minmax(0,1fr)_minmax(0,0.95fr)]" role="status" aria-label={t("Laddar…")}>
       <div className="grid gap-6">
         <Skeleton className="h-16 rounded-2xl" />
         <Skeleton className="h-[480px] rounded-3xl" />
       </div>
-      <Skeleton className="hidden h-[560px] rounded-3xl lg:block" />
+      <Skeleton className="hidden h-[560px] rounded-3xl xl:block" />
     </div>
   );
 }

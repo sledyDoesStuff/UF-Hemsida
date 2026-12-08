@@ -237,15 +237,16 @@ export function OnboardingWizard() {
   const preview = <StorefrontView storefront={storefront} mode="preview" />;
 
   return (
-    <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.95fr)]">
-      <div className="grid gap-6">
+    <div className="grid items-start gap-8 xl:grid-cols-[minmax(0,1fr)_minmax(0,0.95fr)]">
+      {/* grid-cols-1 = minmax(0, 1fr): long, unbreakable text can't push this column under the preview. */}
+      <div className="grid min-w-0 grid-cols-1 gap-6">
         {/* Stegindikator */}
         <nav aria-label={t("Steg i registreringen")} className="grid gap-3">
           <div className="flex items-center justify-between gap-3 text-sm">
             <span className="font-semibold">
               {t("Steg {nr} av {antal}", { nr: step + 1, antal: STEPS.length })}
             </span>
-            <Button type="button" variant="outline" size="sm" className="lg:hidden" onClick={() => setPreviewOpen(true)}>
+            <Button type="button" variant="outline" size="sm" className="xl:hidden" onClick={() => setPreviewOpen(true)}>
               <Eye /> {t("Förhandsvisa")}
             </Button>
           </div>
@@ -279,7 +280,7 @@ export function OnboardingWizard() {
           </ol>
         </nav>
 
-        <section data-wizard-step className="rounded-3xl border bg-card p-5 sm:p-8" aria-labelledby="steg-rubrik">
+        <section data-wizard-step className="min-w-0 rounded-3xl border bg-card p-5 sm:p-8" aria-labelledby="steg-rubrik">
           <h2 id="steg-rubrik" ref={headingRef} tabIndex={-1} className="scroll-mt-32 text-2xl font-bold tracking-tight outline-none">
             {t(STEPS[step].title)}
           </h2>
@@ -314,7 +315,7 @@ export function OnboardingWizard() {
             />
           )}
 
-          <div className="mt-8 flex flex-col-reverse gap-3 border-t pt-6 sm:flex-row sm:items-center sm:justify-between">
+          <div className="mt-8 flex flex-col-reverse gap-3 border-t pt-6 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
             {step > 0 ? (
               <Button type="button" variant="ghost" onClick={back} disabled={submitting !== null}>
                 <ArrowLeft /> {t("Tillbaka")}
@@ -327,7 +328,7 @@ export function OnboardingWizard() {
                 {t("Nästa: {steg}", { steg: t(STEPS[step + 1].title) })} <ArrowRight />
               </Button>
             ) : (
-              <div className="flex flex-col-reverse gap-2 sm:flex-row">
+              <div className="flex flex-col-reverse gap-2 sm:flex-row sm:flex-wrap sm:justify-end">
                 <Button
                   type="button"
                   size="lg"
@@ -349,7 +350,7 @@ export function OnboardingWizard() {
       </div>
 
       {/* Live-förhandsvisning (desktop) */}
-      <aside aria-label={t("Live-förhandsvisning")} className="sticky top-24 hidden gap-3 lg:grid">
+      <aside aria-label={t("Live-förhandsvisning")} className="sticky top-24 hidden gap-3 xl:grid">
         <p className="inline-flex items-center gap-2 text-sm font-semibold">
           <span className="relative flex size-2.5">
             <span className="absolute inline-flex size-full animate-ping rounded-full bg-brand opacity-60" />
@@ -531,12 +532,12 @@ function ReviewStep({
   ];
 
   return (
-    <div className="grid gap-6">
+    <div className="grid grid-cols-1 gap-6">
       <dl className="divide-y rounded-2xl border">
         {rows.map((row) => (
           <div key={row.label} className="flex items-center gap-3 px-4 py-3 text-sm">
             <dt className="w-36 shrink-0 text-muted-foreground">{t(row.label)}</dt>
-            <dd className={cn("min-w-0 flex-1 truncate font-medium", row.missing && "text-sun-strong")}>{row.value}</dd>
+            <dd className={cn("line-clamp-2 min-w-0 flex-1 font-medium break-words", row.missing && "text-sun-strong")}>{row.value}</dd>
             <Button type="button" variant="link" size="sm" className="h-auto px-0" onClick={() => onEdit(row.step)}>
               {t("Ändra")}
             </Button>
