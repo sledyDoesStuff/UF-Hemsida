@@ -30,7 +30,7 @@ export interface PlanInfo {
   features: string[];
 }
 
-export const LISTING_FEE_SEK = 149;
+export const LISTING_FEE_SEK = 19;
 
 /** Products a company can keep in total (visible + hidden), on any plan. */
 export const MAX_PRODUCTS = 50;

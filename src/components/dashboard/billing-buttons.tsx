@@ -32,7 +32,7 @@ function isRedirect(error: unknown): boolean {
   );
 }
 
-/** "Betala 149 kr och publicera" / "Uppgradera till Plus" → Stripe Checkout (or the demo page). */
+/** "Betala 19 kr och publicera" / "Uppgradera till Plus" → Stripe Checkout (or the demo page). */
 export function BillingCheckoutButton({
   kind,
   children,

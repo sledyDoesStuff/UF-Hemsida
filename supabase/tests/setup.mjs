@@ -4,7 +4,7 @@ import { join } from "node:path";
 
 // Minimal stand-ins for what Supabase provides: API roles, auth.uid()/auth.jwt(),
 // auth.users and the storage schema, plus Supabase's default privileges.
-const SUPABASE_STUBS = `
+export const SUPABASE_STUBS = `
   create role anon nologin; create role authenticated nologin; create role service_role nologin bypassrls;
   create schema auth; create schema storage;
   create table auth.users (id uuid primary key, email text);

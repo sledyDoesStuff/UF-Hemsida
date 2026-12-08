@@ -15,7 +15,7 @@ discover and shop from them. The UI is in Swedish.
     unique reference (`UF-4821`) plus a QR code. The seller confirms the payment in the dashboard.
 
 - **Pricing for UF companies** (`src/lib/plans.ts`, the single place to change prices):
-  - **Registreringsavgift 149 kr**: one-time per school year, paid by card or Swish before the shop can be published
+  - **Registreringsavgift 19 kr**: one-time per school year, paid by card or Swish before the shop can be published
   - **Bas** (included): up to 3 products/services visible at once, UF-Torget takes 5 % of card & Klarna sales
   - **Plus, 49 kr/month** (card, cancel any time): up to 50 visible products, 2 % fee, a Plus badge and first place
     in Utforska, a place among Utvalda on the homepage, statistics (visits, product clicks, conversion) and a
@@ -61,7 +61,9 @@ The Swish numbers in the seed data are placeholders. Never send real money to th
 ## Running with Supabase
 
 1. Create a Supabase project.
-2. Apply the migrations in order with the SQL editor (or `supabase db push`):
+2. Paste `supabase/install.sql` into the SQL editor and run it once: it is every migration below in one
+   transaction (regenerate it with `npm run db:bundle` after changing a migration). Or apply them one by one
+   (or with `supabase db push`):
    - `supabase/migrations/001_initial_schema.sql`: tables, RLS, `place_order()`, the order status guard and the `uf-media` storage bucket
    - `supabase/migrations/002_swish_fallback.sql`: Swish settings, `payment_method`, `swish_reference`, the `pending_swish` status, buyer and owner policies and RPCs
    - `supabase/migrations/003_private_company_columns.sql`: column privileges that keep the Swish number, Stripe account and owner of a UF company private, and the owner's `get_own_company()` RPC

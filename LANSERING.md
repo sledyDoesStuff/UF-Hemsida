@@ -6,6 +6,11 @@ dit, steg för steg. Räkna med ett par kvällar.
 
 Gör stegen i ordning. Kör allt med Stripes **testnycklar** först (steg 5) och byt till skarpa nycklar sist (steg 7).
 
+> **Supabase och Stripe hör ihop.** Så fort Supabase är kopplat försvinner demoläget: exempelföretagen
+> försvinner och sajten blir en riktig, tom marknadsplats. UF-företagen betalar registreringsavgiften via
+> UF-Torgets Stripe-konto, så **utan Stripe kan ingen publicera sin butik**. Lägg därför in Supabase- och
+> Stripe-nycklarna på Netlify samtidigt (steg 4).
+
 > **Viktigt om ålder:** Stripe-kontot för UF-Torget (plattformen) måste ägas av någon som är minst 18 år,
 > till exempel en förälder. Samma regel gäller UF-företagens egna Stripe-konton. Därför finns Swish för
 > UF-företag där ingen är 18.
@@ -17,20 +22,27 @@ Gör stegen i ordning. Kör allt med Stripes **testnycklar** först (steg 5) och
 1. Skapa ett konto på [supabase.com](https://supabase.com) och ett nytt projekt.
    - Välj regionen **North EU (Stockholm)** så att datan ligger i Sverige.
    - Spara databaslösenordet på ett säkert ställe.
-2. Öppna **SQL Editor** och kör filerna i `supabase/migrations/` **i ordning**, en i taget:
-   `001_initial_schema.sql`, `002_swish_fallback.sql`, `003_private_company_columns.sql`,
-   `004_plans_and_billing.sql`, `005_rate_limits.sql`.
-   Klistra in hela filen, klicka **Run** och vänta på "Success" innan du tar nästa.
-3. Gå till **Project Settings → API Keys** och kopiera:
-   - Project URL → `NEXT_PUBLIC_SUPABASE_URL`
+2. Skapa databasen: öppna filen [`supabase/install.sql`](supabase/install.sql) på GitHub, klicka på
+   kopieringsknappen (**Copy raw file**), gå till **SQL Editor → New query** i Supabase, klistra in allt och
+   klicka **Run**. Den innehåller alla fem migrationerna och körs som en enda transaktion: går något fel skapas
+   ingenting och du kan köra den igen. Kör den bara en gång, i ett tomt projekt.
+3. Hämta adressen och nycklarna: klicka **Connect** högst upp i projektet (eller **Project Settings → API Keys**)
+   och kopiera:
+   - Project URL (`https://….supabase.co`) → `NEXT_PUBLIC_SUPABASE_URL`
    - Publishable key (`sb_publishable_…`) → `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
-   - Secret key (`sb_secret_…`) → `SUPABASE_SECRET_KEY`. **Hemlig!** Den får aldrig synas för någon.
+   - Secret key (`sb_secret_…`, under **API Keys**) → `SUPABASE_SECRET_KEY`. **Hemlig!** Den får aldrig synas
+     för någon.
 4. Kör **inte** `npm run seed` mot den riktiga databasen. Den lägger in exempelföretagen.
 
 ## 2. E-post: bekräftelse och glömt lösenord
 
 Supabases inbyggda e-post skickar bara till adresser i ditt eget Supabase-team, och bara några få mejl i
 timmen. Riktiga UF-företag får alltså inget bekräftelsemejl förrän du kopplar en egen e-posttjänst.
+
+> **Snabbstart utan e-posttjänst:** i **Authentication → Sign In / Providers → Email** kan du stänga av
+> **Confirm email**. Då kommer UF-företagen in direkt när de registrerar sig, utan mejl. Nackdelen är att vem som
+> helst kan registrera sig med en adress som inte är deras, och att **Glömt lösenordet?** fortfarande behöver
+> e-post. Slå på det igen när punkterna nedan är klara.
 
 1. Skapa ett konto hos en e-posttjänst med SMTP, till exempel [Resend](https://resend.com) eller
    [Brevo](https://www.brevo.com). Båda har gratisnivåer.
