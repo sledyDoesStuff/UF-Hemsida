@@ -76,7 +76,7 @@ async function Account({ searchParams }: { searchParams: PageProps<"/[lang]/kont
       {query.valkommen === "1" && (
         <Alert variant="success">
           <PartyPopper aria-hidden />
-          <AlertTitle>{t("Välkommen till UF-Torget!")}</AlertTitle>
+          <AlertTitle>{t("Välkommen till UFtorget!")}</AlertTitle>
           <AlertDescription>
             {t("Beställningar du gör när du är inloggad sparas här. Under Inställningar kan du spara adress och telefon så fyller vi i kassan åt dig.")}
           </AlertDescription>
@@ -121,7 +121,7 @@ async function Account({ searchParams }: { searchParams: PageProps<"/[lang]/kont
               </span>
               <p className="font-bold">{t("Driver du ett UF-företag?")}</p>
               <p className="text-sm text-muted-foreground">
-                {t("Skapa en butik på UF-Torget med samma konto – vi guidar er genom profil, team och produkter.")}
+                {t("Skapa en butik på UFtorget med samma konto. Vi guidar er genom profil, team och produkter.")}
               </p>
               <Button asChild variant="outline">
                 <Link href="/dashboard/skapa">
@@ -200,7 +200,7 @@ async function OrderCard({ order, locale }: { order: BuyerOrder; locale: Locale 
                 {order.company.name}
               </Link>
             ) : (
-              <p className="truncate font-bold text-muted-foreground">{t("UF-företaget finns inte längre på UF-Torget")}</p>
+              <p className="truncate font-bold text-muted-foreground">{t("UF-företaget finns inte längre på UFtorget")}</p>
             )}
             <p className="text-xs text-muted-foreground">{formatDateTime(order.createdAt, locale)}</p>
           </div>
@@ -223,7 +223,7 @@ async function OrderCard({ order, locale }: { order: BuyerOrder; locale: Locale 
       {swishWaiting && (
         <p className="rounded-2xl bg-sun-soft px-3 py-2 text-sm text-amber-900">
           {order.buyerConfirmedAt
-            ? t("Du har swishat – UF-företaget bekräftar när pengarna har kommit in.")
+            ? t("Du har swishat. UF-företaget bekräftar när pengarna har kommit in.")
             : t("Swisha {belopp} med meddelandet {ref} för att slutföra köpet.", {
                 belopp: formatSek(order.totalSek),
                 ref: order.swishReference ?? "",

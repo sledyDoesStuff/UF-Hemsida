@@ -10,7 +10,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const t = await getT();
   return {
     title: t("Om plattformen"),
-    description: t("UF-Torget är marknadsplatsen där Sveriges UF-företag säljer produkter och tjänster. Så funkar trygg handel."),
+    description: t("UFtorget är marknadsplatsen där Sveriges UF-företag säljer produkter och tjänster. Så funkar trygg handel."),
   };
 }
 
@@ -25,11 +25,11 @@ const FAQ = [
   },
   {
     q: "Hur fungerar betalning med Swish?",
-    a: "Du lägger beställningen och får UF-företagets Swish-nummer, beloppet och ett unikt referensnummer – skanna QR-koden eller fyll i manuellt. UF-företaget bekräftar när betalningen kommit in.",
+    a: "Du lägger beställningen och får UF-företagets Swish-nummer, beloppet och ett unikt referensnummer. Skanna QR-koden eller fyll i manuellt. UF-företaget bekräftar när betalningen kommit in.",
   },
   {
     q: "Vad händer om något blir fel?",
-    a: "Kontakta UF-företaget först – de vill att du ska bli nöjd. Kortbetalningar via Stripe omfattas dessutom av kortutgivarens skydd.",
+    a: "Kontakta UF-företaget först. De vill att du ska bli nöjd. Kortbetalningar via Stripe omfattas dessutom av kortutgivarens skydd.",
   },
 ];
 
@@ -40,17 +40,17 @@ export default async function AboutPage() {
       <header className="mx-auto max-w-3xl space-y-5 text-center">
         <p className="text-sm font-bold tracking-wide text-brand-strong uppercase">{t("Om plattformen")}</p>
         <h1 className="text-4xl font-extrabold tracking-tight text-balance sm:text-5xl">
-          {t("Vi gör det enkelt att handla av – och stötta – framtidens entreprenörer")}
+          {t("Vi gör det enkelt att handla av och stötta framtidens entreprenörer")}
         </h1>
         <p className="text-lg text-muted-foreground">
-          {t("UF-Torget samlar UF-företag från hela Sverige på ett ställe. Eleverna får en riktig kanal att sälja i, och du hittar unika produkter med en historia bakom.")}
+          {t("UFtorget samlar UF-företag från hela Sverige på ett ställe. Eleverna får en riktig kanal att sälja i, och du hittar unika produkter med en historia bakom.")}
         </p>
       </header>
 
       <ul className="mx-auto mt-12 grid max-w-5xl gap-5 md:grid-cols-3">
         {[
           { icon: Sprout, title: "Riktiga företag", text: "Varje butik drivs av elever som lär sig entreprenörskap på riktigt." },
-          { icon: Leaf, title: "Lokalt & hållbart", text: "Filtrera på Hållbart UF och handla nära – många erbjuder upphämtning." },
+          { icon: Leaf, title: "Lokalt & hållbart", text: "Filtrera på Hållbart UF och handla nära. Många erbjuder upphämtning." },
           { icon: Heart, title: "Varje köp räknas", text: "Intäkterna går direkt till UF-företaget och deras årsresultat." },
         ].map((item) => (
           <li key={item.title} className="rounded-3xl border bg-card p-6 text-center">
@@ -66,7 +66,7 @@ export default async function AboutPage() {
       <section id="trygghet" className="mx-auto mt-16 max-w-5xl scroll-mt-24 rounded-[2rem] bg-navy p-8 text-white sm:p-12">
         <h2 className="text-3xl font-extrabold tracking-tight">{t("Trygg handel")}</h2>
         <p className="mt-3 max-w-2xl text-white/70">
-          {t("Alla företag på UF-Torget är registrerade UF-företag för läsåret {år}. Så här skyddar vi dig som köpare:", { år: CURRENT_SCHOOL_YEAR })}
+          {t("Alla företag på UFtorget är registrerade UF-företag för läsåret {år}. Så här skyddar vi dig som köpare:", { år: CURRENT_SCHOOL_YEAR })}
         </p>
         <ul className="mt-8 grid gap-4 sm:grid-cols-2">
           {[
@@ -78,7 +78,7 @@ export default async function AboutPage() {
             {
               icon: ShieldCheck,
               title: "Säkra kortbetalningar",
-              text: "Kort och Klarna hanteras av Stripe – UF-Torget eller UF-företaget ser aldrig dina kortuppgifter.",
+              text: "Kort och Klarna hanteras av Stripe. Varken UFtorget eller UF-företaget ser dina kortuppgifter.",
             },
             {
               icon: Smartphone,
@@ -99,7 +99,7 @@ export default async function AboutPage() {
           ))}
         </ul>
         <p className="mt-8 text-xs text-white/50">
-          {t("UF-Torget är en oberoende marknadsplats och är inte ansluten till Ung Företagsamhet Sverige.")}
+          {t("UFtorget är en oberoende marknadsplats och är inte ansluten till Ung Företagsamhet Sverige.")}
         </p>
       </section>
 

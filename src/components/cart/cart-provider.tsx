@@ -118,7 +118,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
           <AlertDialogHeader>
             <AlertDialogTitle>{t("Starta en ny varukorg?")}</AlertDialogTitle>
             <AlertDialogDescription>
-              {t("Din varukorg innehåller redan varor från {nu}. På UF-Torget handlar du från ett UF-företag i taget, eftersom varje UF-företag tar betalt och skickar sina beställningar själva. Vill du tömma varukorgen och i stället handla från {ny}?", { nu: cart.company?.name ?? "", ny: pending?.company.name ?? "" })}
+              {t("Din varukorg innehåller redan varor från {nu}. På UFtorget handlar du från ett UF-företag i taget, eftersom varje UF-företag tar betalt och skickar sina beställningar själva. Vill du tömma varukorgen och i stället handla från {ny}?", { nu: cart.company?.name ?? "", ny: pending?.company.name ?? "" })}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

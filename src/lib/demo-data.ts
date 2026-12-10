@@ -114,7 +114,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
     name: "EcoWrap UF",
     tagline: "Bivaxdukar som ersätter plastfolien i ditt kök",
     about:
-      "Vi är fyra elever som tröttnade på all plastfolie som slängs efter en enda användning. EcoWrap UF handgör bivaxdukar av ekologisk bomull, svenskt bivax och kåda – tvättbara, komposterbara och tillverkade i vår skolsal i Göteborg.\n\nVarje duk håller i ungefär ett år och ersätter flera rullar plastfolie. Vi köper bivaxet från en lokal biodlare i Lerum, så pengarna stannar i regionen.",
+      "Vi är fyra elever som tröttnade på all plastfolie som slängs efter en enda användning. EcoWrap UF handgör bivaxdukar av ekologisk bomull, svenskt bivax och kåda. De är tvättbara, komposterbara och tillverkade i vår skolsal i Göteborg.\n\nVarje duk håller i ungefär ett år och ersätter flera rullar plastfolie. Vi köper bivaxet från en lokal biodlare i Lerum, så pengarna stannar i regionen.",
     category: "hallbarhet",
     region: "vastra-gotaland",
     city: "Göteborg",
@@ -130,7 +130,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
     isSustainable: true,
     isFeatured: true,
     plan: "plus",
-    announcement: "Nyhet: Brödpåsen i bivax finns nu i tre färger – hitta den under Våra produkter.",
+    announcement: "Nyhet: Brödpåsen i bivax finns nu i tre färger. Hitta den under Våra produkter.",
     createdDaysAgo: 41,
     payments: {
       stripe: true,
@@ -141,7 +141,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
         id: "20000000-0000-4000-8000-000000000101",
         name: "Bivaxdukar 3-pack (S, M, L)",
         description:
-          "Ersätt plastfolien! Tre handgjorda bivaxdukar i olika storlekar – perfekta för ostbiten, halva avokadon och skålen med rester. Tvätta i kallt vatten och återanvänd i ett år.",
+          "Ersätt plastfolien! Tre handgjorda bivaxdukar i olika storlekar, perfekta för ostbiten, halva avokadon och skålen med rester. Tvätta i kallt vatten och återanvänd i ett år.",
         type: "product",
         priceSek: 189,
         stock: 38,
@@ -161,7 +161,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
         id: "20000000-0000-4000-8000-000000000103",
         name: "Vegansk vaxduk (rapsvax)",
         description:
-          "Samma smarta duk – men med vax från svensk raps i stället för bivax. Ett perfekt val för dig som lever veganskt. Storlek M.",
+          "Samma smarta duk, men med vax från svensk raps i stället för bivax. Ett perfekt val för dig som lever veganskt. Storlek M.",
         type: "product",
         priceSek: 89,
         stock: 4,
@@ -192,7 +192,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
     name: "ReBag Stockholm UF",
     tagline: "Väskor sydda av gamla segel, jeans och banderoller",
     about:
-      "Varje år slängs tonvis med segelduk, jeans och reklambanderoller i Stockholm. Vi samlar in materialet från båtklubbar, second hand-butiker och evenemang – och syr om det till slitstarka väskor där ingen är den andra lik.\n\nAllt sys i vår ateljé på skolan. Du får en unik väska och en bit Stockholmshistoria på köpet.",
+      "Varje år slängs tonvis med segelduk, jeans och reklambanderoller i Stockholm. Vi samlar in materialet från båtklubbar, second hand-butiker och evenemang och syr om det till slitstarka väskor där ingen är den andra lik.\n\nAllt sys i vår ateljé på skolan. Du får en unik väska och en bit Stockholmshistoria på köpet.",
     category: "design-hantverk",
     region: "stockholm",
     city: "Stockholm",
@@ -264,9 +264,9 @@ export const SEED_COMPANIES: SeedCompany[] = [
     owner: { email: "kaffekultur.uf@example.com", name: "Ludvig Ek" },
     slug: "kaffekultur-uf",
     name: "KaffeKultur UF",
-    tagline: "Nyrostat specialkaffe från Uppsala – packat av oss",
+    tagline: "Nyrostat specialkaffe från Uppsala, packat av oss",
     about:
-      "KaffeKultur UF samarbetar med ett litet rosteri i Uppsala. Vi väljer bönorna, designar förpackningarna och levererar kaffet färskt till dig – högst två veckor efter rostning.\n\nVi tror att bra kaffe ska vara spårbart: på varje påse står vilken gård bönorna kommer från och vad bonden fått betalt.",
+      "KaffeKultur UF samarbetar med ett litet rosteri i Uppsala. Vi väljer bönorna, designar förpackningarna och levererar kaffet färskt till dig, högst två veckor efter rostning.\n\nVi tror att bra kaffe ska vara spårbart: på varje påse står vilken gård bönorna kommer från och vad bonden fått betalt.",
     category: "mat-dryck",
     region: "uppsala",
     city: "Uppsala",
@@ -282,13 +282,13 @@ export const SEED_COMPANIES: SeedCompany[] = [
     isSustainable: false,
     isFeatured: true,
     plan: "plus",
-    announcement: "Veckans rost: Espresso Domkyrkan – rostad i Uppsala och skickad samma vecka.",
+    announcement: "Veckans rost: Espresso Domkyrkan, rostad i Uppsala och skickad samma vecka.",
     createdDaysAgo: 28,
     payments: { stripe: true, swish: null },
     products: [
       {
         id: "20000000-0000-4000-8000-000000000301",
-        name: "Bryggkaffe Fyris – mellanrost 250 g",
+        name: "Bryggkaffe Fyris, mellanrost 250 g",
         description: "Mjukt och balanserat med toner av mjölkchoklad och hasselnöt. Bönor från Huila, Colombia. Malet för bryggare.",
         type: "product",
         priceSek: 119,
@@ -298,7 +298,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
       {
         id: "20000000-0000-4000-8000-000000000302",
         name: "Espresso Domkyrkan 250 g",
-        description: "Fyllig espressorost med smak av mörk choklad och körsbär. Hela bönor – mal precis innan du bryggs.",
+        description: "Fyllig espressorost med smak av mörk choklad och körsbär. Hela bönor, mal precis innan du bryggs.",
         type: "product",
         priceSek: 129,
         stock: 30,
@@ -337,7 +337,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
     name: "Kodkraft UF",
     tagline: "Snygga hemsidor och appar för lokala småföretag",
     about:
-      "Vi är tre programmeringsnördar och en designer som bygger hemsidor åt frisörer, föreningar och caféer i Linköping. Snabbt, mobilanpassat och till ett pris som även småföretag har råd med.\n\nVi har också byggt PluggPlan – en studieplanerare som redan används av över 600 elever.",
+      "Vi är tre programmeringsnördar och en designer som bygger hemsidor åt frisörer, föreningar och caféer i Linköping. Snabbt, mobilanpassat och till ett pris som även småföretag har råd med.\n\nVi har också byggt PluggPlan, en studieplanerare som redan används av över 600 elever.",
     category: "tech-appar",
     region: "ostergotland",
     city: "Linköping",
@@ -378,7 +378,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
       },
       {
         id: "20000000-0000-4000-8000-000000000403",
-        name: "PluggPlan Premium – 1 läsår",
+        name: "PluggPlan Premium, 1 läsår",
         description: "Lås upp obegränsade ämnen, påminnelser och delade gruppscheman i vår studieplanerare PluggPlan.",
         type: "service",
         priceSek: 49,
@@ -388,7 +388,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
       {
         id: "20000000-0000-4000-8000-000000000404",
         name: "IT-hjälp hemma (1 timme)",
-        description: "Vi hjälper dig eller dina föräldrar med mobilen, datorn, wifi eller BankID – med tålamod och utan krångliga ord.",
+        description: "Vi hjälper dig eller dina föräldrar med mobilen, datorn, wifi eller BankID, med tålamod och utan krångliga ord.",
         type: "service",
         priceSek: 199,
         stock: null,
@@ -407,9 +407,9 @@ export const SEED_COMPANIES: SeedCompany[] = [
     owner: { email: "cykelfixarna.uf@example.com", name: "Melvin Persson" },
     slug: "cykelfixarna-uf",
     name: "Cykelfixarna UF",
-    tagline: "Mobil cykelservice – vi fixar cykeln där du är",
+    tagline: "Mobil cykelservice: vi fixar cykeln där du är",
     about:
-      "Punka på väg till skolan? Gnisslande kedja? Vi cyklar ut med vår verktygsvagn och servar cykeln utanför din dörr, på skolgården eller på jobbet i Malmö.\n\nVi tycker att fler ska välja cykeln – därför är våra priser låga och reservdelarna begagnade när det går.",
+      "Punka på väg till skolan? Gnisslande kedja? Vi cyklar ut med vår verktygsvagn och servar cykeln utanför din dörr, på skolgården eller på jobbet i Malmö.\n\nVi tycker att fler ska välja cykeln. Därför är våra priser låga och reservdelarna begagnade när det går.",
     category: "tjanster",
     region: "skane",
     city: "Malmö",
@@ -482,7 +482,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
     name: "Festfabriken UF",
     tagline: "DJ, fotobås och dekor till skolfesten och studenten",
     about:
-      "Festfabriken UF gör skolfesten, studentmottagningen och 18-årsfesten oförglömlig. Vi har egen ljud- och ljusutrustning, en fotobås med roliga props och massor av dekor.\n\nVi har redan arrangerat över 20 fester i Umeå – fråga gärna efter referenser!",
+      "Festfabriken UF gör skolfesten, studentmottagningen och 18-årsfesten oförglömlig. Vi har egen ljud- och ljusutrustning, en fotobås med roliga props och massor av dekor.\n\nVi har redan arrangerat över 20 fester i Umeå. Fråga gärna efter referenser!",
     category: "event",
     region: "vasterbotten",
     city: "Umeå",
@@ -525,7 +525,7 @@ export const SEED_COMPANIES: SeedCompany[] = [
       },
       {
         id: "20000000-0000-4000-8000-000000000603",
-        name: "Festkit dekor – 30 personer",
+        name: "Festkit dekor, 30 personer",
         description: "Ballonger, girlanger, bordskonfetti och ljusslingor i valfri färgtema. Räcker till en fest för 30 personer.",
         type: "product",
         priceSek: 399,

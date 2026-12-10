@@ -46,7 +46,7 @@ export function DemoPaymentForm({
     <div className="grid gap-5 rounded-3xl border bg-card p-6 sm:p-8">
       <Alert variant="warning">
         <Lock />
-        <AlertTitle>{t("Demoläge – simulerad Stripe Checkout")}</AlertTitle>
+        <AlertTitle>{t("Demoläge: simulerad Stripe Checkout")}</AlertTitle>
         <AlertDescription>
           {t("Här skulle köparen skickas till Stripes säkra betalsida. Inga pengar dras. Lägg in STRIPE_SECRET_KEY och Supabase för riktiga betalningar.")}
         </AlertDescription>
@@ -58,7 +58,7 @@ export function DemoPaymentForm({
       <RadioGroup value={method} onValueChange={setMethod} aria-label={t("Betalsätt (demo)")} className="grid gap-3">
         {[
           { value: "card", label: t("Kort (testkort 4242 4242 4242 4242)"), icon: CreditCard },
-          { value: "klarna", label: t("Klarna – betala senare"), icon: Wallet },
+          { value: "klarna", label: t("Klarna: betala senare"), icon: Wallet },
         ].map((option) => (
           <label
             key={option.value}

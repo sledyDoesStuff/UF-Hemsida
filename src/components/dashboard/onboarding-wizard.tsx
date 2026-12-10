@@ -64,11 +64,11 @@ import { cn, formatSek, slugify } from "@/lib/utils";
 
 const STEPS = [
   { title: "Företaget", lead: "Vad heter ert UF-företag och var finns ni?" },
-  { title: "Pitch & bilder", lead: "Första intrycket – berätta vad ni gör och visa upp er." },
+  { title: "Pitch & bilder", lead: "Första intrycket: berätta vad ni gör och visa upp er." },
   { title: "Teamet", lead: "Vilka driver företaget? Kunder handlar gärna av människor de kan se." },
   { title: "Sociala medier & frakt", lead: "Var kan kunderna följa er, och vad kostar frakten?" },
-  { title: "Produkter & tjänster", lead: "Lägg till det ni säljer – med bild och pris." },
-  { title: "Granska & publicera", lead: "Titta på förhandsvisningen, betala registreringsavgiften – sedan är ni live!" },
+  { title: "Produkter & tjänster", lead: "Lägg till det ni säljer med bild och pris." },
+  { title: "Granska & publicera", lead: "Titta på förhandsvisningen och betala registreringsavgiften. Sedan är ni live!" },
 ] as const;
 
 const LAST = STEPS.length - 1;
@@ -357,7 +357,7 @@ export function OnboardingWizard() {
             <span className="relative inline-flex size-2.5 rounded-full bg-brand" />
           </span>
           {t("Live-förhandsvisning")}
-          <span className="font-normal text-muted-foreground">{t("– så ser kunderna er butik")}</span>
+          <span className="font-normal text-muted-foreground">{t("(så ser kunderna er butik)")}</span>
         </p>
         <PreviewFrame path={storePath}>{preview}</PreviewFrame>
       </aside>
@@ -511,10 +511,10 @@ function ReviewStep({
   const region = profile.region ? REGION_BY_SLUG[profile.region] : null;
   const category = profile.category ? CATEGORY_BY_SLUG[profile.category] : null;
   const rows: { label: string; value: string; step: number; missing?: boolean }[] = [
-    { label: "Namn", value: profile.name || "–", step: 0 },
-    { label: "Kategori", value: category ? t(category.label) : "–", step: 0 },
-    { label: "Plats", value: [profile.city, region && t(region.county)].filter(Boolean).join(", ") || "–", step: 0 },
-    { label: "Skola", value: profile.school || "–", step: 0 },
+    { label: "Namn", value: profile.name || t("Saknas"), step: 0 },
+    { label: "Kategori", value: category ? t(category.label) : t("Saknas"), step: 0 },
+    { label: "Plats", value: [profile.city, region && t(region.county)].filter(Boolean).join(", ") || t("Saknas"), step: 0 },
+    { label: "Skola", value: profile.school || t("Saknas"), step: 0 },
     {
       label: "Logga & omslag",
       value: [profile.logoUrl ? t("Logga ✓") : t("Ingen logga"), profile.coverUrl ? t("Omslag ✓") : t("Inget omslag")].join(" · "),
@@ -550,7 +550,7 @@ function ReviewStep({
           {t("Registreringsavgift")} <span className="text-lg tabular-nums">{LISTING_FEE_SEK} kr</span>
         </p>
         <p className="mt-1 text-muted-foreground">
-          {t("En engångsavgift som gäller hela läsåret {år}. Betala med kort eller Swish – butiken publiceras när betalningen är klar. Ni kan också spara som utkast och betala senare.", { år: CURRENT_SCHOOL_YEAR })}
+          {t("En engångsavgift som gäller hela läsåret {år}. Betala med kort eller Swish. Butiken publiceras när betalningen är klar. Ni kan också spara som utkast och betala senare.", { år: CURRENT_SCHOOL_YEAR })}
         </p>
       </div>
 

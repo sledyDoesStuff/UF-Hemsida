@@ -45,7 +45,7 @@ export function CartSheet() {
                 </Link>
               </>
             ) : (
-              t("En varukorg per UF-företag – enkelt för både dig och eleverna.")
+              t("En varukorg per UF-företag, enkelt för både dig och eleverna.")
             )}
           </SheetDescription>
         </SheetHeader>

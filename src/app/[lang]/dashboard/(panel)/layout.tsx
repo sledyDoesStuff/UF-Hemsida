@@ -41,7 +41,7 @@ async function PanelHeader() {
             {company.isPublished ? (
               <Badge variant="emerald">{t("Publicerad")}</Badge>
             ) : (
-              <Badge variant="amber">{t("Utkast – syns inte publikt")}</Badge>
+              <Badge variant="amber">{t("Utkast, syns inte publikt")}</Badge>
             )}
             {company.plan === "plus" ? (
               <Badge variant="navy">

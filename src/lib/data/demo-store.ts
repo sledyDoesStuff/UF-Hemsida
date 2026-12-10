@@ -93,7 +93,7 @@ async function withConsistencyFallback<T>(run: (store: Store) => Promise<T>): Pr
     return await run(blobStore());
   } catch (error) {
     if (!strongConsistency || (error as Error)?.name !== "BlobsConsistencyError") throw error;
-    console.warn("[demo] Netlify Blobs saknar stöd för strong consistency här – använder eventual.");
+    console.warn("[demo] Netlify Blobs saknar stöd för strong consistency här, använder eventual.");
     strongConsistency = false;
     return run(blobStore());
   }
@@ -239,7 +239,7 @@ export function createDemoStore<S>(options: DemoStoreOptions<S>) {
       }
       await pause(attempt);
     }
-    throw new DataError("conflict", "Många ändrar demodatan just nu – försök igen om en stund.");
+    throw new DataError("conflict", "Många ändrar demodatan just nu. Försök igen om en stund.");
   }
 
   /** The database of the surrounding read()/write() call. */

@@ -13,7 +13,7 @@ import type { Message } from "@/lib/types";
 import { cn, formatDateTime } from "@/lib/utils";
 
 function replyHref(message: Message, companyName: string, t: Translate): string {
-  const subject = `${t("Svar från {namn}", { namn: companyName })}${message.productName ? ` – ${message.productName}` : ""}`;
+  const subject = `${t("Svar från {namn}", { namn: companyName })}${message.productName ? `: ${message.productName}` : ""}`;
   const firstName = message.senderName.trim().split(/\s+/)[0] ?? "";
   const quoted = message.body
     .split("\n")

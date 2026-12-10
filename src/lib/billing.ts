@@ -13,7 +13,7 @@ import { feeSwishConfig } from "@/lib/swish-fee";
 import type { Company } from "@/lib/types";
 
 /**
- * What UF companies pay UF-Torget, charged on the *platform's* Stripe account:
+ * What UF companies pay UFtorget, charged on the *platform's* Stripe account:
  *  - "listing_fee": the one-time registration fee (card or Swish) → publishes the shop
  *  - "plus":        the monthly Plus subscription (card)
  *
@@ -27,7 +27,7 @@ const DEMO_CHECKOUT_PATH: Record<BillingKind, string> = {
 };
 
 /**
- * Whether UF companies can pay UF-Torget by card: Stripe keys are set, or the
+ * Whether UF companies can pay UFtorget by card: Stripe keys are set, or the
  * local stand-in in pure demo mode. Otherwise only Swish (FEE_SWISH_NUMBER) is offered.
  */
 export function canPayFeeByCard(): boolean {
@@ -36,7 +36,7 @@ export function canPayFeeByCard(): boolean {
 
 /**
  * Whether "Betala 19 kr och publicera" can go straight to the card checkout:
- * card is the only way to pay. With Swish to UF-Torget on (or no card
+ * card is the only way to pay. With Swish to UFtorget on (or no card
  * payments) the method is chosen on /dashboard/abonnemang instead.
  */
 export function feeCheckoutIsDirect(): boolean {
@@ -129,13 +129,13 @@ export async function startBillingCheckoutFor(
                   currency: "sek",
                   unit_amount: toOre(LISTING_FEE_SEK),
                   product_data: {
-                    name: "Registreringsavgift UF-Torget",
-                    description: `Publicering av ${company.name} på UF-Torget läsåret ${CURRENT_SCHOOL_YEAR}`,
+                    name: "Registreringsavgift UFtorget",
+                    description: `Publicering av ${company.name} på UFtorget läsåret ${CURRENT_SCHOOL_YEAR}`,
                   },
                 },
               },
             ],
-            payment_intent_data: { description: `Registreringsavgift – ${company.name}`, metadata },
+            payment_intent_data: { description: `Registreringsavgift för ${company.name}`, metadata },
           })
         : await getStripe().checkout.sessions.create({
             ...common,
@@ -147,11 +147,11 @@ export async function startBillingCheckoutFor(
                   currency: "sek",
                   unit_amount: toOre(PLANS.plus.monthlyPriceSek),
                   recurring: { interval: "month" },
-                  product_data: { name: "UF-Torget Plus" },
+                  product_data: { name: "UFtorget Plus" },
                 },
               },
             ],
-            subscription_data: { description: `UF-Torget Plus – ${company.name}`, metadata },
+            subscription_data: { description: `UFtorget Plus för ${company.name}`, metadata },
           });
   } catch (error) {
     console.error(`[billing] checkout.sessions.create (${kind}) failed`, error);

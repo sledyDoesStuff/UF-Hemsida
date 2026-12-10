@@ -34,7 +34,7 @@ export function StripeConnectCard({
   simulated: boolean;
   /** Seed-data account (acct_demo_…) while real Stripe is configured. */
   placeholder: boolean;
-  /** UF-Torget's share of card/Klarna sales on the company's plan. */
+  /** UFtorget's share of card/Klarna sales on the company's plan. */
   cardFeePercent: number;
 }) {
   const t = useT();
@@ -78,7 +78,7 @@ export function StripeConnectCard({
           <div>
             <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">{t("Alternativ 1")}</p>
             <h3 id="stripe-rubrik" className="text-lg font-bold tracking-tight">
-              {t("Stripe Connect – Kort & Klarna")}
+              {t("Stripe Connect: Kort & Klarna")}
             </h3>
           </div>
         </div>
@@ -93,7 +93,7 @@ export function StripeConnectCard({
       <ul className="mt-4 grid gap-2 text-sm">
         {[
           "Ordern markeras som betald automatiskt",
-          "Klarna – kunden kan betala senare eller dela upp",
+          "Klarna: kunden kan betala senare eller dela upp",
           "Utbetalning direkt till ert bankkonto",
         ].map((point) => (
           <li key={point} className="flex items-start gap-2">
@@ -104,8 +104,8 @@ export function StripeConnectCard({
 
       <p className="mt-4 rounded-2xl bg-secondary/60 p-4 text-sm text-muted-foreground">
         <strong className="text-foreground">{t("Avgifter:")}</strong>{" "}
-        {t("Stripes ordinarie avgift dras från varje betalning på ert Stripe-konto (ni betalar den själva), och UF-Torget tar {procent} %.", { procent: cardFeePercent })}{" "}
-        {cardFeePercent > 2 ? t("Med Plus är UF-Torgets del bara 2 %.") : null}
+        {t("Stripes ordinarie avgift dras från varje betalning på ert Stripe-konto (ni betalar den själva), och UFtorget tar {procent} %.", { procent: cardFeePercent })}{" "}
+        {cardFeePercent > 2 ? t("Med Plus är UFtorgets del bara 2 %.") : null}
       </p>
 
       <Alert variant="warning" className="mt-5">
@@ -125,7 +125,7 @@ export function StripeConnectCard({
       {!placeholder && status === "pending" && (
         <p className="mt-4 rounded-2xl bg-sun-soft/60 p-4 text-sm text-amber-900">
           {detailsSubmitted
-            ? t("Stripe granskar era uppgifter. Det brukar gå snabbt – kort och Klarna visas i kassan så fort kontot är godkänt.")
+            ? t("Stripe granskar era uppgifter. Det brukar gå snabbt, och kort och Klarna visas i kassan så fort kontot är godkänt.")
             : t("Verifieringen hos Stripe är inte klar. Fortsätt där ni slutade för att aktivera kortbetalningar.")}
         </p>
       )}
@@ -136,7 +136,7 @@ export function StripeConnectCard({
       )}
       {!available && (
         <p className="mt-4 rounded-2xl bg-secondary/60 p-4 text-sm text-muted-foreground">
-          {t("Kortbetalningar är inte aktiverade på den här installationen av UF-Torget ännu. Använd Swish så länge.")}
+          {t("Kortbetalningar är inte aktiverade på den här installationen av UFtorget ännu. Använd Swish så länge.")}
         </p>
       )}
 

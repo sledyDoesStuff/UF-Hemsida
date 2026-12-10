@@ -1,4 +1,4 @@
-# UF-Torget
+# UFtorget
 
 Marknadsplatsen för Sveriges UF-företag: a marketplace where students running
 **UF-företag** (Ung Företagsamhet student companies) get a storefront, and buyers
@@ -22,13 +22,13 @@ discover and shop from them. The UI is in Swedish.
 
 - **Pricing for UF companies** (`src/lib/plans.ts`, the single place to change prices):
   - **Registreringsavgift 19 kr**: one-time per school year, paid before the shop can be published – by card
-    (Stripe) or, with `FEE_SWISH_NUMBER` set, swished straight to the people running UF-Torget and approved by
+    (Stripe) or, with `FEE_SWISH_NUMBER` set, swished straight to the people running UFtorget and approved by
     an admin (`ADMIN_EMAILS`) on `/admin`
-  - **Bas** (included): up to 3 products/services visible at once, UF-Torget takes 5 % of card & Klarna sales
+  - **Bas** (included): up to 3 products/services visible at once, UFtorget takes 5 % of card & Klarna sales
   - **Plus, 49 kr/month** (card, cancel any time): up to 50 visible products, 2 % fee, a Plus badge and first place
     in Utforska, a place among Utvalda on the homepage, statistics (visits, product clicks, conversion) and a
     campaign banner on the storefront. It pays for itself at about 1 634 kr of card sales per month.
-  - Swish payments go straight to the UF company, so UF-Torget takes no fee on them.
+  - Swish payments go straight to the UF company, so UFtorget takes no fee on them.
   - Stripe's own fees are paid by the UF company (direct charges on its own Stripe account).
 
 Stack: Next.js 16 (App Router, Cache Components), TypeScript, Tailwind CSS v4,
@@ -110,7 +110,7 @@ The Swish numbers in the seed data are placeholders. Never send real money to th
    account holder to be 18 or older, which is why the Swish fallback exists.
 3. Buyers pay with Checkout as **direct charges** on the UF company's account (the session is created
    with `stripeAccount`). The price comes from the database, stock is reserved, and the session expires
-   after about 30 minutes. UF-Torget's share is the `application_fee_amount`: 5 % on Bas, 2 % on Plus.
+   after about 30 minutes. UFtorget's share is the `application_fee_amount`: 5 % on Bas, 2 % on Plus.
 4. The registration fee and Plus are paid to **the platform account** (Checkout in `payment` and
    `subscription` mode, `src/lib/billing.ts`). Their payment methods come from the Dashboard
    (*Settings → Payment methods*): **turn on Swish there** to offer it for the registration fee.
@@ -211,4 +211,4 @@ supabase/tests/          PGlite tests for the migrations and the seed data
   005). Netlify's edge can add stricter rules on top.
 - Registration fees paid with Swish are checked by hand: an admin compares the code (`UFT-…`) in the Swish
   app with `/admin`. There is no e-mail when a new one arrives – the *Admin* button in the header shows the count.
-- UF-Torget is not affiliated with Ung Företagsamhet. Companies confirm their registration themselves.
+- UFtorget is not affiliated with Ung Företagsamhet. Companies confirm their registration themselves.

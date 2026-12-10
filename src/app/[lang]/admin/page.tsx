@@ -18,7 +18,7 @@ import { formatDateTime, formatSek } from "@/lib/utils";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT();
-  return { title: t("Admin – Swish-avgifter"), robots: { index: false } };
+  return { title: t("Admin: Swish-avgifter"), robots: { index: false } };
 }
 
 export default function AdminPage() {
@@ -47,8 +47,8 @@ async function Admin() {
         <h1 className="mt-3 text-3xl font-extrabold tracking-tight">{t("Registreringsavgifter via Swish")}</h1>
         <p className="mt-2 max-w-2xl text-muted-foreground">
           {swish
-            ? t("Öppna Swish-appen för {nummer} och leta efter betalningar på {avgift} kr med meddelandet nedan. Godkänn när pengarna har kommit in – då publiceras butiken direkt.", { nummer: swish.displayNumber, avgift: LISTING_FEE_SEK })
-            : t("Öppna Swish-appen och leta efter betalningar på {avgift} kr med meddelandet nedan. Godkänn när pengarna har kommit in – då publiceras butiken direkt.", { avgift: LISTING_FEE_SEK })}
+            ? t("Öppna Swish-appen för {nummer} och leta efter betalningar på {avgift} kr med meddelandet nedan. Godkänn när pengarna har kommit in. Då publiceras butiken direkt.", { nummer: swish.displayNumber, avgift: LISTING_FEE_SEK })
+            : t("Öppna Swish-appen och leta efter betalningar på {avgift} kr med meddelandet nedan. Godkänn när pengarna har kommit in. Då publiceras butiken direkt.", { avgift: LISTING_FEE_SEK })}
         </p>
       </header>
 
@@ -117,7 +117,7 @@ async function Admin() {
                       )}
                     </td>
                     <td className="px-4 py-2.5 whitespace-nowrap text-muted-foreground">
-                      {request.decidedAt ? formatDateTime(request.decidedAt, locale) : "–"}
+                      {request.decidedAt ? formatDateTime(request.decidedAt, locale) : t("Inte än")}
                     </td>
                   </tr>
                 ))}
@@ -158,7 +158,7 @@ async function PendingCard({ request, locale }: { request: AdminFeeSwishRequest;
           <dt className="inline-flex items-center gap-1 text-xs text-muted-foreground">
             <Smartphone className="size-3" aria-hidden /> {t("Swishat av")}
           </dt>
-          <dd className="truncate font-bold">{request.payerName ?? "–"}</dd>
+          <dd className="truncate font-bold">{request.payerName ?? t("Ej angivet")}</dd>
         </div>
       </dl>
 

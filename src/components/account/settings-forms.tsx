@@ -110,7 +110,7 @@ export function ChangePasswordForm() {
 }
 
 const THEME_OPTIONS: { value: ThemePreference; label: string; hint: string; icon: typeof Sun }[] = [
-  { value: "light", label: "Ljust", hint: "UF-Torgets vanliga utseende.", icon: Sun },
+  { value: "light", label: "Ljust", hint: "UFtorgets vanliga utseende.", icon: Sun },
   { value: "dark", label: "Mörkt", hint: "Skonsamt för ögonen på kvällen.", icon: Moon },
   { value: "system", label: "Automatiskt", hint: "Följer inställningen på din enhet.", icon: Monitor },
 ];
@@ -209,7 +209,7 @@ export function DeleteAccountButton({ ownsCompany }: { ownsCompany: boolean }) {
   if (ownsCompany) {
     return (
       <p className="rounded-2xl bg-secondary/70 p-3 text-sm text-muted-foreground">
-        {t("Kontot driver ett UF-företag och kan inte tas bort här. Kontakta UF-Torget så hjälper vi er att avsluta butiken.")}
+        {t("Kontot driver ett UF-företag och kan inte tas bort här. Kontakta UFtorget så hjälper vi er att avsluta butiken.")}
       </p>
     );
   }

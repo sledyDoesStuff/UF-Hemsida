@@ -14,7 +14,7 @@ import { checkoutRequestSchema, fieldErrors, firstError } from "@/lib/validation
  * 1. place_order() creates a `pending` order (server-side prices, stock reserved)
  * 2. a Stripe Checkout Session is created as a *direct charge* on the UF
  *    company's own connected account (card + Klarna). The UF company is the
- *    merchant of record and pays Stripe's fees itself; UF-Torget only takes
+ *    merchant of record and pays Stripe's fees itself; UFtorget only takes
  *    its application fee (5 % on Bas, 2 % on Plus – src/lib/plans.ts).
  * 3. the Connect webhook (or the thank-you page) marks the order as paid.
  */
@@ -84,7 +84,7 @@ export async function POST(request: Request) {
           locale: "sv",
           metadata,
           payment_intent_data: {
-            description: `${details.company.name} via UF-Torget`,
+            description: `${details.company.name} via UFtorget`,
             application_fee_amount: applicationFee > 0 ? applicationFee : undefined,
             metadata,
           },

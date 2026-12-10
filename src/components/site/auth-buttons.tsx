@@ -41,7 +41,7 @@ export async function AuthButtons() {
   );
 }
 
-/** For the people running UF-Torget: Swish fees waiting for approval. Visible on phones too. */
+/** For the people running UFtorget: Swish fees waiting for approval. Visible on phones too. */
 async function AdminButton() {
   const t = await getT();
   let waiting = 0;
@@ -52,7 +52,7 @@ async function AdminButton() {
   }
   return (
     <Button asChild variant="outline" className="relative">
-      <Link href="/admin" aria-label={waiting ? t("Admin – {antal} väntar", { antal: waiting }) : t("Admin")}>
+      <Link href="/admin" aria-label={waiting ? t("Admin: {antal} väntar", { antal: waiting }) : t("Admin")}>
         <ShieldCheck /> <span className="hidden md:inline">{t("Admin")}</span>
         {waiting > 0 && (
           <span className="absolute -top-1.5 -right-1.5 grid size-5 place-items-center rounded-full bg-sun-strong text-[11px] font-bold text-white">

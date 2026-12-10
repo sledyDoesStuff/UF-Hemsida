@@ -28,7 +28,7 @@ export async function AuthShell({
             <Package className="size-4 text-emerald-300" aria-hidden /> {t("Alla dina beställningar på ett ställe")}
           </li>
           <li className="flex items-center gap-2">
-            <Zap className="size-4 text-emerald-300" aria-hidden /> {t("Snabbare i kassan – vi fyller i dina uppgifter")}
+            <Zap className="size-4 text-emerald-300" aria-hidden /> {t("Snabbare i kassan, vi fyller i dina uppgifter")}
           </li>
           <li className="flex items-center gap-2">
             <CreditCard className="size-4 text-emerald-300" aria-hidden /> {t("Betala med kort, Klarna eller Swish")}
@@ -55,7 +55,7 @@ export async function AuthShell({
           </li>
           <li className="flex items-center gap-2">
             <BadgeCheck className="size-4 text-emerald-300" aria-hidden />{" "}
-            {t("{avgift} kr en gång per läsår – Plus om ni vill mer", { avgift: LISTING_FEE_SEK })}
+            {t("{avgift} kr en gång per läsår, Plus om ni vill mer", { avgift: LISTING_FEE_SEK })}
           </li>
         </ul>
       </>
@@ -68,13 +68,13 @@ export async function AuthShell({
           <div className="pointer-events-none absolute -bottom-24 -left-16 size-72 rounded-full bg-amber-400/20 blur-3xl" />
           <div className="relative flex items-center gap-3">
             <LogoMark />
-            <span className="text-lg font-extrabold">UF-Torget</span>
+            <span className="text-lg font-extrabold">UFtorget</span>
           </div>
           <div className="relative space-y-4">{pitch}</div>
           <p className="relative text-xs text-white/50">
             {audience === "kund"
               ? t("Kontot är gratis och du kan ta bort det när du vill.")
-              : t("Ett konto per UF-företag – dela inloggningen inom teamet.")}
+              : t("Ett konto per UF-företag. Dela inloggningen inom teamet.")}
           </p>
         </div>
         <div className="p-6 sm:p-10">

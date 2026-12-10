@@ -32,7 +32,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const locale = await lang();
   return {
     metadataBase: new URL(siteUrl()),
-    title: { default: `${SITE_NAME} – ${t(SITE_TAGLINE)}`, template: `%s · ${SITE_NAME}` },
+    title: { default: `${SITE_NAME} · ${t(SITE_TAGLINE)}`, template: `%s · ${SITE_NAME}` },
     description: t(SITE_DESCRIPTION),
     openGraph: {
       type: "website",

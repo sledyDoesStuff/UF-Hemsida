@@ -23,7 +23,7 @@ export async function sendMessageAction(input: {
   try {
     await enforceRateLimit("message");
     await data.sendMessage(parsed.data);
-    return { ok: true, message: "Tack! Ditt meddelande är skickat – UF-företaget svarar via e-post." };
+    return { ok: true, message: "Tack! Ditt meddelande är skickat och UF-företaget svarar via e-post." };
   } catch (error) {
     return actionError(userMessage(error, "Kunde inte skicka meddelandet. Försök igen om en stund."));
   }

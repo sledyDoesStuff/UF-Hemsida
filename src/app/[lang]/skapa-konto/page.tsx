@@ -17,7 +17,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const t = await getT();
   return {
     title: t("Skapa konto"),
-    description: t("Ett konto på UF-Torget sparar dina beställningar och fyller i kassan åt dig."),
+    description: t("Ett konto på UFtorget sparar dina beställningar och fyller i kassan åt dig."),
   };
 }
 

@@ -22,7 +22,7 @@ export default async function CreateCompanyPage() {
     <div className="container-page py-8 sm:py-12">
       <header className="mb-8 max-w-2xl">
         <p className="inline-flex items-center gap-1.5 rounded-full bg-brand-soft px-3 py-1 text-xs font-semibold text-brand-strong">
-          <Sparkles className="size-3.5" aria-hidden /> {t("Kom igång – det tar ungefär 10 minuter")}
+          <Sparkles className="size-3.5" aria-hidden /> {t("Kom igång på ungefär 10 minuter")}
         </p>
         <h1 className="mt-3 text-3xl font-extrabold tracking-tight sm:text-4xl">{t("Skapa er UF-butik")}</h1>
         <p className="mt-2 text-lg text-muted-foreground">

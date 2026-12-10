@@ -9,7 +9,7 @@ import { getStripe } from "@/lib/stripe";
 /**
  * POST /api/stripe/webhook
  *
- * Platform events ("Events on your account") – what UF companies pay UF-Torget:
+ * Platform events ("Events on your account") – what UF companies pay UFtorget:
  *   checkout.session.completed / async_payment_succeeded → registration fee paid / Plus started
  *   customer.subscription.created / updated / deleted    → Plus on or off
  *   invoice.paid                                          → Plus receipt

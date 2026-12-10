@@ -47,7 +47,7 @@ export async function signInAction(_prev: AuthFormState, formData: FormData): Pr
     const unconfirmed = /confirm/i.test(error.message);
     return {
       error: unconfirmed
-        ? "Bekräfta din e-postadress först – kolla inkorgen (och skräpposten)."
+        ? "Bekräfta din e-postadress först. Kolla inkorgen (och skräpposten)."
         : "Fel e-post eller lösenord.",
       email,
     };
@@ -141,7 +141,7 @@ export async function signUpCustomerAction(_prev: AuthFormState, formData: FormD
  * used to find out who is registered.
  */
 export async function requestPasswordResetAction(_prev: AuthFormState, formData: FormData): Promise<AuthFormState> {
-  if (isDemoMode()) return { error: "I demoläget finns inga lösenord – välj ett exempelföretag under Logga in." };
+  if (isDemoMode()) return { error: "I demoläget finns inga lösenord. Välj ett exempelföretag under Logga in." };
 
   const email = String(formData.get("email") ?? "");
   const parsed = resetRequestSchema.safeParse({ email });
@@ -166,7 +166,7 @@ export async function requestPasswordResetAction(_prev: AuthFormState, formData:
 
 /** /nytt-losenord – the reset link has signed the owner in; save the new password. */
 export async function updatePasswordAction(_prev: AuthFormState, formData: FormData): Promise<AuthFormState> {
-  if (isDemoMode()) return { error: "I demoläget finns inga lösenord – välj ett exempelföretag under Logga in." };
+  if (isDemoMode()) return { error: "I demoläget finns inga lösenord. Välj ett exempelföretag under Logga in." };
 
   const parsed = newPasswordFormSchema.safeParse({ password: formData.get("password"), confirm: formData.get("confirm") });
   if (!parsed.success) return { error: firstError(parsed.error), fieldErrors: fieldErrors(parsed.error) };

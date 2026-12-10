@@ -103,7 +103,7 @@ export function ProductDialog({
                       ? t("Slutsåld just nu")
                       : product.stock === null
                         ? product.type === "service"
-                          ? t("Bokas direkt – UF-företaget kontaktar dig")
+                          ? t("Bokas direkt och UF-företaget kontaktar dig")
                           : t("Tillverkas på beställning")
                         : t("{antal} st i lager", { antal: product.stock })}
                   </li>
@@ -123,7 +123,7 @@ export function ProductDialog({
                     <li className="flex items-start gap-2">
                       <Smartphone className="mt-0.5 size-4 shrink-0 text-sun-strong" aria-hidden />
                       <span>
-                        {t("Betala med Swish – Swish-nummer och ett unikt referensnummer visas när du lagt din beställning.")}
+                        {t("Betala med Swish. Swish-nummer och ett unikt referensnummer visas när du lagt din beställning.")}
                       </span>
                     </li>
                   )}

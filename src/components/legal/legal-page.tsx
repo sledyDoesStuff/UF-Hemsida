@@ -6,7 +6,7 @@ export function LegalPage({ doc, contentsLabel }: { doc: LegalDoc; contentsLabel
     <div className="container-page py-12 sm:py-16">
       <article className="mx-auto max-w-3xl">
         <header className="space-y-4 border-b pb-8">
-          <p className="text-sm font-bold tracking-wide text-brand-strong uppercase">UF-Torget</p>
+          <p className="text-sm font-bold tracking-wide text-brand-strong uppercase">UFtorget</p>
           <h1 className="text-4xl font-extrabold tracking-tight text-balance sm:text-5xl">{doc.title}</h1>
           <p className="text-lg text-pretty text-muted-foreground">{doc.intro}</p>
           <p className="text-sm text-muted-foreground">{doc.updated}</p>

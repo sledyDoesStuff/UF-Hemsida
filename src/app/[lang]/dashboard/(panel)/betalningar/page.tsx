@@ -42,7 +42,7 @@ async function Payments({ searchParams }: { searchParams: PageProps<"/[lang]/das
       <div>
         <h2 className="text-2xl font-bold tracking-tight">{t("Betalningar")}</h2>
         <p className="text-muted-foreground">
-          {t("Välj hur kunderna ska kunna betala. Ni kan använda ett av alternativen – eller båda.")}
+          {t("Välj hur kunderna ska kunna betala. Ni kan använda ett av alternativen eller båda.")}
         </p>
       </div>
 
@@ -52,7 +52,7 @@ async function Payments({ searchParams }: { searchParams: PageProps<"/[lang]/das
           <AlertTitle>{t("Tack! Butiken är publicerad")}</AlertTitle>
           <AlertDescription>
             <p>
-              {t("{namn} syns nu på UF-Torget. Sista steget: välj hur kunderna ska betala. Är ingen i teamet 18 år? Aktivera Swish nedan – det tar en minut.", { namn: company.name })}
+              {t("{namn} syns nu på UFtorget. Sista steget: välj hur kunderna ska betala. Är ingen i teamet 18 år? Aktivera Swish nedan, det tar bara en minut.", { namn: company.name })}
             </p>
           </AlertDescription>
         </Alert>
@@ -60,10 +60,10 @@ async function Payments({ searchParams }: { searchParams: PageProps<"/[lang]/das
       {query.valkommen === "1" && (
         <Alert variant="success">
           <PartyPopper aria-hidden />
-          <AlertTitle>{t("Välkommen till UF-Torget!")}</AlertTitle>
+          <AlertTitle>{t("Välkommen till UFtorget!")}</AlertTitle>
           <AlertDescription>
             <p>
-              {t("Sista steget: välj hur kunderna ska betala. Är ingen i teamet 18 år? Aktivera Swish nedan – det tar en minut.")}
+              {t("Sista steget: välj hur kunderna ska betala. Är ingen i teamet 18 år? Aktivera Swish nedan, det tar bara en minut.")}
             </p>
           </AlertDescription>
         </Alert>
@@ -91,7 +91,7 @@ async function Payments({ searchParams }: { searchParams: PageProps<"/[lang]/das
         ) : (
           <Alert variant="info">
             <Info aria-hidden />
-            <AlertTitle>{t("Tack – uppgifterna är skickade till Stripe")}</AlertTitle>
+            <AlertTitle>{t("Tack! Uppgifterna är skickade till Stripe")}</AlertTitle>
             <AlertDescription>
               <p>
                 {company.stripeDetailsSubmitted
@@ -137,7 +137,7 @@ async function Payments({ searchParams }: { searchParams: PageProps<"/[lang]/das
               <Lock className="size-4 text-brand-strong" aria-hidden /> {t("Ert Swish-nummer skyddas")}
             </p>
             <p className="mt-2 text-muted-foreground">
-              {t("Numret visas aldrig publikt i butiken – bara i kassan för kunder som lagt en beställning, tillsammans med orderns unika referensnummer.")}
+              {t("Numret visas aldrig publikt i butiken. Det syns bara i kassan för kunder som lagt en beställning, tillsammans med orderns unika referensnummer.")}
             </p>
             <Link href="/for-uf-foretag#betalningar" className="mt-3 inline-block font-semibold text-brand-strong hover:underline">
               {t("Läs mer om betalningar")}

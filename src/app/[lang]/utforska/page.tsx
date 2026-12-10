@@ -31,7 +31,7 @@ export default async function ExplorePage({ searchParams }: PageProps<"/[lang]/u
         <p className="text-sm font-bold tracking-wide text-brand-strong uppercase">{t("Marknadsplats")}</p>
         <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl">{t("Utforska UF-företag")}</h1>
         <p className="text-lg text-muted-foreground">
-          {t("Produkter och tjänster från elever i hela Sverige – filtrera på län, kategori eller hållbara UF-företag.")}
+          {t("Produkter och tjänster från elever i hela Sverige. Filtrera på län, kategori eller hållbara UF-företag.")}
         </p>
       </header>
 

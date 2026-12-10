@@ -94,7 +94,7 @@ export function CustomerSignUpForm() {
           <AlertDescription>{t(state.error)}</AlertDescription>
         </Alert>
       )}
-      <Field id="kund-namn" label={t("Namn")} error={state.fieldErrors?.name} hint={t("Valfritt – fylls i åt dig i kassan.")}>
+      <Field id="kund-namn" label={t("Namn")} error={state.fieldErrors?.name} hint={t("Valfritt. Fylls i åt dig i kassan.")}>
         <Input name="name" autoComplete="name" maxLength={100} />
       </Field>
       <Field id="kund-epost" label={t("E-post")} error={state.fieldErrors?.email}>
@@ -104,7 +104,7 @@ export function CustomerSignUpForm() {
         <Input name="password" type="password" autoComplete="new-password" required minLength={8} />
       </Field>
       <p className="text-xs text-muted-foreground">
-        {richText(t("Genom att skapa ett konto godkänner du UF-Torgets <villkor>villkor</villkor> och <integritet>integritetspolicy</integritet>."), {
+        {richText(t("Genom att skapa ett konto godkänner du UFtorgets <villkor>villkor</villkor> och <integritet>integritetspolicy</integritet>."), {
           villkor: (chunk) => (
             <Link href="/villkor" target="_blank" className="font-semibold underline underline-offset-2 hover:text-foreground">
               {chunk}
@@ -194,7 +194,7 @@ export function SignUpForm() {
         {state.fieldErrors?.ufConfirm && <p className="text-xs font-medium text-destructive">{t(state.fieldErrors.ufConfirm)}</p>}
       </div>
       <p className="text-xs text-muted-foreground">
-        {richText(t("Genom att skapa ett konto godkänner ni UF-Torgets <villkor>villkor</villkor> och <integritet>integritetspolicy</integritet>."), {
+        {richText(t("Genom att skapa ett konto godkänner ni UFtorgets <villkor>villkor</villkor> och <integritet>integritetspolicy</integritet>."), {
         villkor: (chunk) => (
           <Link href="/villkor" target="_blank" className="font-semibold underline underline-offset-2 hover:text-foreground">
             {chunk}

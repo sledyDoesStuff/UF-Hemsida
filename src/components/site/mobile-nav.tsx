@@ -25,7 +25,7 @@ export function MobileNav() {
       <SheetContent side="left" className="gap-0">
         <SheetHeader className="pb-4">
           <SheetTitle className="flex items-center gap-2.5">
-            <LogoMark className="size-8" /> UF-Torget
+            <LogoMark className="size-8" /> UFtorget
           </SheetTitle>
           <SheetDescription>{t("Marknadsplatsen för Sveriges UF-företag")}</SheetDescription>
         </SheetHeader>

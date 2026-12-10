@@ -24,7 +24,7 @@ export const storefront = {
   "(öppnas i ny flik)": "(opens in a new tab)",
   "Inga produkter eller tjänster ännu": "No products or services yet",
   "Lägg till produkter i steg 5 så syns de här.": "Add products in step 5 and they will show up here.",
-  "Titta in snart igen – eller skicka ett meddelande till teamet!": "Check back soon – or send the team a message!",
+  "Titta in snart igen eller skicka ett meddelande till teamet!": "Check back soon or send the team a message!",
   "Kontakta / Beställ": "Contact / Order",
   Beställ: "Order",
   Kontakta: "Contact",
@@ -32,13 +32,13 @@ export const storefront = {
   "Produkt från {namn}": "Product from {namn}",
   "Kontakta UF-företaget för mer information.": "Contact the UF company for more information.",
   "Slutsåld just nu": "Sold out right now",
-  "Bokas direkt – UF-företaget kontaktar dig": "Book directly – the UF company will contact you",
+  "Bokas direkt och UF-företaget kontaktar dig": "Book directly and the UF company will contact you",
   "Tillverkas på beställning": "Made to order",
   "{antal} st i lager": "{antal} in stock",
   "Frakt {pris} eller gratis upphämtning": "Shipping {pris} or free pickup",
   "Betala direkt med kort eller Klarna": "Pay directly by card or Klarna",
-  "Betala med Swish – Swish-nummer och ett unikt referensnummer visas när du lagt din beställning.":
-    "Pay with Swish – the Swish number and a unique reference number are shown once you have placed your order.",
+  "Betala med Swish. Swish-nummer och ett unikt referensnummer visas när du lagt din beställning.":
+    "Pay with Swish. The Swish number and a unique reference number are shown once you have placed your order.",
   "Lägg i varukorg · {pris}": "Add to cart · {pris}",
   "Visa varukorgen": "View cart",
   "Butiken förbereder sina betalningsalternativ. Skicka ett meddelande under Kontakta så hör UF-företaget av sig!":
@@ -55,8 +55,8 @@ export const storefront = {
   "Skicka meddelande": "Send message",
   "Kontakta oss": "Contact us",
   "Kontakta {namn}": "Contact {namn}",
-  "Ställ en fråga, be om en offert eller boka en tjänst – teamet svarar via e-post.":
-    "Ask a question, request a quote or book a service – the team replies by email.",
+  "Ställ en fråga, be om en offert eller boka en tjänst. Teamet svarar via e-post.":
+    "Ask a question, request a quote or book a service. The team replies by email.",
   "UF-företaget hittades inte": "UF company not found",
   "{namn} är ett UF-företag från {skola} i {ort}.": "{namn} is a UF company from {skola} in {ort}.",
   "Laddar butiken…": "Loading the shop…",

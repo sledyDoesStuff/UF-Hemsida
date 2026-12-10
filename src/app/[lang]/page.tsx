@@ -42,7 +42,7 @@ const STEPS = [
   {
     icon: TrendingUp,
     title: "3. Nå fler kunder",
-    text: "Sälj till hela Sverige – med kort och Klarna via Stripe, eller Swish om ni är under 18.",
+    text: "Sälj till hela Sverige med kort och Klarna via Stripe, eller Swish om ni är under 18.",
   },
 ];
 
@@ -61,7 +61,7 @@ export default async function HomePage() {
               <Sparkles className="size-4 text-sun" aria-hidden /> {t("Läsåret {år} · Kort, Klarna & Swish", { år: CURRENT_SCHOOL_YEAR })}
             </p>
             <h1 className="animate-fade-up text-4xl leading-[1.05] font-extrabold tracking-tight text-balance [animation-delay:80ms] sm:text-5xl lg:text-6xl">
-              {t("Upptäck framtidens entreprenörer –")}{" "}
+              {t("Upptäck framtidens entreprenörer och")}{" "}
               <span className="relative whitespace-nowrap text-brand-strong">
                 {t("stötta lokala")}
                 <svg aria-hidden viewBox="0 0 300 12" className="absolute -bottom-2 left-0 h-3 w-full text-sun" preserveAspectRatio="none">
@@ -124,7 +124,7 @@ export default async function HomePage() {
           id="utvalda"
           eyebrow={t("Utvalda UF-företag")}
           title={t("Unga företag med stora idéer")}
-          description={t("Handplockade UF-företag från hela landet – från hållbart hantverk till kaffe och kod.")}
+          description={t("Handplockade UF-företag från hela landet, från hållbart hantverk till kaffe och kod.")}
           action={
             <Button asChild variant="outline">
               <Link href="/utforska?visa=foretag">
@@ -146,7 +146,7 @@ export default async function HomePage() {
             align="center"
             eyebrow={t("Hur det fungerar")}
             title={t("Från idé till första kund på en eftermiddag")}
-            description={t("Ni sköter er försäljning – vi gör det enkelt att synas. {avgift} kr i registreringsavgift per läsår, sedan betalar ni bara när ni säljer.", { avgift: LISTING_FEE_SEK })}
+            description={t("Ni sköter er försäljning, vi gör det enkelt att synas. {avgift} kr i registreringsavgift per läsår, sedan betalar ni bara när ni säljer.", { avgift: LISTING_FEE_SEK })}
           />
           <ol className="grid gap-5 md:grid-cols-3">
             {STEPS.map((step) => (
@@ -210,7 +210,7 @@ export default async function HomePage() {
             {[
               { icon: ShieldCheck, title: "Registrerade UF-företag", text: "Endast aktiva UF-företag får sälja på torget." },
               { icon: CreditCard, title: "Kort & Klarna via Stripe", text: "Betalningen verifieras automatiskt." },
-              { icon: Smartphone, title: "Swish med referens", text: "Unikt referensnummer per order – lätt att stämma av." },
+              { icon: Smartphone, title: "Swish med referens", text: "Unikt referensnummer per order, lätt att stämma av." },
               { icon: MessageCircle, title: "Direktkontakt", text: "Frågor går direkt till eleverna som driver företaget." },
             ].map((item) => (
               <li key={item.title} className="rounded-2xl bg-white/[0.06] p-5 ring-1 ring-white/10 transition duration-300 hover:-translate-y-0.5 hover:bg-white/[0.1]">
@@ -277,7 +277,7 @@ async function FeaturedCompanies() {
     return (
       <div className="rounded-3xl border border-dashed bg-card p-10 text-center">
         <p className="font-semibold">{t("Inga UF-företag ännu")}</p>
-        <p className="mt-1 text-sm text-muted-foreground">{t("Bli först ut – registrera ert UF-företag idag!")}</p>
+        <p className="mt-1 text-sm text-muted-foreground">{t("Bli först ut och registrera ert UF-företag idag!")}</p>
       </div>
     );
   }

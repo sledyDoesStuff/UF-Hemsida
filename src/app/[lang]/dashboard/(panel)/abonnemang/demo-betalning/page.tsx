@@ -44,7 +44,7 @@ async function DemoBilling({ searchParams }: { searchParams: PageProps<"/[lang]/
     <div className="mx-auto grid max-w-xl gap-5 rounded-3xl border bg-card p-6 sm:p-8">
       <Alert variant="warning">
         <Lock aria-hidden />
-        <AlertTitle>{t("Demoläge – simulerad Stripe Checkout")}</AlertTitle>
+        <AlertTitle>{t("Demoläge: simulerad Stripe Checkout")}</AlertTitle>
         <AlertDescription>
           {t("Här skickas ni annars till Stripes säkra betalsida. Inga pengar dras i demoläget.")}
         </AlertDescription>
@@ -52,8 +52,8 @@ async function DemoBilling({ searchParams }: { searchParams: PageProps<"/[lang]/
       <div>
         <p className="text-sm text-muted-foreground">
           {kind === "listing_fee"
-            ? t("Registreringsavgift – {namn}, läsåret {år}", { namn: company.name, år: CURRENT_SCHOOL_YEAR })
-            : t("UF-Torget Plus – {namn}", { namn: company.name })}
+            ? t("Registreringsavgift för {namn}, läsåret {år}", { namn: company.name, år: CURRENT_SCHOOL_YEAR })
+            : t("UFtorget Plus för {namn}", { namn: company.name })}
         </p>
         <p className="text-4xl font-extrabold tracking-tight tabular-nums">
           {formatSek(amount)}

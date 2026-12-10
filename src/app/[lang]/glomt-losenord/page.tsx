@@ -20,7 +20,7 @@ export default async function ForgotPasswordPage({ searchParams }: PageProps<"/[
     <AuthShell title={t("Glömt lösenordet?")} subtitle={t("Skriv er e-postadress så skickar vi en länk där ni väljer ett nytt lösenord.")}>
       {isDemoMode() ? (
         <div className="grid gap-4">
-          <p className="text-muted-foreground">{t("I demoläget finns inga lösenord – välj ett exempelföretag under Logga in.")}</p>
+          <p className="text-muted-foreground">{t("I demoläget finns inga lösenord. Välj ett exempelföretag under Logga in.")}</p>
           <Button asChild size="lg">
             <Link href="/logga-in">{t("Logga in")}</Link>
           </Button>

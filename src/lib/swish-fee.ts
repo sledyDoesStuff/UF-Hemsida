@@ -4,7 +4,7 @@ import { formatSwishNumber, isValidSwishNumber, swishDigits } from "@/lib/swish"
 
 /**
  * Paying the registration fee with Swish straight to the people running
- * UF-Torget (migration 006). Switched on by FEE_SWISH_NUMBER; an admin
+ * UFtorget (migration 006). Switched on by FEE_SWISH_NUMBER; an admin
  * (ADMIN_EMAILS, src/lib/admin.ts) approves each payment on /admin.
  */
 export interface FeeSwishConfig {
@@ -22,7 +22,7 @@ export function feeSwishConfig(): FeeSwishConfig | null {
   const raw = process.env.FEE_SWISH_NUMBER?.trim();
   if (!raw) return null;
   if (!isValidSwishNumber(raw)) {
-    if (!warned) console.warn("[swish-fee] FEE_SWISH_NUMBER is not a valid Swish number – Swish for the fee is off.");
+    if (!warned) console.warn("[swish-fee] FEE_SWISH_NUMBER is not a valid Swish number, so Swish for the fee is off.");
     warned = true;
     return null;
   }

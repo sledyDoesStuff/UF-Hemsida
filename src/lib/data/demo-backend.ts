@@ -691,7 +691,7 @@ const methods: DataBackend = {
     if (db().companies.some((c) => c.ownerId === viewer.userId)) {
       throw new DataError(
         "conflict",
-        "Kontot driver ett UF-företag och kan inte tas bort här. Kontakta UF-Torget så hjälper vi er att avsluta butiken.",
+        "Kontot driver ett UF-företag och kan inte tas bort här. Kontakta UFtorget så hjälper vi er att avsluta butiken.",
       );
     }
     delete customers()[viewer.userId];
@@ -819,7 +819,7 @@ const methods: DataBackend = {
   async confirmSwishOrder(companyId, orderId) {
     const order = ownOrder(companyId, orderId);
     if (order.status !== "pending_swish") {
-      throw new DataError("conflict", "Ordern väntar inte längre på Swish – den är redan hanterad.");
+      throw new DataError("conflict", "Ordern väntar inte längre på Swish. Den är redan hanterad.");
     }
     order.status = "paid";
     order.paidAt = nowIso();
@@ -1053,7 +1053,7 @@ const methods: DataBackend = {
       companyId,
       kind: "plus",
       amountSek: payment.amountSek,
-      description: "UF-Torget Plus – 1 månad",
+      description: "UFtorget Plus, 1 månad",
       reference: payment.reference,
       receiptUrl: payment.receiptUrl,
       paidAt: nowIso(),

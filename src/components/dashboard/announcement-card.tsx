@@ -51,7 +51,7 @@ export function AnnouncementCard({ isPlus, initial }: { isPlus: boolean; initial
           {!isPlus && <Lock className="size-4 text-muted-foreground" aria-label={t("Ingår i Plus")} />}
         </h3>
         <p className="mt-1 text-sm text-muted-foreground">
-          {t("En kort rad högst upp i butiken – nyheter, rea eller var ni står och säljer nästa gång.")}
+          {t("En kort rad högst upp i butiken, till exempel nyheter, rea eller var ni står och säljer nästa gång.")}
         </p>
       </div>
 

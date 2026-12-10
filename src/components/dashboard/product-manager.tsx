@@ -44,7 +44,7 @@ function stockLabel(product: Product, t: Translate): string {
 function limitReason(plan: PlanId, t: Translate): string {
   const limit = PLANS[plan].visibleProductLimit;
   return plan === "plus"
-    ? t("Plus visar {antal} åt gången – dölj en annan produkt först.", { antal: limit })
+    ? t("Plus visar {antal} åt gången. Dölj en annan produkt först.", { antal: limit })
     : t("Bas visar {antal} åt gången. Dölj en annan produkt eller uppgradera till Plus.", { antal: limit });
 }
 
@@ -128,7 +128,7 @@ export function ProductManager({ products, plan }: { products: Product[]; plan: 
           <Package className="size-8 text-muted-foreground" aria-hidden />
           <p className="font-semibold">{t("Inga produkter än")}</p>
           <p className="max-w-sm text-sm text-muted-foreground">
-            {t("Lägg till det ni säljer – en bild, ett pris och en kort beskrivning räcker långt.")}
+            {t("Lägg till det ni säljer. En bild, ett pris och en kort beskrivning räcker långt.")}
           </p>
           <Button onClick={() => openEditor(null)} className="mt-2">
             <Plus /> {t("Lägg till första produkten")}

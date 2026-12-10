@@ -61,7 +61,7 @@ export function SwishSettingsCard({ initial }: { initial: SwishSettings }) {
           <div>
             <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">{t("Alternativ 2")}</p>
             <h3 id="swish-rubrik" className="text-lg font-bold tracking-tight">
-              {t("Swish – manuell betalning")}
+              {t("Swish: manuell betalning")}
             </h3>
           </div>
         </div>
@@ -94,7 +94,7 @@ export function SwishSettingsCard({ initial }: { initial: SwishSettings }) {
               kind === "business"
                 ? t("✓ Swish Företag (123-nummer)")
                 : kind === "mobile"
-                  ? t("✓ Mobilnummer – visas bara för kunder som lagt en beställning")
+                  ? t("✓ Mobilnummer, visas bara för kunder som lagt en beställning")
                   : t("123-nummer eller mobilnummer")
             }
           >

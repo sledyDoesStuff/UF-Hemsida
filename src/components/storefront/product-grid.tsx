@@ -47,7 +47,7 @@ export function ProductGrid({
         <PackageOpen className="size-8 text-muted-foreground" aria-hidden />
         <p className="font-semibold">{t("Inga produkter eller tjänster ännu")}</p>
         <p className="max-w-sm text-sm text-muted-foreground">
-          {preview ? t("Lägg till produkter i steg 5 så syns de här.") : t("Titta in snart igen – eller skicka ett meddelande till teamet!")}
+          {preview ? t("Lägg till produkter i steg 5 så syns de här.") : t("Titta in snart igen eller skicka ett meddelande till teamet!")}
         </p>
       </div>
     );

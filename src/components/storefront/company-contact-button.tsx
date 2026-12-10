@@ -31,7 +31,7 @@ export function CompanyContactButton({
           <DialogHeader>
             <DialogTitle>{t("Kontakta {namn}", { namn: companyName })}</DialogTitle>
             <DialogDescription>
-              {t("Ställ en fråga, be om en offert eller boka en tjänst – teamet svarar via e-post.")}
+              {t("Ställ en fråga, be om en offert eller boka en tjänst. Teamet svarar via e-post.")}
             </DialogDescription>
           </DialogHeader>
           <ContactForm

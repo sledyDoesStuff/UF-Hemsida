@@ -1,9 +1,9 @@
 import type { CategorySlug, RegionSlug } from "@/lib/types";
 
-export const SITE_NAME = "UF-Torget";
+export const SITE_NAME = "UFtorget";
 export const SITE_TAGLINE = "Marknadsplatsen för Sveriges UF-företag";
 export const SITE_DESCRIPTION =
-  "Upptäck och handla från UF-företag i hela Sverige. Stötta unga entreprenörer – köp produkter och tjänster direkt från elever som driver UF-företag.";
+  "Upptäck och handla från UF-företag i hela Sverige. Stötta unga entreprenörer genom att köpa produkter och tjänster direkt från elever som driver UF-företag.";
 
 /** The Ung Företagsamhet school year shown in trust banners. Override per deploy. */
 export const CURRENT_SCHOOL_YEAR = process.env.NEXT_PUBLIC_SCHOOL_YEAR ?? "2026/27";

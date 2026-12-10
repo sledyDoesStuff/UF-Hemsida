@@ -15,7 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const t = await getT();
   return {
     title: t("Kategorier"),
-    description: t("Design & Hantverk, Tech & Appar, Mat & Dryck, Hållbarhet, Tjänster och Event – hitta rätt UF-företag."),
+    description: t("Hitta rätt UF-företag inom Design & Hantverk, Tech & Appar, Mat & Dryck, Hållbarhet, Tjänster och Event."),
   };
 }
 
@@ -35,7 +35,7 @@ export default async function CategoriesPage() {
         <p className="text-sm font-bold tracking-wide text-brand-strong uppercase">{t("Kategorier")}</p>
         <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl">{t("Vad är du sugen på?")}</h1>
         <p className="text-lg text-muted-foreground">
-          {t("Från handgjorda presenter till hemsidor och festfixare – UF-företagen täcker det mesta.")}
+          {t("Från handgjorda presenter till hemsidor och festfixare. UF-företagen täcker det mesta.")}
         </p>
       </header>
       <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">

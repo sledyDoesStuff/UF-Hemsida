@@ -31,7 +31,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/[lang]/log
   return (
     <AuthShell
       title={t("Logga in")}
-      subtitle={demo ? t("Demoläge: logga in som kund eller som ett exempelföretag.") : t("Välkommen tillbaka till UF-Torget.")}
+      subtitle={demo ? t("Demoläge: logga in som kund eller som ett exempelföretag.") : t("Välkommen tillbaka till UFtorget.")}
     >
       <Suspense fallback={<Skeleton className="h-72 rounded-3xl" />}>
         <LoginContent searchParams={searchParams} demo={demo} />

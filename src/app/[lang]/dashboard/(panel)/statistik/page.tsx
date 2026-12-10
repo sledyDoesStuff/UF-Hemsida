@@ -68,7 +68,7 @@ async function Statistics() {
       <div>
         <h2 className="text-2xl font-bold tracking-tight">{t("Statistik")}</h2>
         <p className="text-muted-foreground">
-          {t("Senaste {dagar} dagarna, jämfört med {dagar} dagarna innan. Besök räknas en gång per webbläsarflik och dag – inga cookies.", { dagar: STATS_DAYS })}
+          {t("Senaste {dagar} dagarna, jämfört med {dagar} dagarna innan. Besök räknas en gång per webbläsarflik och dag, utan cookies.", { dagar: STATS_DAYS })}
         </p>
       </div>
 
@@ -204,7 +204,7 @@ async function StatsTable({ days }: { days: StatsDay[] }) {
                 <td className="py-1.5 text-right">{day.views}</td>
                 <td className="py-1.5 text-right">{day.productClicks}</td>
                 <td className="py-1.5 text-right">{day.orders}</td>
-                <td className="py-1.5 text-right">{day.revenueSek > 0 ? formatSek(day.revenueSek) : "–"}</td>
+                <td className="py-1.5 text-right">{formatSek(day.revenueSek)}</td>
               </tr>
             ))}
           </tbody>
@@ -234,11 +234,11 @@ async function PlusTeaser({ views }: { views: number }) {
             {t("Er butik hade {antal} besök de senaste {dagar} dagarna.", { antal: numberFormat.format(views), dagar: STATS_DAYS })}
           </p>
           <p className="text-muted-foreground">
-            {t("Med Plus ser ni besök och produktklick dag för dag, vilka produkter som lockar mest och hur många besök som blir beställningar. Statistiken samlas redan in – den finns där direkt när ni uppgraderar.")}
+            {t("Med Plus ser ni besök och produktklick dag för dag, vilka produkter som lockar mest och hur många besök som blir beställningar. Statistiken samlas redan in, så den finns där direkt när ni uppgraderar.")}
           </p>
           <Button asChild variant="navy" size="lg" className="justify-self-start">
             <Link href="/dashboard/abonnemang">
-              <Sparkles /> {t("Uppgradera till Plus – {pris} kr/mån", { pris: PLANS.plus.monthlyPriceSek })} <ArrowRight />
+              <Sparkles /> {t("Uppgradera till Plus för {pris} kr/mån", { pris: PLANS.plus.monthlyPriceSek })} <ArrowRight />
             </Link>
           </Button>
         </div>

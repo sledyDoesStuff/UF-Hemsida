@@ -15,7 +15,7 @@ import { LISTING_FEE_SEK } from "@/lib/plans";
  * "Publicera butiken" / "Avpublicera". Before the registration fee is paid it
  * leads to paying it instead – paying publishes the shop. Card is the only way
  * to pay (`feeCheckout`) → straight to the checkout; otherwise (Swish to
- * UF-Torget on, or no card payments) → the fee section on /dashboard/abonnemang.
+ * UFtorget on, or no card payments) → the fee section on /dashboard/abonnemang.
  */
 export function PublishToggle({
   published,

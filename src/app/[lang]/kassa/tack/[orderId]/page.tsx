@@ -99,7 +99,7 @@ async function ThankYou({
             ? t("Betalningen är klar och {namn} har fått din order. De hör av sig om leveransen.", { namn: order.company.name })
             : order.status === "cancelled"
               ? t("Ordern avbröts och inga pengar har dragits. Din varukorg finns kvar om du vill försöka igen.")
-              : t("Vi väntar på bekräftelse från Stripe. Sidan uppdateras automatiskt – det brukar ta några sekunder.")}
+              : t("Vi väntar på bekräftelse från Stripe. Sidan uppdateras automatiskt, det brukar ta några sekunder.")}
         </p>
         <p className="text-xs text-muted-foreground">{t("Ordernummer: {nr}", { nr: order.id.slice(0, 8).toUpperCase() })}</p>
         <div className="mt-2 flex flex-col gap-3 sm:flex-row">

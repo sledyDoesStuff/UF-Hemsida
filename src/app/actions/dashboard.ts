@@ -74,7 +74,7 @@ export async function createCompanyAction(input: OnboardingFormValues): Promise<
   const result = await run<undefined>("Kunde inte skapa UF-företaget.", async () => {
     const viewer = await getViewer();
     if (!viewer) throw new DataError("unauthenticated", "Du är utloggad. Logga in igen.");
-    if (await getOwnCompany()) throw new DataError("conflict", "Ni har redan ett UF-företag på UF-Torget.");
+    if (await getOwnCompany()) throw new DataError("conflict", "Ni har redan ett UF-företag på UFtorget.");
     const { profile, team, products } = parsed.data;
     const company = await data.createCompany(viewer, { profile: toProfileInput(profile), team, products });
     created = { company, email: viewer.email ?? company.contactEmail ?? null };
@@ -84,7 +84,7 @@ export async function createCompanyAction(input: OnboardingFormValues): Promise<
   const { company, email } = created;
 
   let next = "/dashboard/abonnemang?valkommen=1";
-  // With Swish to UF-Torget on, the payment method is chosen on /dashboard/abonnemang.
+  // With Swish to UFtorget on, the payment method is chosen on /dashboard/abonnemang.
   if (parsed.data.payNow && feeCheckoutIsDirect()) {
     try {
       // getOwnCompany() is cached per request (still null here), so pass the new company along.
@@ -130,7 +130,7 @@ export async function setPublishedAction(published: boolean): Promise<ActionResu
     refresh();
     return {
       ok: true,
-      message: published ? "Butiken är publicerad och syns på UF-Torget." : "Butiken är avpublicerad.",
+      message: published ? "Butiken är publicerad och syns på UFtorget." : "Butiken är avpublicerad.",
     };
   });
 }
@@ -188,7 +188,7 @@ export async function confirmSwishOrderAction(orderId: string): Promise<ActionRe
     const company = await requireCompany();
     await data.confirmSwishOrder(company.id, orderId);
     refresh();
-    return { ok: true, message: "Swish-betalningen är bekräftad – ordern är betald." };
+    return { ok: true, message: "Swish-betalningen är bekräftad och ordern är betald." };
   });
 }
 
@@ -256,7 +256,7 @@ export async function simulateStripeApprovalAction(): Promise<ActionResult> {
       payoutsEnabled: true,
     });
     refresh();
-    return { ok: true, message: "Stripe-kontot är aktivt (demo) – kort och Klarna visas nu i kassan." };
+    return { ok: true, message: "Stripe-kontot är aktivt (demo). Kort och Klarna visas nu i kassan." };
   });
 }
 
@@ -270,7 +270,7 @@ export async function startBillingAction(kind: BillingKind): Promise<ActionResul
   const result = await run<undefined>("Kunde inte starta betalningen.", async () => {
     if (!isBillingKind(kind)) throw new DataError("invalid", "Okänd betalning.");
     await requireCompany();
-    // No card payments (e.g. only Swish to UF-Torget) → the fee section, where Swish is.
+    // No card payments (e.g. only Swish to UFtorget) → the fee section, where Swish is.
     if (kind === "listing_fee" && !canPayFeeByCard()) {
       url = "/dashboard/abonnemang#registrering";
       return { ok: true };
@@ -295,7 +295,7 @@ export async function completeDemoBillingAction(kind: BillingKind): Promise<Acti
   redirect(kind === "listing_fee" ? "/dashboard/betalningar?publicerad=1" : "/dashboard/abonnemang?plus=aktiv");
 }
 
-/** "Vi har swishat": the registration fee was swished to UF-Torget → waits for an admin. */
+/** "Vi har swishat": the registration fee was swished to UFtorget → waits for an admin. */
 export async function submitFeeSwishAction(payerName: string): Promise<ActionResult> {
   const name = typeof payerName === "string" ? payerName.trim() : "";
   if (name.length > 80) {
@@ -303,7 +303,7 @@ export async function submitFeeSwishAction(payerName: string): Promise<ActionRes
   }
   return run("Kunde inte skicka in Swish-betalningen.", async () => {
     const company = await requireCompany();
-    if (!feeSwishConfig()) throw new DataError("unavailable", "Swish till UF-Torget är inte påslaget.");
+    if (!feeSwishConfig()) throw new DataError("unavailable", "Swish till UFtorget är inte påslaget.");
     if (company.listingFeePaidAt) throw new DataError("conflict", "Registreringsavgiften är redan betald.");
     await data.submitFeeSwishRequest(company.id, {
       amountSek: LISTING_FEE_SEK,
@@ -323,7 +323,7 @@ export async function setPlusCancellationAction(cancel: boolean): Promise<Action
       ok: true,
       message: cancel
         ? "Plus är uppsagt och avslutas när den betalda perioden är slut."
-        : "Uppsägningen är ångrad – Plus fortsätter som vanligt.",
+        : "Uppsägningen är ångrad. Plus fortsätter som vanligt.",
     };
   });
 }

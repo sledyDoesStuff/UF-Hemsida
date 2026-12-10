@@ -106,7 +106,7 @@ export function buildSeedBilling(now = Date.now()): { payments: SeedPayment[]; s
         companyId: company.id,
         kind: "plus",
         amountSek: PLANS.plus.monthlyPriceSek,
-        description: "UF-Torget Plus – 1 månad",
+        description: "UFtorget Plus, 1 månad",
         reference: `seed_plus_${key}_${month}`,
         paidAt: iso(daysAgo),
       });

@@ -489,7 +489,7 @@ export const supabaseBackend: DataBackend = {
     if (owned?.length) {
       throw new DataError(
         "conflict",
-        "Kontot driver ett UF-företag och kan inte tas bort här. Kontakta UF-Torget så hjälper vi er att avsluta butiken.",
+        "Kontot driver ett UF-företag och kan inte tas bort här. Kontakta UFtorget så hjälper vi er att avsluta butiken.",
       );
     }
     // Orders keep the buyer's name and e-mail for the UF company's bookkeeping; buyer_id is set to null (001).
@@ -559,7 +559,7 @@ export const supabaseBackend: DataBackend = {
         throw toDataError(error, "Kunde inte skapa UF-företaget.");
       }
     }
-    if (!companyId) throw new DataError("conflict", "Namnet är upptaget – prova ett annat namn.");
+    if (!companyId) throw new DataError("conflict", "Namnet är upptaget. Prova ett annat namn.");
     const id = companyId;
 
     await replaceTeam(supabase, id, input.team);
@@ -668,7 +668,7 @@ export const supabaseBackend: DataBackend = {
       .eq("status", "pending_swish")
       .select("id");
     check(error, "Kunde inte bekräfta betalningen.");
-    if (!data?.length) throw new DataError("conflict", "Ordern väntar inte längre på Swish – den är redan hanterad.");
+    if (!data?.length) throw new DataError("conflict", "Ordern väntar inte längre på Swish. Den är redan hanterad.");
   },
 
   async cancelOrder(companyId, orderId) {
@@ -902,7 +902,7 @@ export const supabaseBackend: DataBackend = {
   },
 
   // ---------------------------------------------------------------------------
-  // What UF companies pay UF-Torget – service role (webhook, checkout, return)
+  // What UF companies pay UFtorget – service role (webhook, checkout, return)
   // ---------------------------------------------------------------------------
 
   async getBillingAccount(companyId) {
@@ -985,7 +985,7 @@ export const supabaseBackend: DataBackend = {
         company_id: companyId,
         kind: "plus",
         amount_sek: payment.amountSek,
-        description: "UF-Torget Plus – 1 månad",
+        description: "UFtorget Plus, 1 månad",
         stripe_reference: payment.reference,
         receipt_url: payment.receiptUrl,
       },
@@ -995,7 +995,7 @@ export const supabaseBackend: DataBackend = {
   },
 
   // ---------------------------------------------------------------------------
-  // The registration fee swished to UF-Torget – service role (owner/admin actions)
+  // The registration fee swished to UFtorget – service role (owner/admin actions)
   // ---------------------------------------------------------------------------
 
   async submitFeeSwishRequest(companyId, input) {

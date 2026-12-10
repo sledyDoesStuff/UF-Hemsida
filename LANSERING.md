@@ -1,6 +1,6 @@
-# Lansera UF-Torget på riktigt
+# Lansera UFtorget på riktigt
 
-I dag körs UF-Torget i **demoläge**: exempelföretag, inga riktiga konton och simulerade kortbetalningar.
+I dag körs UFtorget i **demoläge**: exempelföretag, inga riktiga konton och simulerade kortbetalningar.
 Sajten går över till riktig drift av sig själv när Supabase-nycklarna finns på Netlify. Den här guiden tar dig
 dit, steg för steg. Räkna med ett par kvällar.
 
@@ -8,10 +8,10 @@ Gör stegen i ordning. Kör allt med Stripes **testnycklar** först (steg 5) och
 
 > **Supabase och Stripe hör ihop.** Så fort Supabase är kopplat försvinner demoläget: exempelföretagen
 > försvinner och sajten blir en riktig, tom marknadsplats. UF-företagen betalar registreringsavgiften via
-> UF-Torgets Stripe-konto, så **utan Stripe kan ingen publicera sin butik**. Lägg därför in Supabase- och
+> UFtorgets Stripe-konto, så **utan Stripe kan ingen publicera sin butik**. Lägg därför in Supabase- och
 > Stripe-nycklarna på Netlify samtidigt (steg 4).
 
-> **Viktigt om ålder:** Stripe-kontot för UF-Torget (plattformen) måste ägas av någon som är minst 18 år,
+> **Viktigt om ålder:** Stripe-kontot för UFtorget (plattformen) måste ägas av någon som är minst 18 år,
 > till exempel en förälder. Samma regel gäller UF-företagens egna Stripe-konton. Därför finns Swish för
 > UF-företag där ingen är 18.
 
@@ -52,7 +52,7 @@ timmen. Riktiga UF-företag får alltså inget bekräftelsemejl förrän du kopp
 2. Lägg till och verifiera din domän där (kräver en egen domän, se steg 6). Utan egen domän hamnar mejlen
    ofta i skräpposten.
 3. I Supabase: **Authentication → Emails → SMTP Settings**. Slå på **Custom SMTP** och fyll i uppgifterna
-   från e-posttjänsten. Avsändare till exempel `UF-Torget <hej@din-domän.se>`.
+   från e-posttjänsten. Avsändare till exempel `UFtorget <hej@din-domän.se>`.
 4. **Authentication → URL Configuration:**
    - Site URL: `https://uftorget.com`
    - Redirect URLs: lägg till `https://uftorget.com/**` och `https://uftorget.netlify.app/**`
@@ -68,7 +68,7 @@ timmen. Riktiga UF-företag får alltså inget bekräftelsemejl förrän du kopp
 
 ## 3. Stripe: kort och Klarna
 
-1. Skapa ett konto på [stripe.com](https://stripe.com) och aktivera det. Det här är UF-Torgets eget konto: hit
+1. Skapa ett konto på [stripe.com](https://stripe.com) och aktivera det. Det här är UFtorgets eget konto: hit
    går registreringsavgiften, Plus och era 5 % / 2 %.
 2. Aktivera **Connect** (Dashboard → Connect → Get started) och fyll i plattformsprofilen. Hur
    UF-företagens konton ska fungera ställer koden in själv: de får en egen full Stripe-dashboard och betalar
@@ -121,7 +121,7 @@ byter till Swish Företag. Fråga din bank vad som gäller.
 | `STRIPE_SECRET_KEY` | från steg 3, markera som **secret** |
 | `STRIPE_WEBHOOK_SECRET` | från steg 3, markera som **secret** |
 | `STRIPE_CONNECT_WEBHOOK_SECRET` | från steg 3, markera som **secret** |
-| `NEXT_PUBLIC_OPERATOR_NAME` | vem som driver UF-Torget, till exempel ditt namn eller UF-företagets namn |
+| `NEXT_PUBLIC_OPERATOR_NAME` | vem som driver UFtorget, till exempel ditt namn eller UF-företagets namn |
 | `NEXT_PUBLIC_CONTACT_EMAIL` | adressen kunder och UF-företag kan mejla |
 | `NEXT_PUBLIC_OPERATOR_ORG_NUMBER` | valfritt: organisationsnummer om ni har ett |
 | `NEXT_PUBLIC_OPERATOR_ADDRESS` | valfritt: postadress |
@@ -160,7 +160,7 @@ Hittar du fel: hör av dig innan du går vidare. Ta sedan bort testföretaget i 
 
 ## 6. Egen domän
 
-UF-Torget har domänen `uftorget.com`. `www.uftorget.com` och `uftorget.netlify.app` skickar besökarna vidare
+UFtorget har domänen `uftorget.com`. `www.uftorget.com` och `uftorget.netlify.app` skickar besökarna vidare
 dit. Netlify-adressen skickas vidare av sajten själv (`src/proxy.ts`) till adressen i `NEXT_PUBLIC_SITE_URL`.
 Undantag: `/api/…`, så att Stripe-webhooks som fortfarande pekar på netlify-adressen fungerar, och förhandsversioner
 som `deploy-preview-3--uftorget.netlify.app`.
@@ -186,9 +186,9 @@ Byter du domän igen:
 
 - **Juridiken:** texterna i `/villkor` och `/integritet` är en bra grund, men inte juridisk rådgivning. Låt
   gärna en vuxen med koll, er UF-rådgivare eller en jurist läsa dem. Texterna finns i `src/lib/legal.ts`.
-- **Ung Företagsamhet:** UF-Torget är inte anslutet till Ung Företagsamhet och får inte se ut att vara det.
+- **Ung Företagsamhet:** UFtorget är inte anslutet till Ung Företagsamhet och får inte se ut att vara det.
   Prata gärna med UF i din region innan ni marknadsför sajten mot UF-företag.
-- **Pengar och skatt:** avgifterna som kommer in på UF-Torgets Stripe-konto är inkomster för den som äger
+- **Pengar och skatt:** avgifterna som kommer in på UFtorgets Stripe-konto är inkomster för den som äger
   kontot och ska bokföras och deklareras.
 - **Säkerhetskopior:** Supabases gratisnivå pausar projekt som inte används på en vecka och har inga
   automatiska säkerhetskopior. Med riktiga kunder är Pro-planen (cirka 25 USD i månaden) värd pengarna.

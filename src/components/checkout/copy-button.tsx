@@ -49,7 +49,7 @@ export function CopyButton({
   const onClick = async () => {
     const ok = await copyText(value);
     if (!ok) {
-      toast.error(t("Kunde inte kopiera – markera och kopiera manuellt."));
+      toast.error(t("Kunde inte kopiera. Markera och kopiera manuellt."));
       return;
     }
     setCopied(true);

@@ -28,17 +28,17 @@ export async function generateMetadata(): Promise<Metadata> {
   const t = await getT();
   return {
     title: t("För UF-företag"),
-    description: t("Skapa en butik för ert UF-företag på några minuter. Ta betalt med kort och Klarna via Stripe – eller med Swish om ni är under 18."),
+    description: t("Skapa en butik för ert UF-företag på några minuter. Ta betalt med kort och Klarna via Stripe, eller med Swish om ni är under 18."),
   };
 }
 
 const FEATURES = [
-  { icon: Store, title: "Egen butikssida", text: "Omslagsbild, logga, om oss, sociala medier och ert team – på en snygg profil." },
+  { icon: Store, title: "Egen butikssida", text: "Omslagsbild, logga, om oss, sociala medier och ert team på en snygg profil." },
   { icon: Eye, title: "Live-förhandsvisning", text: "Se exakt hur butiken ser ut medan ni fyller i, innan ni publicerar." },
   { icon: PackagePlus, title: "Produkter & tjänster", text: "Priser i kronor, lagersaldo och bilder. Sälj fysiska varor eller boka tjänster." },
-  { icon: Inbox, title: "Beställningar & meddelanden", text: "Allt samlat i UF-panelen – bekräfta Swish, markera som skickat och svara kunder." },
-  { icon: ChartColumn, title: "Koll på försäljningen", text: "Se intäkter och ordrar direkt – och med Plus även besök, klick och konvertering." },
-  { icon: Users, title: "Hela teamet syns", text: "Visa VD, ekonomi, marknadsföring och sälj – kunder gillar att se vilka ni är." },
+  { icon: Inbox, title: "Beställningar & meddelanden", text: "Allt samlat i UF-panelen: bekräfta Swish, markera som skickat och svara kunder." },
+  { icon: ChartColumn, title: "Koll på försäljningen", text: "Se intäkter och ordrar direkt, och med Plus även besök, klick och konvertering." },
+  { icon: Users, title: "Hela teamet syns", text: "Visa VD, ekonomi, marknadsföring och sälj. Kunder gillar att se vilka ni är." },
 ];
 
 /** Placeholders used by the texts below (filled in at render time, after translation). */
@@ -52,7 +52,7 @@ const VARS = {
 const FAQ = [
   {
     q: "Vad kostar det?",
-    a: "{avgift} kr i registreringsavgift, en gång per läsår. Med Bas tar UF-Torget sedan {bas} % av kort- och Klarnaförsäljningen – med Plus ({plusPris} kr/mån) bara {plus} %. Swish-betalningar går direkt till er och UF-Torget tar ingen avgift på dem.",
+    a: "{avgift} kr i registreringsavgift, en gång per läsår. Med Bas tar UFtorget sedan {bas} % av kort- och Klarnaförsäljningen, med Plus ({plusPris} kr/mån) bara {plus} %. Swish-betalningar går direkt till er och UFtorget tar ingen avgift på dem.",
   },
   {
     q: "Vem betalar Stripes avgifter?",
@@ -60,10 +60,10 @@ const FAQ = [
   },
   {
     q: "Kan vi säga upp Plus?",
-    a: "Ja, när som helst – det finns ingen bindningstid. Plus gäller månaden ut. Sedan syns de tre första produkterna och resten döljs, inget raderas.",
+    a: "Ja, när som helst. Det finns ingen bindningstid. Plus gäller månaden ut. Sedan syns de tre första produkterna och resten döljs, inget raderas.",
   },
   {
-    q: "Vi är under 18 – kan vi ändå ta betalt?",
+    q: "Vi är under 18. Kan vi ändå ta betalt?",
     a: "Ja! Aktivera Swish med ert företags 123-nummer eller kassörens mobilnummer. Kunden får ett unikt referensnummer och en QR-kod, och ni bekräftar betalningen i panelen när pengarna kommit in.",
   },
   {
@@ -72,7 +72,7 @@ const FAQ = [
   },
   {
     q: "Måste vi vara registrerade hos Ung Företagsamhet?",
-    a: "Ja. UF-Torget är bara för UF-företag som är registrerade för det aktuella läsåret – ni intygar det när ni skapar butiken.",
+    a: "Ja. UFtorget är bara för UF-företag som är registrerade för det aktuella läsåret. Ni intygar det när ni skapar butiken.",
   },
 ];
 
@@ -89,7 +89,7 @@ export default async function ForCompaniesPage() {
               {t("Ge ert UF-företag en butik som känns som en riktig startup")}
             </h1>
             <p className="max-w-xl text-lg text-muted-foreground">
-              {t("Skapa profil, lägg upp produkter och börja sälja – på en eftermiddag. {avgift} kr för hela läsåret, sedan betalar ni bara när ni säljer.", VARS)}
+              {t("Skapa profil, lägg upp produkter och börja sälja på en eftermiddag. {avgift} kr för hela läsåret, sedan betalar ni bara när ni säljer.", VARS)}
             </p>
             <div className="flex flex-col gap-3 sm:flex-row">
               <Button asChild size="xl">
@@ -105,7 +105,7 @@ export default async function ForCompaniesPage() {
           <ol className="grid gap-3">
             {[
               ["1", "Skapa profil", "Namn, län, skola, kategori, pitch och team."],
-              ["2", "Lägg upp produkter/tjänster", "Bilder, priser och lager – förhandsgranska live."],
+              ["2", "Lägg upp produkter/tjänster", "Bilder, priser och lager. Förhandsgranska live."],
               ["3", "Publicera och nå fler kunder", "Betala {avgift} kr och dela länken på Instagram och TikTok."],
             ].map(([n, title, text]) => (
               <li key={n} className="flex items-start gap-4 rounded-3xl border bg-background p-5">
@@ -140,8 +140,8 @@ export default async function ForCompaniesPage() {
           <SectionHeading
             align="center"
             eyebrow={t("Betalningar")}
-            title={t("Två sätt att ta betalt – välj det som passar er")}
-            description={t("Många UF-elever är under 18 och kan inte ha ett eget Stripe-konto. Därför har UF-Torget en dubbel kassa.")}
+            title={t("Två sätt att ta betalt. Välj det som passar er")}
+            description={t("Många UF-elever är under 18 och kan inte ha ett eget Stripe-konto. Därför har UFtorget en dubbel kassa.")}
           />
           <div className="grid gap-5 lg:grid-cols-2">
             <div className="rounded-3xl border bg-background p-7">
@@ -151,12 +151,12 @@ export default async function ForCompaniesPage() {
                 </span>
                 <div>
                   <p className="text-xs font-bold tracking-wide text-muted-foreground uppercase">{t("Alternativ 1")}</p>
-                  <h3 className="text-lg font-bold">Stripe Connect – kort & Klarna</h3>
+                  <h3 className="text-lg font-bold">Stripe Connect: kort & Klarna</h3>
                 </div>
               </div>
               <ul className="mt-5 grid gap-2.5 text-sm">
                 <li className="flex gap-2">
-                  <BadgeCheck className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden /> {t("Betalningen verifieras automatiskt – ordern markeras som betald direkt.")}
+                  <BadgeCheck className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden /> {t("Betalningen verifieras automatiskt och ordern markeras som betald direkt.")}
                 </li>
                 <li className="flex gap-2">
                   <BadgeCheck className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden /> {t("Kunden kan dela upp betalningen med Klarna.")}
@@ -173,7 +173,7 @@ export default async function ForCompaniesPage() {
                 </span>
                 <div>
                   <p className="text-xs font-bold tracking-wide text-amber-800/70 uppercase">{t("Alternativ 2")}</p>
-                  <h3 className="text-lg font-bold">{t("Swish – perfekt för er under 18")}</h3>
+                  <h3 className="text-lg font-bold">{t("Swish, perfekt för er under 18")}</h3>
                 </div>
               </div>
               <ul className="mt-5 grid gap-2.5 text-sm">
@@ -184,7 +184,7 @@ export default async function ForCompaniesPage() {
                   <BadgeCheck className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden /> {t("Kunden får QR-kod och ett unikt referensnummer (t.ex. UF-9274).")}
                 </li>
                 <li className="flex gap-2">
-                  <BadgeCheck className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden /> {t("Ni bekräftar betalningen i panelen – lagret reserveras under tiden.")}
+                  <BadgeCheck className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden /> {t("Ni bekräftar betalningen i panelen. Lagret reserveras under tiden.")}
                 </li>
               </ul>
             </div>
@@ -197,7 +197,7 @@ export default async function ForCompaniesPage() {
           id="priser-rubrik"
           align="center"
           eyebrow={t("Priser")}
-          title={t("Ett pris för att synas – sedan väljer ni nivå")}
+          title={t("Ett pris för att synas, sedan väljer ni nivå")}
           description={t("Registreringsavgiften ({avgift} kr) betalas en gång och gäller hela läsåret {år}. Betala med kort eller Swish.", { ...VARS, år: CURRENT_SCHOOL_YEAR })}
         />
         <div className="mx-auto grid max-w-4xl items-stretch gap-5 md:grid-cols-2">
@@ -210,7 +210,7 @@ export default async function ForCompaniesPage() {
           </PlanCard>
         </div>
         <p className="mx-auto mt-6 max-w-2xl text-center text-sm text-muted-foreground">
-          {t("Stripes egna avgifter för kort och Klarna dras från ert Stripe-konto. Swish-betalningar går direkt till ert Swish-nummer – UF-Torget tar ingen avgift på dem.")}
+          {t("Stripes egna avgifter för kort och Klarna dras från ert Stripe-konto. Swish-betalningar går direkt till ert Swish-nummer och UFtorget tar ingen avgift på dem.")}
         </p>
       </section>
 

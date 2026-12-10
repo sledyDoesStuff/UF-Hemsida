@@ -102,7 +102,7 @@ async function uploadToStorage(blob: Blob, kind: ImageKind): Promise<string> {
   const supabase = createClient();
   const { data } = await supabase.auth.getClaims();
   const userId = data?.claims.sub;
-  if (!userId) throw new UploadError("Du är utloggad – logga in igen för att ladda upp bilder.");
+  if (!userId) throw new UploadError("Du är utloggad. Logga in igen för att ladda upp bilder.");
   const extension = blob.type === "image/webp" ? "webp" : blob.type === "image/png" ? "png" : "jpg";
   const id =
     typeof crypto.randomUUID === "function"

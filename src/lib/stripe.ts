@@ -13,7 +13,7 @@ export function getStripe(): Stripe {
   if (!key) throw new DataError("unavailable", "Kortbetalning är inte konfigurerad på servern ännu.");
   client ??= new Stripe(key, {
     apiVersion: "2026-11-18.endive",
-    appInfo: { name: "UF-Torget" },
+    appInfo: { name: "UFtorget" },
   });
   return client;
 }

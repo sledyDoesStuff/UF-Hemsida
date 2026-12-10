@@ -29,7 +29,7 @@ const COLUMNS = [
     ],
   },
   {
-    title: "Om UF-Torget",
+    title: "Om UFtorget",
     links: [
       { href: "/om", label: "Om plattformen" },
       { href: "/om#trygghet", label: "Trygg handel" },
@@ -50,7 +50,7 @@ export async function SiteFooter() {
         <div className="space-y-4">
           <Logo inverted />
           <p className="max-w-xs text-sm leading-relaxed text-white/70">
-            {t("Marknadsplatsen där Sveriges UF-företag säljer produkter och tjänster – och där du stöttar framtidens entreprenörer.")}
+            {t("Marknadsplatsen där Sveriges UF-företag säljer produkter och tjänster, och där du stöttar framtidens entreprenörer.")}
           </p>
           <div className="flex flex-wrap gap-1.5">
             {CATEGORIES.map((c) => (
@@ -75,7 +75,7 @@ export async function SiteFooter() {
                   </Link>
                 </li>
               ))}
-              {column.title === "Om UF-Torget" && contact.configured && (
+              {column.title === "Om UFtorget" && contact.configured && (
                 <li>
                   <a href={`mailto:${contact.email}`} className="text-sm text-white/70 transition hover:text-white">
                     {t("Kontakta oss")}
@@ -89,7 +89,7 @@ export async function SiteFooter() {
       <div className="border-t border-white/10">
         <div className="container-page flex flex-col gap-2 py-6 text-xs text-white/55 md:flex-row md:items-center md:justify-between">
           <p>
-            {t("© 2026 UF-Torget · Läsåret {år}. En oberoende marknadsplats för elever som driver UF-företag – inte ansluten till Ung Företagsamhet Sverige.", { år: CURRENT_SCHOOL_YEAR })}
+            {t("© 2026 UFtorget · Läsåret {år}. En oberoende marknadsplats för elever som driver UF-företag. Inte ansluten till Ung Företagsamhet Sverige.", { år: CURRENT_SCHOOL_YEAR })}
           </p>
           <LanguageChoice inverted className="md:order-last" />
           {demo && (

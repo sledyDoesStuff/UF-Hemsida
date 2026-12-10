@@ -144,15 +144,15 @@ export function StorefrontView({
           <dl className="grid gap-3">
             <div className="flex justify-between gap-4">
               <dt className="text-muted-foreground">{t("Skola")}</dt>
-              <dd className="text-right font-semibold">{company.school || "–"}</dd>
+              <dd className="text-right font-semibold">{company.school || t("Ej angivet")}</dd>
             </div>
             <div className="flex justify-between gap-4">
               <dt className="text-muted-foreground">{t("Kommun")}</dt>
-              <dd className="text-right font-semibold">{company.city || "–"}</dd>
+              <dd className="text-right font-semibold">{company.city || t("Ej angivet")}</dd>
             </div>
             <div className="flex justify-between gap-4">
               <dt className="text-muted-foreground">{t("Län")}</dt>
-              <dd className="text-right font-semibold">{region ? t(region.county) : "–"}</dd>
+              <dd className="text-right font-semibold">{region ? t(region.county) : t("Ej angivet")}</dd>
             </div>
             {hasPhysical && (
               <div className="flex justify-between gap-4">

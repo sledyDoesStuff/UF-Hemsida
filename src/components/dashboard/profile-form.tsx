@@ -97,10 +97,10 @@ export function ProfileForm({ company, team }: { company: Company; team: TeamMem
     <form onSubmit={submit} noValidate className="grid gap-6">
       <div>
         <h2 className="text-2xl font-bold tracking-tight">{t("Profil & team")}</h2>
-        <p className="text-muted-foreground">{t("Det här är er butik på UF-Torget. Ändringar syns direkt när ni sparar.")}</p>
+        <p className="text-muted-foreground">{t("Det här är er butik på UFtorget. Ändringar syns direkt när ni sparar.")}</p>
       </div>
 
-      <Section id="grunduppgifter" title={t("Grunduppgifter")} description={t("Namn, kategori och var ni finns – används i sök och filter.")}>
+      <Section id="grunduppgifter" title={t("Grunduppgifter")} description={t("Namn, kategori och var ni finns. Används i sök och filter.")}>
         <BasicsFields draft={draft} onChange={patch} errors={errors} />
       </Section>
       <Section id="pitch" title={t("Pitch & bilder")} description={t("Första intrycket: en tydlig mening, er historia, logga och omslagsbild.")}>

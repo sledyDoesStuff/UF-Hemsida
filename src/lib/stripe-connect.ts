@@ -10,7 +10,7 @@ import { getStripe, isPlaceholderStripeAccount, isStripeSimulated } from "@/lib/
  *
  * The account is the UF company's own (full Stripe Dashboard): card and Klarna
  * payments are direct charges on it, so the UF company pays Stripe's fees and
- * carries refunds/disputes itself. UF-Torget only takes its application fee.
+ * carries refunds/disputes itself. UFtorget only takes its application fee.
  * Stripe requires the account holder to be at least 18.
  */
 export async function startStripeOnboarding(origin: string): Promise<string> {

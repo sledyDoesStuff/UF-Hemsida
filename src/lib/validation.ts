@@ -44,7 +44,7 @@ export const imageUrlSchema = z
     if (!allowDataUrls()) return false;
     // Demo mode: a fresh upload, or one already moved to Netlify Blobs by demo-store.ts.
     return /^data:image\/(jpeg|png|webp);base64,[a-z0-9+/=]+$/i.test(value) || /^\/api\/demo-bild\/[a-f0-9]{32}$/.test(value);
-  }, "Ogiltig bild – ladda upp bilden igen.");
+  }, "Ogiltig bild. Ladda upp bilden igen.");
 
 export type SocialKind = "instagram" | "tiktok" | "linkedin" | "website";
 
@@ -142,7 +142,7 @@ export const onboardingSchema = z.object({
   team: teamSchema,
   products: z
     .array(productInputSchema)
-    .max(PLANS.bas.visibleProductLimit, `Lägg till högst ${PLANS.bas.visibleProductLimit} produkter nu – fler kan läggas till efteråt.`),
+    .max(PLANS.bas.visibleProductLimit, `Lägg till högst ${PLANS.bas.visibleProductLimit} produkter nu. Fler kan läggas till efteråt.`),
   confirmRegistered: z.literal(true, {
     error: "Bekräfta att ert UF-företag är registrerat hos Ung Företagsamhet.",
   }),

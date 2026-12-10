@@ -164,7 +164,7 @@ export function SwishPayment({ order }: { order: PublicOrder }) {
             copyLabel={t("referensen")}
             hint={
               <span className="text-amber-900">
-                {t("Skriv exakt {ref} som meddelande i Swish – annars kan UF-företaget inte koppla betalningen till din order.", { ref: reference })}
+                {t("Skriv exakt {ref} som meddelande i Swish. Annars kan UF-företaget inte koppla betalningen till din order.", { ref: reference })}
               </span>
             }
           />

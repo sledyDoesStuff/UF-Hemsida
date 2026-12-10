@@ -311,7 +311,7 @@ export interface PlacedOrder {
   swishReference: string | null;
 }
 
-/** Something a UF company paid UF-Torget (registration fee or a Plus month). */
+/** Something a UF company paid UFtorget (registration fee or a Plus month). */
 export interface PlatformPayment {
   id: string;
   kind: "listing_fee" | "plus";
@@ -329,7 +329,7 @@ export interface PlusSubscription {
 }
 
 /** "Abonnemang" in the dashboard. */
-/** The registration fee swished straight to UF-Torget, waiting for an admin (006). */
+/** The registration fee swished straight to UFtorget, waiting for an admin (006). */
 export type FeeSwishStatus = "pending" | "approved" | "rejected";
 
 export interface FeeSwishRequest {

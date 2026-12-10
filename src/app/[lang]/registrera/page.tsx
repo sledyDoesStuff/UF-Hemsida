@@ -28,7 +28,7 @@ export default async function RegisterPage() {
   return (
     <AuthShell
       title={t("Registrera ditt UF-företag")}
-      subtitle={t("Skapa ett konto – sedan guidar vi er genom profil, team och produkter med live-förhandsvisning.")}
+      subtitle={t("Skapa ett konto, sedan guidar vi er genom profil, team och produkter med live-förhandsvisning.")}
     >
       <Suspense fallback={<Skeleton className="h-72 rounded-3xl" />}>
         <RegisterContent demo={demo} />

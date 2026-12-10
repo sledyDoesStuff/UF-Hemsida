@@ -4,7 +4,7 @@ export const checkout = {
   Varukorg: "Cart",
   "({antal} st)": "({antal} items)",
   "Du handlar från": "You're shopping from",
-  "En varukorg per UF-företag – enkelt för både dig och eleverna.": "One cart per UF company – simple for you and the students.",
+  "En varukorg per UF-företag, enkelt för både dig och eleverna.": "One cart per UF company, simple for you and the students.",
   "Varukorgen är tom": "Your cart is empty",
   "Hitta något fint från ett UF-företag nära dig.": "Find something nice from a UF company near you.",
   "Varor i varukorgen": "Items in the cart",
@@ -19,8 +19,8 @@ export const checkout = {
   "{namn} ligger nu i varukorgen": "{namn} is now in your cart",
   "Visa varukorg": "View cart",
   "Starta en ny varukorg?": "Start a new cart?",
-  "Din varukorg innehåller redan varor från {nu}. På UF-Torget handlar du från ett UF-företag i taget, eftersom varje UF-företag tar betalt och skickar sina beställningar själva. Vill du tömma varukorgen och i stället handla från {ny}?":
-    "Your cart already contains items from {nu}. On UF-Torget you shop from one UF company at a time, since each UF company takes payment and ships its own orders. Do you want to empty the cart and shop from {ny} instead?",
+  "Din varukorg innehåller redan varor från {nu}. På UFtorget handlar du från ett UF-företag i taget, eftersom varje UF-företag tar betalt och skickar sina beställningar själva. Vill du tömma varukorgen och i stället handla från {ny}?":
+    "Your cart already contains items from {nu}. On UFtorget you shop from one UF company at a time, since each UF company takes payment and ships its own orders. Do you want to empty the cart and shop from {ny} instead?",
   "Behåll nuvarande varukorg": "Keep current cart",
   "Töm och starta ny varukorg": "Empty and start a new cart",
   "Antal {namn}": "Quantity of {namn}",
@@ -28,7 +28,7 @@ export const checkout = {
   "Öka antal {namn}": "Increase quantity of {namn}",
 
   // Copy button
-  "Kunde inte kopiera – markera och kopiera manuellt.": "Couldn't copy – select and copy it manually.",
+  "Kunde inte kopiera. Markera och kopiera manuellt.": "Couldn't copy. Select and copy it manually.",
   "Kopierade {vad}": "Copied {vad}",
   "Kopiera {vad}": "Copy {vad}",
   Kopierat: "Copied",
@@ -36,12 +36,12 @@ export const checkout = {
 
   // Checkout page
   Kassa: "Checkout",
-  "En beställning per UF-företag – de skickar och tar betalt själva.": "One order per UF company – they ship and take payment themselves.",
+  "En beställning per UF-företag. De skickar och tar betalt själva.": "One order per UF company. They ship and take payment themselves.",
   "Trygg betalning med kort, Klarna eller Swish": "Secure payment by card, Klarna or Swish",
   "Kunde inte ladda kassan.": "Couldn't load the checkout.",
   "Varukorgen har uppdaterats med aktuella priser och lagersaldon.": "Your cart has been updated with current prices and stock.",
-  "Betalningen avbröts – din varukorg finns kvar.": "The payment was cancelled – your cart is still here.",
-  "Lägg till något från ett UF-företag först – sedan ses vi här igen.": "Add something from a UF company first – then we'll see you here again.",
+  "Betalningen avbröts. Din varukorg finns kvar.": "The payment was cancelled. Your cart is still here.",
+  "Lägg till något från ett UF-företag först, sedan ses vi här igen.": "Add something from a UF company first, then we'll see you here again.",
   "Betala direkt med Kort / Klarna": "Pay now with Card / Klarna",
   "Betala säkert med Kort / Klarna": "Pay securely with Card / Klarna",
   "Betala med Swish": "Pay with Swish",
@@ -50,8 +50,8 @@ export const checkout = {
   "Kunde inte nå servern. Kontrollera din uppkoppling och försök igen.": "Couldn't reach the server. Check your connection and try again.",
   Demoläge: "Demo mode",
   "Demoläge:": "Demo mode:",
-  "Kortbetalningen simuleras och Swish-numren är påhittade – skicka inga riktiga pengar.":
-    "Card payments are simulated and the Swish numbers are made up – don't send any real money.",
+  "Kortbetalningen simuleras och Swish-numren är påhittade, så skicka inga riktiga pengar.":
+    "Card payments are simulated and the Swish numbers are made up, so don't send any real money.",
   "Kassan kunde inte laddas": "The checkout couldn't be loaded",
   "Försök igen": "Try again",
   "Dina uppgifter": "Your details",
@@ -68,8 +68,8 @@ export const checkout = {
   Gatuadress: "Street address",
   Postnummer: "Postcode",
   Ort: "City",
-  "Du beställer tjänster – UF-företaget kontaktar dig för att boka tid och plats. Ingen frakt.":
-    "You're ordering services – the UF company will contact you to book a time and place. No shipping.",
+  "Du beställer tjänster. UF-företaget kontaktar dig för att boka tid och plats. Ingen frakt.":
+    "You're ordering services. The UF company will contact you to book a time and place. No shipping.",
   "Meddelande till UF-företaget": "Message to the UF company",
   "T.ex. önskad upphämtningsdag eller storlek": "E.g. preferred pickup day or size",
   "Butiken förbereder sina betalningsalternativ": "The shop is preparing its payment options",
@@ -77,7 +77,7 @@ export const checkout = {
   "Skicka ett meddelande": "Send a message",
   "så hör de av sig.": "and they'll get back to you.",
   Betalsätt: "Payment method",
-  "Säker betalning via Stripe – kort, Apple Pay/Google Pay eller Klarna.": "Secure payment via Stripe – card, Apple Pay/Google Pay or Klarna.",
+  "Säker betalning via Stripe: kort, Apple Pay/Google Pay eller Klarna.": "Secure payment via Stripe: card, Apple Pay/Google Pay or Klarna.",
   "Du får QR-kod och ett unikt referensnummer efter beställningen.": "You'll get a QR code and a unique reference number after ordering.",
   "Du får Swish-nummer, QR-kod och ett unikt referensnummer efter beställningen.":
     "You'll get the Swish number, a QR code and a unique reference number after ordering.",
@@ -119,8 +119,8 @@ export const checkout = {
   "Mottagare i Swish-appen:": "Recipient in the Swish app:",
   "Meddelande (Viktigt!)": "Message (Important!)",
   referensen: "the reference",
-  "Skriv exakt {ref} som meddelande i Swish – annars kan UF-företaget inte koppla betalningen till din order.":
-    "Enter exactly {ref} as the message in Swish – otherwise the UF company can't match the payment to your order.",
+  "Skriv exakt {ref} som meddelande i Swish. Annars kan UF-företaget inte koppla betalningen till din order.":
+    "Enter exactly {ref} as the message in Swish. Otherwise the UF company can't match the payment to your order.",
   "Swish-QR: {pris} till {nummer}, meddelande {ref}": "Swish QR: {pris} to {nummer}, message {ref}",
   "Skanna med Swish-appen": "Scan with the Swish app",
   "Belopp, nummer och meddelande fylls i automatiskt.": "Amount, number and message are filled in automatically.",
@@ -131,12 +131,12 @@ export const checkout = {
   "Jag har swishat": "I've paid with Swish",
   "Referens: {ref}": "Reference: {ref}",
   "Fortsätt handla": "Continue shopping",
-  "Swish-numret är påhittat – skicka inga riktiga pengar. Logga in som UF-företaget för att bekräfta betalningen under Beställningar.":
-    "The Swish number is made up – don't send any real money. Log in as the UF company to confirm the payment under Orders.",
-  "Spara den här sidan – länken är ditt kvitto. Frågor? Kontakta {namn} på {epost}.":
-    "Save this page – the link is your receipt. Questions? Contact {namn} at {epost}.",
-  "Spara den här sidan – länken är ditt kvitto. Frågor? Kontakta {namn} via deras butikssida.":
-    "Save this page – the link is your receipt. Questions? Contact {namn} via their shop page.",
+  "Swish-numret är påhittat, så skicka inga riktiga pengar. Logga in som UF-företaget för att bekräfta betalningen under Beställningar.":
+    "The Swish number is made up, so don't send any real money. Log in as the UF company to confirm the payment under Orders.",
+  "Spara den här sidan. Länken är ditt kvitto. Frågor? Kontakta {namn} på {epost}.":
+    "Save this page. The link is your receipt. Questions? Contact {namn} at {epost}.",
+  "Spara den här sidan. Länken är ditt kvitto. Frågor? Kontakta {namn} via deras butikssida.":
+    "Save this page. The link is your receipt. Questions? Contact {namn} via their shop page.",
   "Laddar betalningen…": "Loading payment…",
 
   // Receipt / thank you / demo payment
@@ -149,21 +149,21 @@ export const checkout = {
     "Payment complete and {namn} has received your order. They'll get in touch about delivery.",
   "Ordern avbröts och inga pengar har dragits. Din varukorg finns kvar om du vill försöka igen.":
     "The order was cancelled and no money was taken. Your cart is still here if you want to try again.",
-  "Vi väntar på bekräftelse från Stripe. Sidan uppdateras automatiskt – det brukar ta några sekunder.":
-    "We're waiting for confirmation from Stripe. The page updates automatically – it usually takes a few seconds.",
+  "Vi väntar på bekräftelse från Stripe. Sidan uppdateras automatiskt, det brukar ta några sekunder.":
+    "We're waiting for confirmation from Stripe. The page updates automatically, which usually takes a few seconds.",
   "Ordernummer: {nr}": "Order number: {nr}",
   "Tillbaka till kassan": "Back to checkout",
   "Tillbaka till {namn}": "Back to {namn}",
   "Utforska fler UF-företag": "Explore more UF companies",
   Demobetalning: "Demo payment",
   "Demobetalningen misslyckades.": "The demo payment failed.",
-  "Demoläge – simulerad Stripe Checkout": "Demo mode – simulated Stripe Checkout",
+  "Demoläge: simulerad Stripe Checkout": "Demo mode: simulated Stripe Checkout",
   "Här skulle köparen skickas till Stripes säkra betalsida. Inga pengar dras. Lägg in STRIPE_SECRET_KEY och Supabase för riktiga betalningar.":
     "Here the buyer would be sent to Stripe's secure payment page. No money is taken. Add STRIPE_SECRET_KEY and Supabase for real payments.",
   "Betala till {namn}": "Pay {namn}",
   "Betalsätt (demo)": "Payment method (demo)",
   "Kort (testkort 4242 4242 4242 4242)": "Card (test card 4242 4242 4242 4242)",
-  "Klarna – betala senare": "Klarna – pay later",
+  "Klarna: betala senare": "Klarna: pay later",
   "Betala {pris} (demo)": "Pay {pris} (demo)",
   "Avbryt och gå tillbaka till kassan": "Cancel and go back to checkout",
 };

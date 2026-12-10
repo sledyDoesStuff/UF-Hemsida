@@ -6,7 +6,7 @@ import { DataError, getViewer, requireViewer } from "@/lib/data";
 import type { Viewer } from "@/lib/types";
 
 /**
- * The people running UF-Torget: ADMIN_EMAILS, comma separated. They approve
+ * The people running UFtorget: ADMIN_EMAILS, comma separated. They approve
  * registration fees paid with Swish on /admin.
  *
  * Register the admin account on the site before adding its address here –

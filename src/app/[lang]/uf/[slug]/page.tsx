@@ -14,7 +14,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/uf/[slug]"
   if (!storefront) return { title: t("UF-företaget hittades inte") };
   const { company } = storefront;
   return {
-    title: `${company.name} – ${company.city}`,
+    title: company.city ? `${company.name}, ${company.city}` : company.name,
     description:
       company.tagline ||
       t("{namn} är ett UF-företag från {skola} i {ort}.", { namn: company.name, skola: company.school, ort: company.city }),

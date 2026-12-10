@@ -96,24 +96,24 @@ async function Subscription({ searchParams }: { searchParams: PageProps<"/[lang]
               </div>
               <p className="mt-1 max-w-xl text-sm text-muted-foreground">
                 {feePaid
-                  ? t("Betald {datum} – butiken får synas på UF-Torget under läsåret {år}.", {
+                  ? t("Betald {datum}. Butiken får synas på UFtorget under läsåret {år}.", {
                       datum: formatDate(billing.listingFeePaidAt!, locale),
                       år: CURRENT_SCHOOL_YEAR,
                     })
                   : card && swish
-                    ? t("En engångsavgift på {avgift} kr för att synas på UF-Torget under läsåret {år}. Betalar ni med kort publiceras butiken direkt. Swishar ni publiceras den när vi har sett betalningen – oftast samma dag.", { avgift: LISTING_FEE_SEK, år: CURRENT_SCHOOL_YEAR })
+                    ? t("En engångsavgift på {avgift} kr för att synas på UFtorget under läsåret {år}. Betalar ni med kort publiceras butiken direkt. Swishar ni publiceras den när vi har sett betalningen, oftast samma dag.", { avgift: LISTING_FEE_SEK, år: CURRENT_SCHOOL_YEAR })
                     : swish
-                      ? t("En engångsavgift på {avgift} kr för att synas på UF-Torget under läsåret {år}. Swisha till UF-Torget nedan – butiken publiceras när vi har sett betalningen, oftast samma dag.", { avgift: LISTING_FEE_SEK, år: CURRENT_SCHOOL_YEAR })
+                      ? t("En engångsavgift på {avgift} kr för att synas på UFtorget under läsåret {år}. Swisha till UFtorget nedan. Butiken publiceras när vi har sett betalningen, oftast samma dag.", { avgift: LISTING_FEE_SEK, år: CURRENT_SCHOOL_YEAR })
                       : card
-                        ? t("En engångsavgift på {avgift} kr för att synas på UF-Torget under läsåret {år}. Betala med kort eller Swish – butiken publiceras direkt när betalningen är klar.", { avgift: LISTING_FEE_SEK, år: CURRENT_SCHOOL_YEAR })
-                        : t("En engångsavgift på {avgift} kr för att synas på UF-Torget under läsåret {år}. Betalningen är inte igång ännu – kontakta UF-Torget så hjälper vi er.", { avgift: LISTING_FEE_SEK, år: CURRENT_SCHOOL_YEAR })}
+                        ? t("En engångsavgift på {avgift} kr för att synas på UFtorget under läsåret {år}. Betala med kort eller Swish. Butiken publiceras direkt när betalningen är klar.", { avgift: LISTING_FEE_SEK, år: CURRENT_SCHOOL_YEAR })
+                        : t("En engångsavgift på {avgift} kr för att synas på UFtorget under läsåret {år}. Betalningen är inte igång ännu. Kontakta UFtorget så hjälper vi er.", { avgift: LISTING_FEE_SEK, år: CURRENT_SCHOOL_YEAR })}
               </p>
             </div>
           </div>
           {!feePaid && card && !swishPending && (
             <BillingCheckoutButton kind="listing_fee" className="shrink-0">
               {swish
-                ? t("Betala med kort – {avgift} kr", { avgift: LISTING_FEE_SEK })
+                ? t("Betala {avgift} kr med kort", { avgift: LISTING_FEE_SEK })
                 : t("Betala {avgift} kr och publicera", { avgift: LISTING_FEE_SEK })}
             </BillingCheckoutButton>
           )}
@@ -124,7 +124,7 @@ async function Subscription({ searchParams }: { searchParams: PageProps<"/[lang]
             {!swishPending && (
               <h4 className="inline-flex items-center gap-2 font-bold">
                 <Smartphone className="size-5 text-sun-strong" aria-hidden />
-                {card ? t("Eller swisha till UF-Torget") : t("Swisha till UF-Torget")}
+                {card ? t("Eller swisha till UFtorget") : t("Swisha till UFtorget")}
               </h4>
             )}
             <FeeSwishPanel
@@ -155,7 +155,7 @@ async function Subscription({ searchParams }: { searchParams: PageProps<"/[lang]
             {t("Er nivå")}
           </h3>
           <p className="text-sm text-muted-foreground">
-            {t("Plus lönar sig redan vid ungefär {belopp} i kort- och Klarnaförsäljning per månad – tack vare den lägre avgiften.", { belopp: formatSek(plusBreakEvenSek()) })}
+            {t("Tack vare den lägre avgiften lönar sig Plus redan vid ungefär {belopp} i kort- och Klarnaförsäljning per månad.", { belopp: formatSek(plusBreakEvenSek()) })}
           </p>
         </div>
         <div className="grid items-stretch gap-4 md:grid-cols-2">
@@ -172,11 +172,11 @@ async function Subscription({ searchParams }: { searchParams: PageProps<"/[lang]
             ) : (
               <>
                 <BillingCheckoutButton kind="plus" variant="navy" disabled={!feePaid}>
-                  {t("Uppgradera till Plus – {pris} kr/mån", { pris: PLANS.plus.monthlyPriceSek })}
+                  {t("Uppgradera till Plus för {pris} kr/mån", { pris: PLANS.plus.monthlyPriceSek })}
                 </BillingCheckoutButton>
                 <p className="text-xs text-muted-foreground">
                   {feePaid
-                    ? t("Betalas med kort varje månad. Ingen bindningstid – säg upp när ni vill.")
+                    ? t("Betalas med kort varje månad. Ingen bindningstid, säg upp när ni vill.")
                     : t("Betala registreringsavgiften först, sedan kan ni uppgradera.")}
                 </p>
               </>
@@ -203,7 +203,7 @@ async function Notices({ query, feePaid }: { query: Record<string, string | stri
           <AlertTitle>{t("Butiken är sparad!")}</AlertTitle>
           <AlertDescription>
             <p>
-              {t("Den är ett utkast tills registreringsavgiften ({avgift} kr) är betald. Betala nedan när ni är redo att synas på UF-Torget.", { avgift: LISTING_FEE_SEK })}
+              {t("Den är ett utkast tills registreringsavgiften ({avgift} kr) är betald. Betala nedan när ni är redo att synas på UFtorget.", { avgift: LISTING_FEE_SEK })}
             </p>
           </AlertDescription>
         </Alert>
@@ -305,10 +305,10 @@ async function Receipts({ billing, locale }: { billing: CompanyBilling; locale: 
         <Receipt className="size-5 text-muted-foreground" aria-hidden /> {t("Kvitton")}
       </h3>
       {billing.payments.length === 0 ? (
-        <p className="mt-3 text-sm text-muted-foreground">{t("Inga betalningar till UF-Torget än.")}</p>
+        <p className="mt-3 text-sm text-muted-foreground">{t("Inga betalningar till UFtorget än.")}</p>
       ) : (
         <table className="mt-3 w-full text-sm">
-          <caption className="sr-only">{t("Betalningar till UF-Torget")}</caption>
+          <caption className="sr-only">{t("Betalningar till UFtorget")}</caption>
           <thead>
             <tr className="border-b text-left text-xs text-muted-foreground">
               <th scope="col" className="py-2 font-medium">
@@ -364,13 +364,13 @@ async function FeesExplained({ cardFeePercent }: { cardFeePercent: number }) {
           <CreditCard className="mt-0.5 size-4 shrink-0 text-brand-strong" aria-hidden />
           <span>
             <strong>{t("Kort & Klarna:")}</strong>{" "}
-            {t("pengarna går direkt till ert eget Stripe-konto. Stripes avgift dras där, och UF-Torget tar {procent} % av beloppet.", { procent: cardFeePercent })}
+            {t("pengarna går direkt till ert eget Stripe-konto. Stripes avgift dras där, och UFtorget tar {procent} % av beloppet.", { procent: cardFeePercent })}
           </span>
         </li>
         <li className="flex gap-3">
           <Smartphone className="mt-0.5 size-4 shrink-0 text-sun-strong" aria-hidden />
           <span>
-            <strong>{t("Swish:")}</strong> {t("kunden betalar direkt till ert Swish-nummer. UF-Torget tar ingen avgift.")}
+            <strong>{t("Swish:")}</strong> {t("kunden betalar direkt till ert Swish-nummer. UFtorget tar ingen avgift.")}
           </span>
         </li>
         <li className="flex gap-3">

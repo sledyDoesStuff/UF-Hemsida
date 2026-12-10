@@ -15,7 +15,7 @@ export function createAdminClient() {
   const url = supabaseUrl();
   const key = supabaseSecretKey();
   if (!url || !key) {
-    throw new Error("SUPABASE_SECRET_KEY (eller SUPABASE_SERVICE_ROLE_KEY) saknas – krävs för Stripe-flödena.");
+    throw new Error("SUPABASE_SECRET_KEY (eller SUPABASE_SERVICE_ROLE_KEY) saknas. Den krävs för Stripe-flödena.");
   }
   return createClient<Database>(url, key, {
     auth: { persistSession: false, autoRefreshToken: false },

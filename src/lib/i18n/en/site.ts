@@ -2,8 +2,8 @@
 export const site = {
   "Hoppa till innehållet": "Skip to content",
   "Marknadsplatsen för Sveriges UF-företag": "The marketplace for Sweden's UF companies",
-  "Upptäck och handla från UF-företag i hela Sverige. Stötta unga entreprenörer – köp produkter och tjänster direkt från elever som driver UF-företag.":
-    "Discover and shop from UF companies all over Sweden. Support young entrepreneurs – buy products and services directly from students who run UF companies.",
+  "Upptäck och handla från UF-företag i hela Sverige. Stötta unga entreprenörer genom att köpa produkter och tjänster direkt från elever som driver UF-företag.":
+    "Discover and shop from UF companies all over Sweden. Support young entrepreneurs by buying products and services directly from students who run UF companies.",
   "Byt språk till {språk}": "Switch language to {språk}",
   Språk: "Language",
   "Sök bland UF-företag": "Search UF companies",
@@ -18,23 +18,23 @@ export const site = {
   "Logga in / Min panel": "Log in / My dashboard",
   "Min UF-panel": "My UF dashboard",
   "Logga in": "Log in",
-  "UF-Torget – till startsidan": "UF-Torget – go to the home page",
+  "Till UFtorgets startsida": "Go to the UFtorget home page",
   Varukorg: "Cart",
   "Varukorg, {antal} varor": "Cart, {antal} items",
-  "Alla företag på UF-Torget är registrerade UF-företag för läsåret {år}.":
-    "Every company on UF-Torget is a registered UF company for the {år} school year.",
+  "Alla företag på UFtorget är registrerade UF-företag för läsåret {år}.":
+    "Every company on UFtorget is a registered UF company for the {år} school year.",
   "Så funkar det": "How it works",
-  "Marknadsplatsen där Sveriges UF-företag säljer produkter och tjänster – och där du stöttar framtidens entreprenörer.":
-    "The marketplace where Sweden's UF companies sell products and services – and where you support the entrepreneurs of tomorrow.",
+  "Marknadsplatsen där Sveriges UF-företag säljer produkter och tjänster, och där du stöttar framtidens entreprenörer.":
+    "The marketplace where Sweden's UF companies sell products and services, and where you support the entrepreneurs of tomorrow.",
   Marknadsplats: "Marketplace",
   "Alla UF-företag": "All UF companies",
   "Hållbart UF": "Sustainable UF",
   "Registrera ditt UF-företag": "Register your UF company",
   "Betalningar: kort, Klarna & Swish": "Payments: card, Klarna & Swish",
-  "Om UF-Torget": "About UF-Torget",
+  "Om UFtorget": "About UFtorget",
   "Trygg handel": "Safe shopping",
   "Vanliga frågor": "FAQ",
-  "© 2026 UF-Torget · Läsåret {år}. En oberoende marknadsplats för elever som driver UF-företag – inte ansluten till Ung Företagsamhet Sverige.":
-    "© 2026 UF-Torget · School year {år}. An independent marketplace for students who run UF companies – not affiliated with Ung Företagsamhet Sverige.",
+  "© 2026 UFtorget · Läsåret {år}. En oberoende marknadsplats för elever som driver UF-företag. Inte ansluten till Ung Företagsamhet Sverige.":
+    "© 2026 UFtorget · School year {år}. An independent marketplace for students who run UF companies. Not affiliated with Ung Företagsamhet Sverige.",
   "Demoläge: exempeldata, inga riktiga betalningar.": "Demo mode: sample data, no real payments.",
 };

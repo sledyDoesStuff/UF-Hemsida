@@ -74,7 +74,7 @@ export default async function SettingsPage({ searchParams }: PageProps<"/[lang]/
           <Section id="utseende" icon={Palette} title={t("Utseende")} description={t("Välj ljust eller mörkt tema. Valet sparas i den här webbläsaren.")}>
             <ThemeChoice />
           </Section>
-          <Section id="sprak" icon={Globe} title={t("Språk")} description={t("Välj språk för hela UF-Torget.")}>
+          <Section id="sprak" icon={Globe} title={t("Språk")} description={t("Välj språk för hela UFtorget.")}>
             <LanguageChoice />
           </Section>
           <Suspense fallback={<SectionSkeleton />}>
@@ -93,7 +93,7 @@ async function DeletedNotice({ searchParams }: { searchParams: PageProps<"/[lang
     <Alert variant="success" className="mb-6">
       <CircleCheck aria-hidden />
       <AlertTitle>{t("Ditt konto är borttaget")}</AlertTitle>
-      <AlertDescription>{t("Tack för att du handlade på UF-Torget. Du är utloggad.")}</AlertDescription>
+      <AlertDescription>{t("Tack för att du handlade på UFtorget. Du är utloggad.")}</AlertDescription>
     </Alert>
   );
 }
@@ -125,7 +125,7 @@ async function AccountSections() {
       <Section id="konto" icon={CircleUserRound} title={t("Konto")} description={t("Uppgifterna du loggar in med.")}>
         <dl className="grid gap-4 text-sm sm:grid-cols-2">
           <Info label={t("E-post")}>
-            {account.email ?? <span className="text-muted-foreground">{t("Demokonto – ingen e-post")}</span>}
+            {account.email ?? <span className="text-muted-foreground">{t("Demokonto utan e-post")}</span>}
           </Info>
           <Info label={t("Kontotyp")}>
             {company ? (
@@ -155,7 +155,7 @@ async function AccountSections() {
         id="uppgifter"
         icon={CircleUserRound}
         title={t("Dina uppgifter")}
-        description={t("Fylls i åt dig i kassan. Bara du ser dem – UF-företaget får dem först när du beställer.")}
+        description={t("Fylls i åt dig i kassan. Bara du ser dem. UF-företaget får dem först när du beställer.")}
       >
         <ProfileForm profile={account.profile} />
       </Section>
@@ -190,8 +190,8 @@ async function PrivacySection() {
       description={t("Vi sparar bara det som behövs för att du ska kunna handla. Läs mer i integritetspolicyn.")}
     >
       <ul className="grid gap-2 text-sm text-muted-foreground">
-        <li>• {t("Inga cookies för reklam eller spårning – bara det som behövs för inloggning, varukorg, språk och utseende.")}</li>
-        <li>• {t("Kortuppgifter hanteras av Stripe och når aldrig UF-Torget.")}</li>
+        <li>• {t("Inga cookies för reklam eller spårning. Bara det som behövs för inloggning, varukorg, språk och utseende.")}</li>
+        <li>• {t("Kortuppgifter hanteras av Stripe och når aldrig UFtorget.")}</li>
         <li>• {t("UF-företaget du handlar av får namn, kontaktuppgifter och adress för att kunna leverera.")}</li>
       </ul>
       <div className="flex flex-wrap gap-2">

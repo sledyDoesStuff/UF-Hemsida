@@ -42,7 +42,7 @@ async function SwishOrder({ params }: { params: PageProps<"/[lang]/kassa/swish/[
         {isDemoMode() && (
           <p className="rounded-2xl border border-amber-200 bg-sun-soft px-4 py-3 text-sm text-amber-900">
             <strong>{t("Demoläge:")}</strong>{" "}
-            {t("Swish-numret är påhittat – skicka inga riktiga pengar. Logga in som UF-företaget för att bekräfta betalningen under Beställningar.")}
+            {t("Swish-numret är påhittat, så skicka inga riktiga pengar. Logga in som UF-företaget för att bekräfta betalningen under Beställningar.")}
           </p>
         )}
         <SwishPayment order={order} />
@@ -51,8 +51,8 @@ async function SwishOrder({ params }: { params: PageProps<"/[lang]/kassa/swish/[
         <OrderSummary order={order} />
         <p className="px-2 text-xs text-muted-foreground">
           {order.company.contactEmail
-            ? t("Spara den här sidan – länken är ditt kvitto. Frågor? Kontakta {namn} på {epost}.", { namn: order.company.name, epost: order.company.contactEmail })
-            : t("Spara den här sidan – länken är ditt kvitto. Frågor? Kontakta {namn} via deras butikssida.", { namn: order.company.name })}
+            ? t("Spara den här sidan. Länken är ditt kvitto. Frågor? Kontakta {namn} på {epost}.", { namn: order.company.name, epost: order.company.contactEmail })
+            : t("Spara den här sidan. Länken är ditt kvitto. Frågor? Kontakta {namn} via deras butikssida.", { namn: order.company.name })}
         </p>
       </aside>
     </div>

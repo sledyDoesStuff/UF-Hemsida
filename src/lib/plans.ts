@@ -1,5 +1,5 @@
 /**
- * What UF companies pay UF-Torget – the single place to change prices.
+ * What UF companies pay UFtorget – the single place to change prices.
  *
  *  - Registreringsavgift: one-time, paid before the shop is published.
  *  - Bas: included. Plus: monthly subscription (card), cancel any time.
@@ -12,7 +12,7 @@
 
 export type PlanId = "bas" | "plus";
 
-/** What a UF company can pay UF-Torget for: the registration fee or the Plus subscription. */
+/** What a UF company can pay UFtorget for: the registration fee or the Plus subscription. */
 export type BillingKind = "listing_fee" | "plus";
 
 export const isBillingKind = (value: unknown): value is BillingKind => value === "listing_fee" || value === "plus";
@@ -24,7 +24,7 @@ export interface PlanInfo {
   monthlyPriceSek: number;
   /** Products & services visible in the shop at the same time. */
   visibleProductLimit: number;
-  /** UF-Torget's share of card & Klarna sales, in percent. */
+  /** UFtorget's share of card & Klarna sales, in percent. */
   cardFeePercent: number;
   tagline: string;
   features: string[];
@@ -72,7 +72,7 @@ export function planInfo(plan: PlanId): PlanInfo {
   return PLANS[plan];
 }
 
-/** UF-Torget's fee on a card/Klarna payment, in öre (Stripe application fee). */
+/** UFtorget's fee on a card/Klarna payment, in öre (Stripe application fee). */
 export function cardFeeOre(totalSek: number, plan: PlanId): number {
   return Math.round(totalSek * PLANS[plan].cardFeePercent);
 }

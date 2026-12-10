@@ -328,14 +328,14 @@ export function PitchFields({ draft, onChange, errors }: GroupProps) {
     <div className="grid gap-5">
       <Field
         id="uf-pitch"
-        label={t("Pitch – en mening om er")}
+        label={t("Pitch (en mening om er)")}
         error={errors.tagline}
         hint={t("Syns på företagskortet och högst upp i butiken. {antal}/140", { antal: draft.tagline.length })}
       >
         <Input
           value={draft.tagline}
           onChange={(e) => onChange({ tagline: e.target.value })}
-          placeholder={t("t.ex. Plastfria matförpackningar av bivax – gjorda i Göteborg")}
+          placeholder={t("t.ex. Plastfria matförpackningar av bivax, gjorda i Göteborg")}
           maxLength={140}
         />
       </Field>

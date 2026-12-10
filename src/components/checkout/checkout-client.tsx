@@ -122,7 +122,7 @@ export function CheckoutClient({ demo, prefill, signedIn = false }: { demo: bool
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ orderId: cancelledOrderId }),
     }).catch(() => undefined);
-    toast.info(t("Betalningen avbröts – din varukorg finns kvar."));
+    toast.info(t("Betalningen avbröts. Din varukorg finns kvar."));
     router.replace("/kassa", { scroll: false });
   }, [cancelledOrderId, router, t]);
 
@@ -135,7 +135,7 @@ export function CheckoutClient({ demo, prefill, signedIn = false }: { demo: bool
           <ShoppingBag className="size-7" aria-hidden />
         </span>
         <h2 className="text-xl font-bold">{t("Varukorgen är tom")}</h2>
-        <p className="text-sm text-muted-foreground">{t("Lägg till något från ett UF-företag först – sedan ses vi här igen.")}</p>
+        <p className="text-sm text-muted-foreground">{t("Lägg till något från ett UF-företag först, sedan ses vi här igen.")}</p>
         <Button asChild size="lg">
           <Link href="/utforska">
             {t("Utforska UF-företag")} <ArrowRight />
@@ -227,7 +227,7 @@ export function CheckoutClient({ demo, prefill, signedIn = false }: { demo: bool
             <Info />
             <AlertTitle>{t("Demoläge")}</AlertTitle>
             <AlertDescription>
-              {t("Kortbetalningen simuleras och Swish-numren är påhittade – skicka inga riktiga pengar.")}
+              {t("Kortbetalningen simuleras och Swish-numren är påhittade, så skicka inga riktiga pengar.")}
             </AlertDescription>
           </Alert>
         )}
@@ -344,7 +344,7 @@ export function CheckoutClient({ demo, prefill, signedIn = false }: { demo: bool
           ) : (
             <p className="flex items-start gap-2 rounded-2xl bg-secondary/60 p-4 text-sm">
               <Wrench className="mt-0.5 size-4 shrink-0 text-brand-strong" aria-hidden />
-              {t("Du beställer tjänster – UF-företaget kontaktar dig för att boka tid och plats. Ingen frakt.")}
+              {t("Du beställer tjänster. UF-företaget kontaktar dig för att boka tid och plats. Ingen frakt.")}
             </p>
           )}
           <Field id="kassa-meddelande" label="Meddelande till UF-företaget" optional error={errors["customer.note"]}>
@@ -388,7 +388,7 @@ export function CheckoutClient({ demo, prefill, signedIn = false }: { demo: bool
                 <CreditCard className="size-5 text-navy" aria-hidden />
                 <span className="grid">
                   <span className="font-semibold">{labels.stripe}</span>
-                  <span className="text-xs text-muted-foreground">{t("Säker betalning via Stripe – kort, Apple Pay/Google Pay eller Klarna.")}</span>
+                  <span className="text-xs text-muted-foreground">{t("Säker betalning via Stripe: kort, Apple Pay/Google Pay eller Klarna.")}</span>
                 </span>
               </ChoiceCard>
               <ChoiceCard value="swish" id="betala-swish" active={method === "swish"}>
@@ -410,7 +410,7 @@ export function CheckoutClient({ demo, prefill, signedIn = false }: { demo: bool
                 <span className="font-semibold">{labels[method]}</span>
                 <span className="text-xs text-muted-foreground">
                   {method === "stripe"
-                    ? t("Säker betalning via Stripe – kort, Apple Pay/Google Pay eller Klarna.")
+                    ? t("Säker betalning via Stripe: kort, Apple Pay/Google Pay eller Klarna.")
                     : t("Du får Swish-nummer, QR-kod och ett unikt referensnummer efter beställningen.")}
                 </span>
               </span>

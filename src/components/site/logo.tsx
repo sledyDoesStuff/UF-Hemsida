@@ -22,11 +22,11 @@ export function Logo({ className, inverted = false }: { className?: string; inve
     <Link
       href="/"
       className={cn("flex items-center gap-2.5 rounded-xl outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50", className)}
-      aria-label={t("UF-Torget – till startsidan")}
+      aria-label={t("Till UFtorgets startsida")}
     >
       <LogoMark />
       <span className={cn("text-lg font-extrabold tracking-tight", inverted ? "text-white" : "text-foreground")}>
-        UF<span className={inverted ? "text-emerald-300" : "text-brand-strong"}>-Torget</span>
+        UF<span className={inverted ? "text-emerald-300" : "text-brand-strong"}>torget</span>
       </span>
     </Link>
   );

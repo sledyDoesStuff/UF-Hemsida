@@ -77,8 +77,8 @@ export const explore = {
   "Utforska marknadsplatsen": "Explore the marketplace",
   "Hitta produkter och tjänster från UF-företag i hela Sverige. Filtrera på län, kategori och hållbarhet.":
     "Find products and services from UF companies all over Sweden. Filter by county, category and sustainability.",
-  "Produkter och tjänster från elever i hela Sverige – filtrera på län, kategori eller hållbara UF-företag.":
-    "Products and services from students all over Sweden – filter by county, category or sustainable UF companies.",
+  "Produkter och tjänster från elever i hela Sverige. Filtrera på län, kategori eller hållbara UF-företag.":
+    "Products and services from students all over Sweden. Filter by county, category or sustainable UF companies.",
   Resultat: "Results",
   "{n} UF-företag": "{n} UF companies",
   "för {filter}": "for {filter}",
@@ -97,9 +97,9 @@ export const explore = {
   Sortera: "Sort",
   "Rensa filter": "Clear filters",
   "Uppdaterar…": "Updating…",
-  "Design & Hantverk, Tech & Appar, Mat & Dryck, Hållbarhet, Tjänster och Event – hitta rätt UF-företag.":
-    "Design & Crafts, Tech & Apps, Food & Drink, Sustainability, Services and Events – find the right UF company.",
+  "Hitta rätt UF-företag inom Design & Hantverk, Tech & Appar, Mat & Dryck, Hållbarhet, Tjänster och Event.":
+    "Find the right UF company in Design & Crafts, Tech & Apps, Food & Drink, Sustainability, Services and Events.",
   "Vad är du sugen på?": "What are you looking for?",
-  "Från handgjorda presenter till hemsidor och festfixare – UF-företagen täcker det mesta.":
-    "From handmade gifts to websites and party planners – the UF companies cover most things.",
+  "Från handgjorda presenter till hemsidor och festfixare. UF-företagen täcker det mesta.":
+    "From handmade gifts to websites and party planners. The UF companies cover most things.",
 };

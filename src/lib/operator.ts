@@ -1,5 +1,5 @@
 /**
- * Who runs UF-Torget – shown in the terms, the privacy policy and the footer.
+ * Who runs UFtorget – shown in the terms, the privacy policy and the footer.
  * Set these on Netlify (Site configuration → Environment variables) and redeploy.
  * NEXT_PUBLIC_ values are baked in at build time.
  */

@@ -25,7 +25,7 @@ export interface FeeSwishPanelProps {
   latest: { status: FeeSwishStatus; note: string | null; createdLabel: string; amountSek: number } | null;
 }
 
-/** The registration fee swished straight to UF-Torget, approved by an admin. */
+/** The registration fee swished straight to UFtorget, approved by an admin. */
 export function FeeSwishPanel({ number, displayNumber, recipientName, reference, amountSek, latest }: FeeSwishPanelProps) {
   const t = useT();
   const [payerName, setPayerName] = React.useState("");
@@ -39,7 +39,7 @@ export function FeeSwishPanel({ number, displayNumber, recipientName, reference,
         <div className="min-w-0">
           <p className="font-bold">{t("Väntar på godkännande")}</p>
           <p className="mt-1 text-sm text-amber-950 dark:text-[#fef3c7]">
-            {t("Ni har meddelat att ni swishade {belopp} med meddelandet {ref} ({datum}). Vi kollar betalningen och publicerar butiken – oftast samma dag.", {
+            {t("Ni har meddelat att ni swishade {belopp} med meddelandet {ref} ({datum}). Vi kollar betalningen och publicerar butiken, oftast samma dag.", {
               belopp: formatSek(latest.amountSek),
               ref: reference,
               datum: latest.createdLabel,
@@ -110,7 +110,7 @@ export function FeeSwishPanel({ number, displayNumber, recipientName, reference,
             copyLabel={t("referensen")}
             hint={
               <span className="text-amber-900">
-                {t("Skriv exakt {ref} som meddelande i Swish – då vet vi att betalningen gäller er butik.", { ref: reference })}
+                {t("Skriv exakt {ref} som meddelande i Swish. Då vet vi att betalningen gäller er butik.", { ref: reference })}
               </span>
             }
           />

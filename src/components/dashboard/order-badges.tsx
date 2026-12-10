@@ -10,13 +10,13 @@ export async function PaymentMethodBadge({ order }: { order: Pick<Order, "paymen
   const t = await getT();
   if (order.paymentMethod === "stripe") {
     return (
-      <Badge variant="emerald" title={t("Kort/Klarna – betalningen verifieras automatiskt av Stripe")}>
+      <Badge variant="emerald" title={t("Kort/Klarna: betalningen verifieras automatiskt av Stripe")}>
         <CreditCard /> Stripe
       </Badge>
     );
   }
   return (
-    <Badge variant="amber" title={t("Swish – bekräfta manuellt när pengarna kommit in")}>
+    <Badge variant="amber" title={t("Swish: bekräfta manuellt när pengarna kommit in")}>
       <Smartphone /> {t("Swish (Ref: {ref})", { ref: order.swishReference ?? "" })}
     </Badge>
   );

@@ -1,5 +1,5 @@
 /**
- * UF-Torget is written in Swedish; English is a translation layer on top.
+ * UFtorget is written in Swedish; English is a translation layer on top.
  *
  * The language lives in a cookie. src/proxy.ts rewrites every page request to
  * /sv/… or /en/… internally (app/[lang]), so URLs and links stay the same in

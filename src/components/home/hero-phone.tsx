@@ -17,7 +17,7 @@ import { LogoMark } from "@/components/site/logo";
 import { getT } from "@/lib/i18n/server";
 
 /**
- * The start page's hero picture: UF-Torget in a phone, showing real UF
+ * The start page's hero picture: UFtorget in a phone, showing real UF
  * companies (images in public/showcase/), with hand-drawn arrows around it.
  * Purely illustrative – no prices, nothing clickable.
  */
@@ -37,7 +37,7 @@ export async function HeroPhone() {
   return (
     <div
       role="img"
-      aria-label={t("UF-Torget i mobilen: {foretag} säljer {produkt}, och fler UF-företag som {fler}.", {
+      aria-label={t("UFtorget i mobilen: {foretag} säljer {produkt}, och fler UF-företag som {fler}.", {
         foretag: featured.name,
         produkt: featured.product,
         fler: more.map((m) => m.name).join(", "),
@@ -73,7 +73,7 @@ export async function HeroPhone() {
                   <ChevronLeft className="size-4" />
                 </span>
                 <span className="flex items-center gap-1.5 text-[13px] font-extrabold tracking-tight">
-                  <LogoMark className="size-5" /> UF-Torget
+                  <LogoMark className="size-5" /> UFtorget
                 </span>
                 <span className="relative grid size-7 place-items-center rounded-full bg-card shadow-sm">
                   <ShoppingBag className="size-3.5" />

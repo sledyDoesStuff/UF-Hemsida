@@ -97,8 +97,8 @@ async function Overview({ searchParams }: { searchParams: PageProps<"/[lang]/das
               <AlertDescription>
                 <p>
                   {company.listingFeePaidAt
-                    ? t("Den syns inte på UF-Torget förrän ni publicerar den.")
-                    : t("Den syns på UF-Torget så fort registreringsavgiften ({avgift} kr) är betald.", { avgift: LISTING_FEE_SEK })}{" "}
+                    ? t("Den syns inte på UFtorget förrän ni publicerar den.")
+                    : t("Den syns på UFtorget så fort registreringsavgiften ({avgift} kr) är betald.", { avgift: LISTING_FEE_SEK })}{" "}
                   {t("Ni kan förhandsgranska den via ”Visa butik”.")}
                 </p>
                 <div className="mt-2">

@@ -5,7 +5,7 @@ import { siteUrl } from "@/lib/env";
 
 /**
  * POST /api/billing/checkout { kind: "listing_fee" | "plus" } → { url }
- * Registration fee (card or Swish) or the Plus subscription (card), paid to UF-Torget.
+ * Registration fee (card or Swish) or the Plus subscription (card), paid to UFtorget.
  */
 export async function POST(request: Request) {
   const body = (await readJson(request)) as { kind?: unknown } | null;

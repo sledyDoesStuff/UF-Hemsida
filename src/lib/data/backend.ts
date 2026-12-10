@@ -73,11 +73,11 @@ export interface CompanyPaymentAccount {
   companyId: string;
   stripeAccountId: string | null;
   acceptsStripe: boolean;
-  /** Decides UF-Torget's share of card sales (src/lib/plans.ts). */
+  /** Decides UFtorget's share of card sales (src/lib/plans.ts). */
   plan: PlanId;
 }
 
-/** Stripe ids for what a UF company pays UF-Torget – trusted server code only. */
+/** Stripe ids for what a UF company pays UFtorget – trusted server code only. */
 export interface BillingAccount {
   companyId: string;
   stripeCustomerId: string | null;
@@ -182,7 +182,7 @@ export interface DataBackend {
   /** pending → cancelled + restore stock (Checkout Session expired / failed). */
   cancelUnpaidStripeOrder(orderId: string): Promise<void>;
 
-  // What UF companies pay UF-Torget (trusted server code: checkout, return route, webhook)
+  // What UF companies pay UFtorget (trusted server code: checkout, return route, webhook)
   getBillingAccount(companyId: string): Promise<BillingAccount | null>;
   findCompanyIdByCustomer(customerId: string): Promise<string | null>;
   saveStripeCustomer(companyId: string, customerId: string): Promise<void>;
@@ -192,7 +192,7 @@ export interface DataBackend {
   syncPlusSubscription(companyId: string, update: SubscriptionUpdate): Promise<PlanId>;
   recordPlusPayment(companyId: string, payment: PaymentRecord): Promise<void>;
 
-  // The registration fee swished to UF-Torget (trusted server code: owner and admin actions)
+  // The registration fee swished to UFtorget (trusted server code: owner and admin actions)
   /** "Vi har swishat" → a pending request. Fails if the fee is paid or one is already pending. */
   submitFeeSwishRequest(companyId: string, input: FeeSwishInput): Promise<void>;
   /** Pending requests first (oldest first), then the latest handled ones. */

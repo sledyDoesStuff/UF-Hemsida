@@ -28,7 +28,7 @@ export async function approveFeeSwishAction(requestId: string): Promise<ActionRe
     await requireAdmin();
     await data.approveFeeSwishRequest(requestId);
     refresh();
-    return { ok: true, message: "Godkänd – butiken är publicerad." };
+    return { ok: true, message: "Godkänd! Butiken är publicerad." };
   });
 }
 
@@ -41,6 +41,6 @@ export async function rejectFeeSwishAction(requestId: string, note: string): Pro
     await requireAdmin();
     await data.rejectFeeSwishRequest(requestId, text || null);
     refresh();
-    return { ok: true, message: "Avvisad – UF-företaget ser meddelandet och kan försöka igen." };
+    return { ok: true, message: "Avvisad. UF-företaget ser meddelandet och kan försöka igen." };
   });
 }
