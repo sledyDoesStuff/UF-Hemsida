@@ -160,7 +160,10 @@ Hittar du fel: hör av dig innan du går vidare. Ta sedan bort testföretaget i 
 
 ## 6. Egen domän
 
-UF-Torget har domänen `uftorget.com`. `www.uftorget.com` och `uftorget.netlify.app` fungerar också.
+UF-Torget har domänen `uftorget.com`. `www.uftorget.com` och `uftorget.netlify.app` skickar besökarna vidare
+dit. Netlify-adressen skickas vidare av sajten själv (`src/proxy.ts`) till adressen i `NEXT_PUBLIC_SITE_URL`.
+Undantag: `/api/…`, så att Stripe-webhooks som fortfarande pekar på netlify-adressen fungerar, och förhandsversioner
+som `deploy-preview-3--uftorget.netlify.app`.
 
 Byter du domän igen:
 

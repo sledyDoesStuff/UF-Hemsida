@@ -6,8 +6,38 @@ import { updateSession } from "@/lib/supabase/proxy";
 /** Routes outside app/[lang]: API and the Supabase auth callback. */
 const UNLOCALIZED = /^\/(api|auth)(\/|$)/;
 
+/**
+ * Visitors on the site's own *.netlify.app address are sent to the real domain
+ * (NEXT_PUBLIC_SITE_URL), so nobody ends up signed in on the wrong address. Deploy previews
+ * and branch deploys ("…--site.netlify.app") and the API (Stripe webhooks, returns) are left alone.
+ */
+function canonicalHostRedirect(request: NextRequest): NextResponse | null {
+  const configured = process.env.NEXT_PUBLIC_SITE_URL;
+  if (!configured) return null;
+  let canonical: URL;
+  try {
+    canonical = new URL(configured);
+  } catch {
+    return null;
+  }
+
+  const hosts = [request.headers.get("x-forwarded-host"), request.headers.get("host"), request.nextUrl.host]
+    .map((value) => value?.split(",")[0].trim().toLowerCase().replace(/:\d+$/, ""))
+    .filter((value): value is string => Boolean(value));
+  // Never redirect a request that is already on the real domain (no loops, whatever the headers say).
+  if (hosts.length === 0 || hosts.includes(canonical.hostname)) return null;
+  if (!hosts.some((host) => host.endsWith(".netlify.app") && !host.includes("--"))) return null;
+
+  const target = new URL(`${request.nextUrl.pathname}${request.nextUrl.search}`, canonical.origin);
+  return NextResponse.redirect(target, 308);
+}
+
 export async function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
+  if (!pathname.startsWith("/api/")) {
+    const redirect = canonicalHostRedirect(request);
+    if (redirect) return redirect;
+  }
   if (UNLOCALIZED.test(pathname)) return updateSession(request);
 
   // Supabase falls back to the Site URL (/?code=…) when a link's redirect isn't on its allow list.
