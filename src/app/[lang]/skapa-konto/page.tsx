@@ -26,6 +26,7 @@ export default async function CustomerSignUpPage() {
   const t = await getT();
   return (
     <AuthShell
+      audience="kund"
       title={t("Skapa ett konto")}
       subtitle={t("Se dina beställningar på ett ställe och handla snabbare nästa gång.")}
     >

@@ -4,7 +4,7 @@ import { useT } from "@/components/i18n/i18n-provider";
 import { richText } from "@/components/i18n/rich-text";
 import * as React from "react";
 import Link from "next/link";
-import { CircleCheck, KeyRound, LoaderCircle, LogIn, Mail, Rocket, UserPlus } from "lucide-react";
+import { ArrowRight, CircleCheck, KeyRound, LoaderCircle, LogIn, Mail, Rocket, ShoppingBag, UserPlus } from "lucide-react";
 
 import {
   type AuthFormState,
@@ -138,6 +138,24 @@ export function CustomerSignUpForm() {
   );
 }
 
+/** On /registrera: for shoppers who clicked "Registrera UF" but only want to buy things. */
+export function ShopperSignUpLink() {
+  const t = useT();
+  return (
+    <Link
+      href="/skapa-konto"
+      className="group flex items-center gap-3 rounded-2xl border bg-muted/40 px-4 py-3 text-sm transition-colors hover:bg-muted"
+    >
+      <ShoppingBag className="size-4 shrink-0 text-brand-strong" aria-hidden />
+      <span className="flex-1 text-muted-foreground">
+        {t("Vill du bara handla?")}{" "}
+        <span className="font-semibold text-brand-strong group-hover:underline">{t("Skapa ett kundkonto i stället")}</span>
+      </span>
+      <ArrowRight className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" aria-hidden />
+    </Link>
+  );
+}
+
 export function SignUpForm() {
   const [state, action, pending] = React.useActionState<AuthFormState, FormData>(signUpAction, {});
   const t = useT();
@@ -154,6 +172,7 @@ export function SignUpForm() {
 
   return (
     <form action={action} className="grid gap-5" noValidate>
+      <ShopperSignUpLink />
       {state.error && (
         <Alert variant="destructive">
           <AlertDescription>{t(state.error)}</AlertDescription>

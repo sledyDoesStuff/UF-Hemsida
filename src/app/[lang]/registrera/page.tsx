@@ -6,7 +6,7 @@ import { Rocket } from "lucide-react";
 
 import { demoSignUpAction } from "@/app/actions/auth";
 import { AuthShell } from "@/components/auth/auth-shell";
-import { SignUpForm } from "@/components/auth/auth-forms";
+import { ShopperSignUpLink, SignUpForm } from "@/components/auth/auth-forms";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getViewer } from "@/lib/data";
@@ -43,6 +43,7 @@ async function RegisterContent({ demo }: { demo: boolean }) {
   const t = await getT();
   return (
     <div className="grid gap-4">
+      <ShopperSignUpLink />
       <p className="rounded-2xl bg-sun-soft p-4 text-sm text-amber-900">
         <strong>{t("Demoläge:")}</strong> {t("inget konto behövs. Ni får ett tillfälligt demokonto och går direkt till onboardingen.")}
       </p>

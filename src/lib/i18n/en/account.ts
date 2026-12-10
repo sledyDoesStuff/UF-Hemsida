@@ -132,4 +132,15 @@ export const account = {
   "+ fler": "+ more",
   "Sök UF-företag…": "Search UF companies…",
   Köp: "Buy",
+
+  // Links between the sign-up pages
+  "Vill du bara handla?": "Just want to shop?",
+  "Skapa ett kundkonto i stället": "Create a customer account instead",
+  "Handla direkt från": "Shop straight from",
+  "Sveriges UF-företag.": "Sweden's UF companies.",
+  "Alla dina beställningar på ett ställe": "All your orders in one place",
+  "Snabbare i kassan – vi fyller i dina uppgifter": "Faster checkout – we fill in your details",
+  "Betala med kort, Klarna eller Swish": "Pay by card, Klarna or Swish",
+  "Bara registrerade UF-företag": "Only registered UF companies",
+  "Kontot är gratis och du kan ta bort det när du vill.": "The account is free and you can delete it whenever you like.",
 };
