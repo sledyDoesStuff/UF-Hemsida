@@ -54,8 +54,8 @@ timmen. Riktiga UF-företag får alltså inget bekräftelsemejl förrän du kopp
 3. I Supabase: **Authentication → Emails → SMTP Settings**. Slå på **Custom SMTP** och fyll i uppgifterna
    från e-posttjänsten. Avsändare till exempel `UF-Torget <hej@din-domän.se>`.
 4. **Authentication → URL Configuration:**
-   - Site URL: `https://uftorget.netlify.app` (eller din egen domän)
-   - Redirect URLs: lägg till `https://uftorget.netlify.app/**` (och `https://din-domän.se/**` när du har en)
+   - Site URL: `https://uftorget.com`
+   - Redirect URLs: lägg till `https://uftorget.com/**` och `https://uftorget.netlify.app/**`
 5. **Authentication → Emails → Templates.** Byt länken i två mallar så att de fungerar även när mejlet öppnas
    på en annan enhet än den man registrerade sig på:
    - **Confirm signup:** byt `{{ .ConfirmationURL }}` mot
@@ -80,7 +80,7 @@ timmen. Riktiga UF-företag får alltså inget bekräftelsemejl förrän du kopp
 4. Börja i **testläge** (Test mode-knappen uppe till höger). Kopiera **Developers → API keys → Secret key**
    (`sk_test_…`) → `STRIPE_SECRET_KEY`.
 5. **Developers → Webhooks → Add destination.** Skapa två, båda med adressen
-   `https://uftorget.netlify.app/api/stripe/webhook`:
+   `https://uftorget.com/api/stripe/webhook`:
    - **Your account** med händelserna `checkout.session.completed`, `checkout.session.async_payment_succeeded`,
      `checkout.session.async_payment_failed`, `checkout.session.expired`, `customer.subscription.created`,
      `customer.subscription.updated`, `customer.subscription.deleted` och `invoice.paid`.
@@ -114,7 +114,7 @@ byter till Swish Företag. Fråga din bank vad som gäller.
 
 | Variabel | Vad |
 |---|---|
-| `NEXT_PUBLIC_SITE_URL` | `https://uftorget.netlify.app` (eller din domän), utan `/` på slutet |
+| `NEXT_PUBLIC_SITE_URL` | `https://uftorget.com`, utan `/` på slutet |
 | `NEXT_PUBLIC_SUPABASE_URL` | från steg 1 |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | från steg 1 |
 | `SUPABASE_SECRET_KEY` | från steg 1, markera som **secret** |
@@ -158,14 +158,18 @@ framtida datum och valfri CVC.
 Hittar du fel: hör av dig innan du går vidare. Ta sedan bort testföretaget i Supabase
 (**Table Editor → uf_companies**).
 
-## 6. Egen domän (rekommenderas)
+## 6. Egen domän
 
-1. Köp en domän, till exempel `uftorget.se`, hos till exempel Loopia, One.com eller direkt i Netlify.
-2. Netlify: **Domain management → Add a domain** och följ instruktionerna. HTTPS ordnas automatiskt.
-3. Byt adressen överallt där du skrivit `uftorget.netlify.app`: `NEXT_PUBLIC_SITE_URL`, Supabases Site URL och
-   Redirect URLs, och båda webhooks i Stripe. Bygg om sajten (steg 4).
-4. QR-koden på affischen pekar på `uftorget.netlify.app`. Den adressen fortsätter att fungera, men gör gärna
-   en ny affisch med den nya domänen.
+UF-Torget har domänen `uftorget.com`. `www.uftorget.com` och `uftorget.netlify.app` fungerar också.
+
+Byter du domän igen:
+
+1. Netlify: **Domain management → Add a domain** och följ instruktionerna. HTTPS ordnas automatiskt.
+2. Byt adressen i `NEXT_PUBLIC_SITE_URL`, i Supabases Site URL och Redirect URLs (steg 2) och i båda
+   webhooks i Stripe (steg 3). En webhook ändrar du under **Developers → Webhooks**: öppna den, välj
+   **Edit destination** och byt adressen. Signing secret är densamma, så inget behöver ändras i Netlify.
+3. Bygg om sajten (steg 4).
+4. Gör en ny affisch om QR-koden pekar på den gamla adressen.
 
 ## 7. Gå live
 
