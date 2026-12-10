@@ -76,7 +76,7 @@ export function ProductGrid({
                     className="transition duration-500 group-hover:scale-105"
                   />
                   {product.type === "service" && (
-                    <span className="absolute top-3 left-3 inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-semibold text-violet-700 shadow-sm">
+                    <span className="absolute top-3 left-3 inline-flex items-center gap-1 rounded-full bg-card/95 px-2.5 py-1 text-[11px] font-semibold text-violet-700 shadow-sm">
                       <Wrench className="size-3" aria-hidden /> {t("Tjänst")}
                     </span>
                   )}

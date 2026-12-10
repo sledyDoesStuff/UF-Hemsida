@@ -11,6 +11,7 @@ import { TrustBar } from "@/components/site/trust-bar";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE } from "@/lib/constants";
 import { siteUrl } from "@/lib/env";
 import { LOCALES, LOCALE_TAGS, isLocale } from "@/lib/i18n/config";
+import { THEME_INIT_SCRIPT } from "@/lib/theme";
 import { messagesFor } from "@/lib/i18n/messages";
 import { getT } from "@/lib/i18n/server";
 
@@ -43,7 +44,10 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export const viewport: Viewport = {
-  themeColor: "#FAF9F6",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#FAF9F6" },
+    { media: "(prefers-color-scheme: dark)", color: "#0D1117" },
+  ],
 };
 
 export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
@@ -51,7 +55,11 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
   if (!isLocale(locale)) notFound();
   const t = await getT();
   return (
-    <html lang={LOCALE_TAGS[locale].slice(0, 2)} className={`${jakarta.variable} h-full antialiased`}>
+    // The theme script sets class="dark" before React hydrates – hence suppressHydrationWarning.
+    <html lang={LOCALE_TAGS[locale].slice(0, 2)} className={`${jakarta.variable} h-full antialiased`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
       <body className="flex min-h-full flex-col bg-background text-foreground">
         <a
           href="#innehall"

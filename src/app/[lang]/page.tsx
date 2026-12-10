@@ -1,9 +1,7 @@
 import { Suspense } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowRight,
-  BadgeCheck,
   CreditCard,
   Leaf,
   MessageCircle,
@@ -16,6 +14,7 @@ import {
   TrendingUp,
 } from "lucide-react";
 
+import { HeroPhone } from "@/components/home/hero-phone";
 import { CategoryIcon } from "@/components/marketplace/category-icon";
 import { CompanyCard } from "@/components/marketplace/company-card";
 import { ProductCard } from "@/components/marketplace/product-card";
@@ -28,12 +27,6 @@ import { CATEGORIES, CURRENT_SCHOOL_YEAR } from "@/lib/constants";
 import { data } from "@/lib/data";
 import { getT } from "@/lib/i18n/server";
 import { LISTING_FEE_SEK } from "@/lib/plans";
-
-const HERO_COLLAGE = [
-  { src: "/placeholders/products/ecowrap-3-pack.svg", label: "EcoWrap UF", price: "189 kr", className: "top-0 left-6 w-44 rotate-[-6deg] sm:w-52" },
-  { src: "/placeholders/products/kaffe-fyris.svg", label: "KaffeKultur UF", price: "119 kr", className: "top-10 right-0 w-40 rotate-[5deg] sm:w-48" },
-  { src: "/placeholders/products/rebag-seglarvaska.svg", label: "ReBag Stockholm UF", price: "449 kr", className: "bottom-0 left-16 w-48 rotate-[3deg] sm:w-56" },
-];
 
 const STEPS = [
   {
@@ -60,27 +53,34 @@ export default async function HomePage() {
       {/* Hero */}
       <section className="relative overflow-hidden">
         <div className="bg-dots pointer-events-none absolute inset-0 opacity-60 [mask-image:linear-gradient(to_bottom,black,transparent)]" />
-        <div className="pointer-events-none absolute -top-32 -right-32 size-[28rem] rounded-full bg-emerald-200/40 blur-3xl" />
-        <div className="pointer-events-none absolute top-40 -left-40 size-[24rem] rounded-full bg-amber-200/40 blur-3xl" />
+        <div className="animate-drift pointer-events-none absolute -top-32 -right-32 size-[28rem] rounded-full bg-emerald-200/40 blur-3xl" />
+        <div className="animate-drift pointer-events-none absolute top-40 -left-40 size-[24rem] rounded-full bg-amber-200/40 blur-3xl [animation-delay:-9s]" />
         <div className="container-page relative grid items-center gap-12 pt-12 pb-16 sm:pt-16 lg:grid-cols-[1.15fr_1fr] lg:pt-20 lg:pb-24">
           <div className="space-y-7">
-            <p className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-card px-3.5 py-1.5 text-xs font-semibold text-brand-strong shadow-sm sm:text-sm">
+            <p className="animate-fade-up inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-card px-3.5 py-1.5 text-xs font-semibold text-brand-strong shadow-sm sm:text-sm">
               <Sparkles className="size-4 text-sun" aria-hidden /> {t("Läsåret {år} · Kort, Klarna & Swish", { år: CURRENT_SCHOOL_YEAR })}
             </p>
-            <h1 className="text-4xl leading-[1.05] font-extrabold tracking-tight text-balance sm:text-5xl lg:text-6xl">
+            <h1 className="animate-fade-up text-4xl leading-[1.05] font-extrabold tracking-tight text-balance [animation-delay:80ms] sm:text-5xl lg:text-6xl">
               {t("Upptäck framtidens entreprenörer –")}{" "}
               <span className="relative whitespace-nowrap text-brand-strong">
                 {t("stötta lokala")}
                 <svg aria-hidden viewBox="0 0 300 12" className="absolute -bottom-2 left-0 h-3 w-full text-sun" preserveAspectRatio="none">
-                  <path d="M2 9c60-6 120-8 296-4" fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round" />
+                  <path
+                    d="M2 9c60-6 120-8 296-4"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="5"
+                    strokeLinecap="round"
+                    className="animate-draw [--len:310] [animation-delay:600ms]"
+                  />
                 </svg>
               </span>{" "}
               {t("UF-företag")}
             </h1>
-            <p className="max-w-xl text-lg text-pretty text-muted-foreground sm:text-xl">
+            <p className="animate-fade-up max-w-xl text-lg text-pretty text-muted-foreground [animation-delay:160ms] sm:text-xl">
               {t("Handla hållbara produkter, smart tech och personliga tjänster direkt från elever som driver UF-företag i hela Sverige. Varje köp är en investering i någons första företag.")}
             </p>
-            <div className="flex flex-col gap-3 sm:flex-row">
+            <div className="animate-fade-up flex flex-col gap-3 [animation-delay:240ms] sm:flex-row">
               <Button asChild size="xl">
                 <Link href="/registrera">
                   <Rocket /> {t("Registrera ditt UF-företag")}
@@ -92,36 +92,17 @@ export default async function HomePage() {
                 </Link>
               </Button>
             </div>
-            <Suspense fallback={<Skeleton className="h-5 w-72" />}>
-              <HeroStats />
-            </Suspense>
+            <div className="animate-fade-up [animation-delay:320ms]">
+              <Suspense fallback={<Skeleton className="h-5 w-72" />}>
+                <HeroStats />
+              </Suspense>
+            </div>
           </div>
 
-          <div className="relative mx-auto hidden h-[26rem] w-full max-w-md md:block" aria-hidden>
-            {HERO_COLLAGE.map((item) => (
-              <div
-                key={item.src}
-                className={`absolute rounded-3xl border bg-card p-2.5 shadow-xl shadow-emerald-950/10 transition duration-500 hover:rotate-0 ${item.className}`}
-              >
-                <div className="relative aspect-square overflow-hidden rounded-2xl bg-muted">
-                  <Image src={item.src} alt="" fill sizes="220px" className="object-cover" priority />
-                </div>
-                <div className="flex items-center justify-between gap-2 px-1.5 pt-2.5 pb-1 text-xs">
-                  <span className="truncate font-semibold">{item.label}</span>
-                  <span className="font-bold text-brand-strong">{item.price}</span>
-                </div>
-              </div>
-            ))}
-            <div className="absolute top-1/2 -left-6 flex items-center gap-2 rounded-2xl border bg-card px-3 py-2 text-xs font-semibold shadow-lg">
-              <BadgeCheck className="size-4 text-brand" /> {t("Registrerat UF-företag")}
-            </div>
-            <div className="absolute right-2 bottom-16 flex items-center gap-2 rounded-2xl bg-navy px-3 py-2 text-xs font-semibold text-white shadow-lg">
-              <Smartphone className="size-4 text-sun" /> Swish: UF-4821
-            </div>
-          </div>
+          <HeroPhone />
         </div>
 
-        <div className="container-page relative -mt-4 pb-6 lg:-mt-8">
+        <div className="animate-fade-up container-page relative -mt-4 pb-6 [animation-delay:400ms] lg:-mt-8">
           <QuickSearch />
           <div className="scrollbar-none mt-4 flex gap-2 overflow-x-auto pb-1">
             {CATEGORIES.map((category) => (
@@ -138,7 +119,7 @@ export default async function HomePage() {
       </section>
 
       {/* Utvalda UF-företag */}
-      <section aria-labelledby="utvalda" className="container-page py-16">
+      <section aria-labelledby="utvalda" className="reveal container-page py-16">
         <SectionHeading
           id="utvalda"
           eyebrow={t("Utvalda UF-företag")}
@@ -169,8 +150,11 @@ export default async function HomePage() {
           />
           <ol className="grid gap-5 md:grid-cols-3">
             {STEPS.map((step) => (
-              <li key={step.title} className="relative rounded-3xl border bg-background p-7">
-                <span className="flex size-12 items-center justify-center rounded-2xl bg-brand text-primary-foreground shadow-sm">
+              <li
+                key={step.title}
+                className="reveal group relative rounded-3xl border bg-background p-7 transition duration-300 hover:-translate-y-1 hover:border-brand/50 hover:shadow-xl hover:shadow-emerald-950/5"
+              >
+                <span className="flex size-12 items-center justify-center rounded-2xl bg-brand text-primary-foreground shadow-sm transition duration-300 group-hover:scale-110 group-hover:-rotate-6">
                   <step.icon className="size-6" aria-hidden />
                 </span>
                 <h3 className="mt-5 text-lg font-bold">{t(step.title)}</h3>
@@ -189,7 +173,7 @@ export default async function HomePage() {
       </section>
 
       {/* Nya produkter */}
-      <section aria-labelledby="nytt" className="container-page py-16">
+      <section aria-labelledby="nytt" className="reveal container-page py-16">
         <SectionHeading
           id="nytt"
           eyebrow={t("Nytt på torget")}
@@ -209,7 +193,7 @@ export default async function HomePage() {
 
       {/* Trygg handel */}
       <section aria-labelledby="trygg" className="container-page pb-4">
-        <div className="grid gap-8 overflow-hidden rounded-[2rem] bg-navy p-8 text-white sm:p-12 lg:grid-cols-[1fr_1.2fr] lg:items-center">
+        <div className="reveal grid gap-8 overflow-hidden rounded-[2rem] bg-navy p-8 text-white sm:p-12 lg:grid-cols-[1fr_1.2fr] lg:items-center">
           <div className="space-y-4">
             <p className="text-sm font-bold tracking-wide text-emerald-300 uppercase">{t("Trygg handel")}</p>
             <h2 id="trygg" className="text-3xl font-extrabold tracking-tight text-balance sm:text-4xl">
@@ -229,7 +213,7 @@ export default async function HomePage() {
               { icon: Smartphone, title: "Swish med referens", text: "Unikt referensnummer per order – lätt att stämma av." },
               { icon: MessageCircle, title: "Direktkontakt", text: "Frågor går direkt till eleverna som driver företaget." },
             ].map((item) => (
-              <li key={item.title} className="rounded-2xl bg-white/[0.06] p-5 ring-1 ring-white/10">
+              <li key={item.title} className="rounded-2xl bg-white/[0.06] p-5 ring-1 ring-white/10 transition duration-300 hover:-translate-y-0.5 hover:bg-white/[0.1]">
                 <item.icon className="size-5 text-emerald-300" aria-hidden />
                 <p className="mt-3 font-semibold">{t(item.title)}</p>
                 <p className="mt-1 text-sm text-white/65">{t(item.text)}</p>
@@ -241,11 +225,11 @@ export default async function HomePage() {
 
       {/* CTA för UF-elever */}
       <section className="container-page pt-16">
-        <div className="relative overflow-hidden rounded-[2rem] border border-emerald-200 bg-brand-soft p-8 sm:p-12">
-          <Leaf className="absolute -right-6 -bottom-6 size-48 rotate-12 text-emerald-200" aria-hidden />
+        <div className="reveal relative overflow-hidden rounded-[2rem] border border-emerald-200 bg-brand-soft p-8 sm:p-12">
+          <Leaf className="animate-sway absolute -right-6 -bottom-6 size-48 rotate-12 text-emerald-200" aria-hidden />
           <div className="relative max-w-2xl space-y-4">
             <h2 className="text-3xl font-extrabold tracking-tight text-balance">{t("Driver du ett UF-företag?")}</h2>
-            <p className="text-lg text-emerald-950/70">
+            <p className="text-lg text-emerald-950/70 dark:text-muted-foreground">
               {t("Skapa en snygg butik på några minuter, ta betalt med kort, Klarna eller Swish och nå kunder i hela Sverige.")}
             </p>
             <div className="flex flex-col gap-3 sm:flex-row">

@@ -2,7 +2,8 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { ShieldCheck } from "lucide-react";
 
-import { CheckoutClient, CheckoutSkeleton } from "@/components/checkout/checkout-client";
+import { CheckoutClient, CheckoutSkeleton, type CheckoutPrefill } from "@/components/checkout/checkout-client";
+import { data, getViewer } from "@/lib/data";
 import { isDemoMode } from "@/lib/env";
 import { isStripeSimulated } from "@/lib/stripe";
 import { getT } from "@/lib/i18n/server";
@@ -29,8 +30,23 @@ export default async function CheckoutPage() {
         </p>
       </header>
       <Suspense fallback={<CheckoutSkeleton />}>
-        <CheckoutClient demo={isDemoMode() || isStripeSimulated()} />
+        <Checkout />
       </Suspense>
     </div>
   );
+}
+
+/** Signed in → the saved name, e-mail, phone and address are filled in. */
+async function Checkout() {
+  const viewer = await getViewer();
+  let prefill: CheckoutPrefill | null = null;
+  if (viewer) {
+    try {
+      const account = await data.getAccount(viewer);
+      prefill = { ...account.profile, email: account.email ?? "" };
+    } catch (error) {
+      console.error("[kassa] could not read the saved details", error);
+    }
+  }
+  return <CheckoutClient demo={isDemoMode() || isStripeSimulated()} prefill={prefill} signedIn={Boolean(viewer)} />;
 }

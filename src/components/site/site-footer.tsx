@@ -15,6 +15,8 @@ const COLUMNS = [
       { href: "/utforska?visa=foretag", label: "Alla UF-företag" },
       { href: "/kategorier", label: "Kategorier" },
       { href: "/utforska?hallbart=1", label: "Hållbart UF" },
+      { href: "/skapa-konto", label: "Skapa ett kundkonto" },
+      { href: "/installningar", label: "Inställningar" },
     ],
   },
   {

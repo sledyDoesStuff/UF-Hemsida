@@ -3,12 +3,14 @@
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 
+import { ACCOUNT_KIND_KEY, landingPathFor } from "@/lib/account";
 import { DEMO_SESSION_COOKIE, demoAccounts } from "@/lib/data/demo-backend";
 import { isDemoMode, siteUrl } from "@/lib/env";
 import { getRequestT } from "@/lib/i18n/server";
 import { safeNextPath } from "@/lib/safe-next";
 import { createClient } from "@/lib/supabase/server";
 import {
+  customerSignUpSchema,
   fieldErrors,
   firstError,
   newPasswordFormSchema,
@@ -40,7 +42,7 @@ export async function signInAction(_prev: AuthFormState, formData: FormData): Pr
   if (!parsed.success) return { error: firstError(parsed.error), fieldErrors: fieldErrors(parsed.error), email };
 
   const supabase = await createClient();
-  const { error } = await supabase.auth.signInWithPassword(parsed.data);
+  const { data, error } = await supabase.auth.signInWithPassword(parsed.data);
   if (error) {
     const unconfirmed = /confirm/i.test(error.message);
     return {
@@ -50,7 +52,10 @@ export async function signInAction(_prev: AuthFormState, formData: FormData): Pr
       email,
     };
   }
-  redirect(safeNextPath(formData.get("next")));
+  // A page sent the visitor here (?next=) → back to it; otherwise customers to "Mitt konto", UF owners to the panel.
+  const next = formData.get("next");
+  if (typeof next === "string" && next !== "") redirect(safeNextPath(next));
+  redirect(await landingPathFor(data.user));
 }
 
 export async function signUpAction(_prev: AuthFormState, formData: FormData): Promise<AuthFormState> {
@@ -71,7 +76,10 @@ export async function signUpAction(_prev: AuthFormState, formData: FormData): Pr
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signUp({
     ...parsed.data,
-    options: { emailRedirectTo: `${origin}/auth/callback?next=/dashboard/skapa` },
+    options: {
+      emailRedirectTo: `${origin}/auth/callback?next=/dashboard/skapa`,
+      data: { [ACCOUNT_KIND_KEY]: "uf" },
+    },
   });
   if (error) {
     return {
@@ -85,6 +93,42 @@ export async function signUpAction(_prev: AuthFormState, formData: FormData): Pr
   return {
     message: (await getRequestT())(
       "Nästan klart! Vi har skickat en bekräftelselänk till {epost}. Klicka på länken för att skapa ert UF-företag.",
+      { epost: parsed.data.email },
+    ),
+    email,
+  };
+}
+
+/** /skapa-konto – a customer account: order history, saved checkout details. */
+export async function signUpCustomerAction(_prev: AuthFormState, formData: FormData): Promise<AuthFormState> {
+  if (isDemoMode()) return { error: "Använd knappen för demoläget nedan." };
+
+  const email = String(formData.get("email") ?? "");
+  const parsed = customerSignUpSchema.safeParse({ email, password: formData.get("password"), name: formData.get("name") ?? "" });
+  if (!parsed.success) return { error: firstError(parsed.error), fieldErrors: fieldErrors(parsed.error), email };
+
+  const origin = siteUrl((await headers()).get("origin") ?? undefined);
+  const supabase = await createClient();
+  const { data, error } = await supabase.auth.signUp({
+    email: parsed.data.email,
+    password: parsed.data.password,
+    options: {
+      emailRedirectTo: `${origin}/auth/callback?next=/konto`,
+      data: { [ACCOUNT_KIND_KEY]: "kund", ...(parsed.data.name ? { full_name: parsed.data.name } : {}) },
+    },
+  });
+  if (error) {
+    return {
+      error: /already|registered/i.test(error.message)
+        ? "Det finns redan ett konto med den e-postadressen. Logga in i stället."
+        : "Kunde inte skapa kontot. Försök igen om en stund.",
+      email,
+    };
+  }
+  if (data.session) redirect("/konto?valkommen=1");
+  return {
+    message: (await getRequestT())(
+      "Nästan klart! Vi har skickat en bekräftelselänk till {epost}. Klicka på länken för att börja använda ditt konto.",
       { epost: parsed.data.email },
     ),
     email,
@@ -151,6 +195,14 @@ export async function demoSignInAction(formData: FormData): Promise<void> {
   if (!(await demoAccounts()).some((account) => account.ownerId === ownerId)) redirect("/logga-in");
   (await cookies()).set(DEMO_SESSION_COOKIE, ownerId, DEMO_COOKIE_OPTIONS);
   redirect(safeNextPath(formData.get("next")));
+}
+
+/** Demo mode: a fresh customer account (no company) → "Mitt konto". */
+export async function demoCustomerSignInAction(): Promise<void> {
+  if (!isDemoMode()) redirect("/skapa-konto");
+  const id = `demo-kund-${crypto.randomUUID().slice(0, 8)}`;
+  (await cookies()).set(DEMO_SESSION_COOKIE, id, DEMO_COOKIE_OPTIONS);
+  redirect("/konto?valkommen=1");
 }
 
 /** Demo mode: a fresh account without a company → straight to onboarding. */

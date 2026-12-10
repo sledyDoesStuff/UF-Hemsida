@@ -14,7 +14,7 @@ export async function ProductCard({ product, priority }: { product: ProductWithC
   return (
     <Link
       href={`/uf/${product.company.slug}?produkt=${product.id}`}
-      className="group flex flex-col overflow-hidden rounded-3xl border bg-card shadow-sm shadow-black/[0.03] transition duration-300 outline-none hover:-translate-y-1 hover:shadow-xl hover:shadow-emerald-900/5 focus-visible:ring-[3px] focus-visible:ring-ring/50"
+      className="reveal group flex flex-col overflow-hidden rounded-3xl border bg-card shadow-sm shadow-black/[0.03] transition duration-300 outline-none hover:-translate-y-1 hover:shadow-xl hover:shadow-emerald-900/5 focus-visible:ring-[3px] focus-visible:ring-ring/50"
     >
       <div className="relative aspect-square overflow-hidden bg-muted">
         <FillImage
@@ -26,12 +26,12 @@ export async function ProductCard({ product, priority }: { product: ProductWithC
         />
         <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">
           {product.type === "service" && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-semibold text-violet-700 shadow-sm">
+            <span className="inline-flex items-center gap-1 rounded-full bg-card/95 px-2.5 py-1 text-[11px] font-semibold text-violet-700 shadow-sm">
               <Wrench className="size-3" aria-hidden /> {t("Tjänst")}
             </span>
           )}
           {product.company.isSustainable && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-semibold text-brand-strong shadow-sm">
+            <span className="inline-flex items-center gap-1 rounded-full bg-card/95 px-2.5 py-1 text-[11px] font-semibold text-brand-strong shadow-sm">
               <Leaf className="size-3" aria-hidden /> {t("Hållbart")}
             </span>
           )}

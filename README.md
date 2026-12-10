@@ -9,6 +9,12 @@ discover and shop from them. The UI is in Swedish.
   *Våra produkter & tjänster* with a *Kontakta / Beställ* modal, and *Möt teamet*
 - **UF-panelen** (`/dashboard`): a 6-step onboarding with live preview, orders, products,
   statistics, payments, subscription (Abonnemang), profile and team, and messages
+- **Customer accounts** (`/skapa-konto`, `/konto`): buyers can sign up, see their orders and their status, and
+  get their details filled in at checkout. Orders placed while signed in are linked through `orders.buyer_id`.
+  The account kind is stored in the user's metadata (`account_type`: `kund` or `uf`; old accounts count as `uf`)
+- **Inställningar** (`/installningar`): account info, saved details, change password, language, light / dark /
+  automatic appearance (saved in `localStorage` as `uf-theme`, light by default), download my data as JSON, sign
+  out everywhere and delete the account (not possible while the account owns a UF company)
 - **Dual checkout**:
   - **Stripe Connect (Kort & Klarna)**: automatic, for UF companies with an account holder aged 18 or over
   - **Swish fallback**: manual, for teams under 18. The buyer gets the Swish number, the amount and a

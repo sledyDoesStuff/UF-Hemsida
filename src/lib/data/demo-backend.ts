@@ -17,11 +17,13 @@ import {
 } from "@/lib/plans";
 import { buildStorefrontStats, STATS_DAYS, stockholmDay } from "@/lib/stats";
 import type {
+  BuyerOrder,
   CategorySlug,
   CheckoutInfo,
   Company,
   CompanyBilling,
   CompanyListItem,
+  CustomerProfile,
   FeeSwishRequest,
   Message,
   Order,
@@ -58,6 +60,14 @@ const DEMO_USER_PATTERN = /^demo-[a-z0-9-]{3,80}$/;
 interface DemoOrder extends Order {
   stripeCheckoutSessionId: string | null;
   stripePaymentIntentId: string | null;
+  /** The signed-in demo account that placed it (like orders.buyer_id). Missing on seeded orders. */
+  buyerId?: string | null;
+}
+
+/** A demo account's saved checkout details (Supabase keeps them in the auth user's metadata). */
+interface DemoCustomer {
+  createdAt: string;
+  profile: CustomerProfile;
 }
 
 interface DemoBilling {
@@ -91,6 +101,8 @@ interface DemoDb {
   clicks: SeedClickRow[];
   /** Added after version 2 – older stored databases don't have it (see feeRequests()). */
   feeSwishRequests?: DemoFeeSwishRequest[];
+  /** Added after version 2 – see customers(). Keyed by the demo account id. */
+  customers?: Record<string, DemoCustomer>;
 }
 
 const HOUR = 60 * 60 * 1000;
@@ -282,6 +294,7 @@ function reseed(old: DemoDb): DemoDb {
     views: [...fresh.views, ...visitors(old.views)],
     clicks: [...fresh.clicks, ...visitors(old.clicks)],
     feeSwishRequests: visitors(old.feeSwishRequests ?? []),
+    customers: old.customers ?? {},
   };
 }
 
@@ -301,6 +314,18 @@ const nowIso = () => new Date().toISOString();
 
 function feeRequests(): DemoFeeSwishRequest[] {
   return (db().feeSwishRequests ??= []);
+}
+
+function customers(): Record<string, DemoCustomer> {
+  return (db().customers ??= {});
+}
+
+const EMPTY_CUSTOMER_PROFILE: CustomerProfile = { name: "", phone: "", address: "", postalCode: "", city: "" };
+
+/** The signed-in demo account, from the session cookie (null when signed out). */
+async function demoSessionId(): Promise<string | null> {
+  const value = (await cookies()).get(DEMO_SESSION_COOKIE)?.value;
+  return value && DEMO_USER_PATTERN.test(value) ? value : null;
 }
 
 function companyOf(companyId: string): Company {
@@ -562,6 +587,7 @@ const methods: DataBackend = {
       })),
       stripeCheckoutSessionId: null,
       stripePaymentIntentId: null,
+      buyerId: await demoSessionId(),
     };
 
     for (const { product, quantity } of lines) if (product.stock !== null) product.stock -= quantity;
@@ -613,10 +639,63 @@ const methods: DataBackend = {
   },
 
   async getViewer(): Promise<Viewer | null> {
-    const value = (await cookies()).get(DEMO_SESSION_COOKIE)?.value;
-    if (!value || !DEMO_USER_PATTERN.test(value)) return null;
+    const value = await demoSessionId();
+    if (!value) return null;
     const company = db().companies.find((c) => c.ownerId === value);
     return { userId: value, email: company?.contactEmail ?? null, isDemo: true };
+  },
+
+  async listBuyerOrders(viewer) {
+    return db()
+      .orders.filter((o) => o.buyerId === viewer.userId)
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+      .slice(0, 100)
+      .map((o): BuyerOrder => {
+        const company = db().companies.find((c) => c.id === o.companyId && c.isPublished);
+        return {
+          id: o.id,
+          status: o.status,
+          paymentMethod: o.paymentMethod,
+          swishReference: o.swishReference,
+          buyerConfirmedAt: o.buyerConfirmedAt,
+          deliveryMethod: o.deliveryMethod,
+          totalSek: o.totalSek,
+          createdAt: o.createdAt,
+          paidAt: o.paidAt,
+          shippedAt: o.shippedAt,
+          cancelledAt: o.cancelledAt,
+          company: company ? { name: company.name, slug: company.slug, logoUrl: company.logoUrl } : null,
+          items: o.items.map((i) => ({ productName: i.productName, quantity: i.quantity, unitPriceSek: i.unitPriceSek })),
+        };
+      });
+  },
+
+  async getAccount(viewer) {
+    const saved = customers()[viewer.userId];
+    const company = db().companies.find((c) => c.ownerId === viewer.userId);
+    return {
+      userId: viewer.userId,
+      email: viewer.email,
+      createdAt: saved?.createdAt ?? company?.createdAt ?? null,
+      lastSignInAt: null,
+      profile: { ...EMPTY_CUSTOMER_PROFILE, ...saved?.profile },
+    };
+  },
+
+  async saveCustomerProfile(viewer, profile) {
+    const saved = customers()[viewer.userId];
+    customers()[viewer.userId] = { createdAt: saved?.createdAt ?? nowIso(), profile: { ...profile } };
+  },
+
+  async deleteAccount(viewer) {
+    if (db().companies.some((c) => c.ownerId === viewer.userId)) {
+      throw new DataError(
+        "conflict",
+        "Kontot driver ett UF-företag och kan inte tas bort här. Kontakta UF-Torget så hjälper vi er att avsluta butiken.",
+      );
+    }
+    delete customers()[viewer.userId];
+    for (const order of db().orders) if (order.buyerId === viewer.userId) order.buyerId = null;
   },
 
   async getOwnCompany(viewer) {
@@ -1074,6 +1153,10 @@ const ACCESS: Record<keyof DataBackend, "read" | "write"> = {
   getPublicOrder: "read",
   markSwishSent: "write",
   getViewer: "read",
+  listBuyerOrders: "read",
+  getAccount: "read",
+  saveCustomerProfile: "write",
+  deleteAccount: "write",
   getOwnCompany: "read",
   getOwnProducts: "read",
   getOwnTeam: "read",

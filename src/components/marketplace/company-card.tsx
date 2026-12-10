@@ -15,7 +15,7 @@ export async function CompanyCard({ company, priority }: { company: CompanyListI
   return (
     <Link
       href={`/uf/${company.slug}`}
-      className="group flex flex-col overflow-hidden rounded-3xl border bg-card shadow-sm shadow-black/[0.03] transition duration-300 outline-none hover:-translate-y-1 hover:shadow-xl hover:shadow-emerald-900/5 focus-visible:ring-[3px] focus-visible:ring-ring/50"
+      className="reveal group flex flex-col overflow-hidden rounded-3xl border bg-card shadow-sm shadow-black/[0.03] transition duration-300 outline-none hover:-translate-y-1 hover:shadow-xl hover:shadow-emerald-900/5 focus-visible:ring-[3px] focus-visible:ring-ring/50"
     >
       <div className="relative aspect-[16/7] overflow-hidden bg-muted">
         <FillImage
@@ -26,7 +26,7 @@ export async function CompanyCard({ company, priority }: { company: CompanyListI
           className="transition duration-500 group-hover:scale-105"
         />
         {company.isSustainable && (
-          <span className="absolute top-3 left-3 inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-1 text-xs font-semibold text-brand-strong shadow-sm">
+          <span className="absolute top-3 left-3 inline-flex items-center gap-1 rounded-full bg-card/95 px-2.5 py-1 text-xs font-semibold text-brand-strong shadow-sm">
             <Leaf className="size-3.5" aria-hidden /> {t("Hållbart UF")}
           </span>
         )}

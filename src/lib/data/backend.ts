@@ -1,12 +1,15 @@
 import type { PlanId } from "@/lib/plans";
 import type {
+  AccountInfo,
   AdminFeeSwishRequest,
+  BuyerOrder,
   CatalogFilters,
   CategorySlug,
   CheckoutInfo,
   Company,
   CompanyBilling,
   CompanyListItem,
+  CustomerProfile,
   Message,
   Order,
   OrderStatus,
@@ -128,6 +131,14 @@ export interface DataBackend {
   placeOrder(input: PlaceOrderInput): Promise<PlacedOrder>;
   getPublicOrder(orderId: string): Promise<PublicOrder | null>;
   markSwishSent(orderId: string): Promise<boolean>;
+
+  // Signed-in customer (any account – UF owners can shop too)
+  /** The viewer's own orders, newest first. */
+  listBuyerOrders(viewer: Viewer): Promise<BuyerOrder[]>;
+  getAccount(viewer: Viewer): Promise<AccountInfo>;
+  saveCustomerProfile(viewer: Viewer, profile: CustomerProfile): Promise<void>;
+  /** Deletes the account. Refused for accounts that run a UF company. */
+  deleteAccount(viewer: Viewer): Promise<void>;
 
   // Signed-in UF owner
   getViewer(): Promise<Viewer | null>;

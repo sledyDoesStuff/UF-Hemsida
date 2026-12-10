@@ -64,7 +64,10 @@ const PAYMENT_LABEL = {
   single: { stripe: "Betala säkert med Kort / Klarna", swish: "Betala med Swish" },
 } as const;
 
-export function CheckoutClient({ demo }: { demo: boolean }) {
+/** Saved details of a signed-in customer (/installningar) – filled in, still editable. */
+export type CheckoutPrefill = Partial<Pick<CustomerState, "name" | "email" | "phone" | "address" | "postalCode" | "city">>;
+
+export function CheckoutClient({ demo, prefill, signedIn = false }: { demo: boolean; prefill?: CheckoutPrefill | null; signedIn?: boolean }) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { cart, ready, subtotal, setQuantity, removeItem, clear } = useCart();
@@ -74,7 +77,10 @@ export function CheckoutClient({ demo }: { demo: boolean }) {
   const [options, setOptions] = React.useState<CheckoutInfo | null>(null);
   const [loadError, setLoadError] = React.useState<string | null>(null);
   const [reloadKey, setReloadKey] = React.useState(0);
-  const [customer, setCustomer] = React.useState<CustomerState>(EMPTY_CUSTOMER);
+  const [customer, setCustomer] = React.useState<CustomerState>(() => ({
+    ...EMPTY_CUSTOMER,
+    ...Object.fromEntries(Object.entries(prefill ?? {}).filter(([, value]) => value)),
+  }));
   const [chosenMethod, setChosenMethod] = React.useState<PaymentMethod | null>(null);
   const [errors, setErrors] = React.useState<Record<string, string>>({});
   const [submitting, setSubmitting] = React.useState(false);
@@ -241,7 +247,19 @@ export function CheckoutClient({ demo }: { demo: boolean }) {
         {/* 1. Kontaktuppgifter */}
         <fieldset className="grid gap-4 rounded-3xl border bg-card p-6">
           <legend className="sr-only">{t("Dina uppgifter")}</legend>
-          <h2 className="text-lg font-bold">1. {t("Dina uppgifter")}</h2>
+          <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+            <h2 className="text-lg font-bold">1. {t("Dina uppgifter")}</h2>
+            {signedIn ? (
+              <p className="text-xs text-muted-foreground">{t("Beställningen sparas under Mitt konto.")}</p>
+            ) : (
+              <p className="text-xs text-muted-foreground">
+                <Link href="/logga-in?next=/kassa" className="font-semibold text-brand-strong hover:underline">
+                  {t("Logga in")}
+                </Link>{" "}
+                {t("för att spara beställningen i ditt konto.")}
+              </p>
+            )}
+          </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <Field id="kassa-namn" label="Namn" error={errors["customer.name"]}>
               <Input value={customer.name} onChange={(e) => update({ name: e.target.value })} autoComplete="name" />

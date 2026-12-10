@@ -42,6 +42,94 @@
   --sun-soft: #fffbeb;
 }
 
+/*
+ * Mörkt läge (/installningar → Utseende). Samma varumärke på en djup
+ * skifferblå botten; länkar och accenter ljusare så att kontrasten håller.
+ */
+.dark {
+  --background: #0d1117;
+  --foreground: #e6e9ef;
+  --card: #151b23;
+  --card-foreground: #e6e9ef;
+  --popover: #18202a;
+  --popover-foreground: #e6e9ef;
+
+  --primary: #10b981;
+  --primary-foreground: #04140d;
+  --secondary: #1d2530;
+  --secondary-foreground: #e6e9ef;
+  --muted: #1a212b;
+  --muted-foreground: #9aa4b5;
+  --accent: #12261e;
+  --accent-foreground: #6ee7b7;
+  --destructive: #f87171;
+  --border: #283140;
+  --input: #343e4f;
+  --ring: #34d399;
+
+  --navy: #243041;
+  --navy-foreground: #ffffff;
+  --brand: #10b981;
+  --brand-strong: #34d399;
+  --brand-soft: #0f2a21;
+  --sun: #f59e0b;
+  --sun-strong: #fbbf24;
+  --sun-soft: #2a2112;
+
+  /*
+   * De ljusa tonerna i notisrutor och kategorietiketter (bg-amber-50,
+   * text-amber-900 …) byter plats: mörk platta, ljus text.
+   */
+  --color-amber-50: #2b2010;
+  --color-amber-100: #3a2b10;
+  --color-amber-200: #5a4216;
+  --color-amber-700: #fbbf24;
+  --color-amber-800: #fcd34d;
+  --color-amber-900: #fde68a;
+  --color-emerald-50: #0f2a21;
+  --color-emerald-100: #13362a;
+  --color-emerald-200: #1d4d3c;
+  --color-emerald-700: #34d399;
+  --color-emerald-800: #6ee7b7;
+  --color-emerald-900: #a7f3d0;
+  --color-red-50: #2d1517;
+  --color-red-100: #3d1a1d;
+  --color-red-200: #5c2428;
+  --color-red-700: #f87171;
+  --color-red-800: #fca5a5;
+  --color-red-900: #fecaca;
+  --color-sky-50: #0f2231;
+  --color-sky-100: #132c40;
+  --color-sky-200: #1c3f5a;
+  --color-sky-700: #7dd3fc;
+  --color-sky-800: #bae6fd;
+  --color-sky-900: #e0f2fe;
+  --color-violet-50: #211a36;
+  --color-violet-100: #2b2247;
+  --color-violet-200: #3d3163;
+  --color-violet-700: #c4b5fd;
+  --color-violet-800: #ddd6fe;
+  --color-violet-900: #ede9fe;
+  --color-rose-50: #2d1520;
+  --color-rose-100: #3c1b2a;
+  --color-rose-200: #5a2640;
+  --color-rose-700: #fda4af;
+  --color-rose-800: #fecdd3;
+  --color-rose-900: #ffe4e6;
+  --color-orange-50: #2d1c10;
+  --color-orange-100: #3d2513;
+  --color-orange-200: #5c361a;
+  --color-orange-700: #fdba74;
+  --color-orange-800: #fed7aa;
+  --color-orange-900: #ffedd5;
+  --color-lime-50: #1c260f;
+  --color-lime-100: #253313;
+  --color-lime-200: #364a1b;
+  --color-lime-700: #bef264;
+  --color-lime-800: #d9f99d;
+  --color-lime-900: #ecfccb;
+}
+
 @theme inline {
   --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 
@@ -87,12 +175,125 @@
   --color-amber-500: #f59e0b;
 }
 
+/*
+ * Rörelse. Allt är kort och mjukt, och stängs av för den som har valt
+ * "Minska rörelse" i sitt system (längst ner).
+ */
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+@keyframes drift {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+  50% {
+    transform: translate(-24px, 18px) scale(1.06);
+  }
+}
+@keyframes sway {
+  0%,
+  100% {
+    rotate: 12deg;
+  }
+  50% {
+    rotate: 4deg;
+  }
+}
+@keyframes draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes bump {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.35);
+  }
+}
+
+@utility animate-fade-up {
+  animation: fade-up 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@utility animate-pop-in {
+  animation: pop-in 0.7s cubic-bezier(0.2, 0.8, 0.2, 1.1) both;
+}
+@utility animate-float {
+  animation: float 6s ease-in-out infinite;
+}
+@utility animate-drift {
+  animation: drift 18s ease-in-out infinite;
+}
+@utility animate-sway {
+  animation: sway 7s ease-in-out infinite;
+}
+/* SVG strokes that draw themselves; set --len to (at least) the path length. */
+@utility animate-draw {
+  stroke-dasharray: var(--len, 300);
+  stroke-dashoffset: var(--len, 300);
+  animation: draw 1.3s cubic-bezier(0.65, 0, 0.35, 1) 0.2s forwards;
+}
+@utility animate-bump {
+  animation: bump 0.45s cubic-bezier(0.3, 0.7, 0.4, 1.4);
+}
+
+/* Fades sections in as they scroll into view – where the browser supports scroll-driven animations. */
+@utility reveal {
+  @supports (animation-timeline: view()) {
+    animation: fade-up linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 35%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
   html {
     -webkit-tap-highlight-color: transparent;
+    scroll-behavior: smooth;
   }
   body {
     @apply bg-background text-foreground;

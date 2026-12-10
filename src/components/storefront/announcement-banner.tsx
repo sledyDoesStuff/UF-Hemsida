@@ -7,7 +7,7 @@ export function AnnouncementBanner({ text, className }: { text: string; classNam
   return (
     <p
       className={cn(
-        "flex items-start gap-3 rounded-2xl border border-amber-200 bg-sun-soft px-4 py-3 text-sm font-medium text-amber-950",
+        "flex items-start gap-3 rounded-2xl border border-amber-200 bg-sun-soft px-4 py-3 text-sm font-medium text-amber-950 dark:text-[#fef3c7]",
         className,
       )}
     >

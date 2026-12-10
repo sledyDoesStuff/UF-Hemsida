@@ -63,6 +63,8 @@ timmen. Riktiga UF-företag får alltså inget bekräftelsemejl förrän du kopp
    - **Reset password:** byt `{{ .ConfirmationURL }}` mot
      `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery&next=/nytt-losenord`
    - Översätt gärna texten i mallarna till svenska.
+   - Samma **Confirm signup**-mall används även för kundkonton. Du behöver inte göra en egen: den som
+     registrerat sig som kund hamnar automatiskt på **Mitt konto** (`/konto`) i stället för på `/dashboard/skapa`.
 
 ## 3. Stripe: kort och Klarna
 
@@ -148,6 +150,8 @@ framtida datum och valfri CVC.
       med Swish. Bekräfta Swish-ordern i **Beställningar**.
 - [ ] Uppgradera till Plus och avsluta Plus.
 - [ ] Logga ut och testa **Glömt lösenordet?**.
+- [ ] Skapa ett kundkonto under **Skapa konto** med en annan e-post och köp något. Syns ordern under
+      **Mitt konto**? Byt lösenord och testa mörkt läge under **Inställningar**.
 - [ ] Skicka ett meddelande via kontaktformuläret i butiken.
 - [ ] Läs igenom `/villkor` och `/integritet`. Står ditt namn och din e-post där?
 

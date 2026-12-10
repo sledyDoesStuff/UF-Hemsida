@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { LayoutDashboard, Menu, Rocket } from "lucide-react";
+import { CircleUserRound, Menu, Rocket, Settings } from "lucide-react";
 
 import { useT } from "@/components/i18n/i18n-provider";
 import { LanguageChoice } from "@/components/i18n/language-switcher";
@@ -49,13 +49,22 @@ export function MobileNav() {
             </Link>
           </Button>
           <Button asChild size="lg" variant="outline" onClick={close}>
-            <Link href="/dashboard">
-              <LayoutDashboard /> {t("Logga in / Min panel")}
+            <Link href="/logga-in">
+              <CircleUserRound /> {t("Logga in / Mitt konto")}
             </Link>
           </Button>
         </div>
         <Separator className="my-4" />
-        <LanguageChoice className="px-5" />
+        <div className="flex flex-col gap-3 px-5">
+          <LanguageChoice />
+          <Link
+            href="/installningar"
+            onClick={close}
+            className="inline-flex items-center gap-2 rounded-xl py-1 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground"
+          >
+            <Settings className="size-4" aria-hidden /> {t("Inställningar")}
+          </Link>
+        </div>
       </SheetContent>
     </Sheet>
   );

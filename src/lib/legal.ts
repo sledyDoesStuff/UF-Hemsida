@@ -198,6 +198,7 @@ export function privacyDoc(locale: Locale, op: Operator): LegalDoc {
               list: [
                 "When you shop: name, email, phone number (if you give it), delivery address for shipping, your message to the seller and what you bought. Card details are handled by Stripe and never reach UF-Torget.",
                 "When you write to a UF company: name, email and the message.",
+                "Customer accounts: email, password (stored encrypted), the name, phone number and address you choose to save for the checkout, and the orders you place while signed in.",
                 "UF company accounts: email, password (stored encrypted), information about the company and the team shown in the shop (name, role and photo if you add one), Swish number, and records of payments and fees.",
                 "When you place an order or send a message we keep a scrambled (hashed) form of your IP address for a short while, normally ten minutes, to stop abuse. The IP address itself is not stored.",
                 "Visitor statistics: we count visits and product clicks per shop and day. The statistics contain no personal data and use no cookies.",
@@ -212,7 +213,7 @@ export function privacyDoc(locale: Locale, op: Operator): LegalDoc {
             {
               list: [
                 "Carrying out purchases and passing the order to the UF company – contract.",
-                "Running the UF companies' accounts and shops – contract.",
+                "Running customer accounts (order history, saved details) and the UF companies' accounts and shops – contract.",
                 "Charging and bookkeeping the registration fee and Plus – contract and legal obligation (the Swedish Bookkeeping Act).",
                 "Protecting the service against fraud and abuse, for example by limiting the number of orders from the same connection – legitimate interest.",
               ],
@@ -237,14 +238,14 @@ export function privacyDoc(locale: Locale, op: Operator): LegalDoc {
           id: "lagring",
           title: "How long",
           blocks: [
-            "We don't keep data longer than we need it. Orders are kept as long as they are needed for the purchase, complaints (up to three years) and bookkeeping. Messages to UF companies are kept as long as the UF company's account exists. Accounts and shops are kept until the account is closed. Records of payments to UF-Torget are kept for seven years under the Swedish Bookkeeping Act.",
+            "We don't keep data longer than we need it. Orders are kept as long as they are needed for the purchase, complaints (up to three years) and bookkeeping. Messages to UF companies are kept as long as the UF company's account exists. Accounts and shops are kept until the account is closed – you can delete a customer account yourself under Settings. Records of payments to UF-Torget are kept for seven years under the Swedish Bookkeeping Act.",
           ],
         },
         {
           id: "rattigheter",
           title: "Your rights",
           blocks: [
-            `You have the right to know which data we hold about you, to have incorrect data corrected, to have data deleted, to restrict processing, to object to processing based on legitimate interest and to receive your data (data portability). Write to ${v.email}.`,
+            `You have the right to know which data we hold about you, to have incorrect data corrected, to have data deleted, to restrict processing, to object to processing based on legitimate interest and to receive your data (data portability). With a customer account you can download your data and delete the account yourself under Settings; for everything else, write to ${v.email}.`,
             "You can complain to the Swedish Authority for Privacy Protection (imy.se).",
           ],
         },
@@ -256,7 +257,8 @@ export function privacyDoc(locale: Locale, op: Operator): LegalDoc {
             {
               list: [
                 "uf_lang – remembers the language you chose. Kept for one year.",
-                "Login cookies (sb-…) – keep UF company owners signed in. Removed when they log out.",
+                "Login cookies (sb-…) – keep you signed in to your account. Removed when you log out.",
+                "uf-theme (localStorage) – remembers whether you chose a light or dark look. Stays in your browser.",
                 "The shopping cart is stored in your browser (localStorage), not as a cookie, and is not sent to us until you order.",
                 "Stripe sets its own cookies on its payment page to prevent fraud.",
               ],
@@ -288,6 +290,7 @@ export function privacyDoc(locale: Locale, op: Operator): LegalDoc {
             list: [
               "När du handlar: namn, e-post, telefonnummer (om du anger det), leveransadress vid frakt, ditt meddelande till säljaren och vad du har köpt. Kortuppgifter hanteras av Stripe och når aldrig UF-Torget.",
               "När du skriver till ett UF-företag: namn, e-post och meddelandet.",
+              "Kundkonton: e-post, lösenord (lagras krypterat), det namn, telefonnummer och den adress du väljer att spara till kassan samt beställningarna du gör när du är inloggad.",
               "UF-företagens konton: e-post, lösenord (lagras krypterat), uppgifter om företaget och teamet som visas i butiken (namn, roll och bild om ni lägger upp en), Swish-nummer samt uppgifter om betalningar och avgifter.",
               "När du beställer eller skickar ett meddelande sparar vi en omräknad (hashad) form av din IP-adress en kort stund, normalt tio minuter, för att stoppa missbruk. Själva IP-adressen sparas inte.",
               "Besöksstatistik: vi räknar besök och produktklick per butik och dag. Statistiken innehåller inga personuppgifter och använder inga cookies.",
@@ -302,7 +305,7 @@ export function privacyDoc(locale: Locale, op: Operator): LegalDoc {
           {
             list: [
               "Genomföra köp och skicka beställningen till UF-företaget – avtal.",
-              "Driva UF-företagens konton och butiker – avtal.",
+              "Driva kundkonton (orderhistorik, sparade uppgifter) och UF-företagens konton och butiker – avtal.",
               "Ta betalt för och bokföra registreringsavgiften och Plus – avtal och rättslig förpliktelse (bokföringslagen).",
               "Skydda tjänsten mot fusk och missbruk, till exempel genom att begränsa antalet beställningar från samma uppkoppling – berättigat intresse.",
             ],
@@ -327,14 +330,14 @@ export function privacyDoc(locale: Locale, op: Operator): LegalDoc {
         id: "lagring",
         title: "Hur länge",
         blocks: [
-          "Vi sparar inte uppgifter längre än vi behöver. Beställningar sparas så länge de behövs för köpet, för reklamationer (upp till tre år) och för bokföring. Meddelanden till UF-företag sparas så länge UF-företagets konto finns. Konton och butiker sparas tills kontot avslutas. Underlag för betalningar till UF-Torget sparas i sju år enligt bokföringslagen.",
+          "Vi sparar inte uppgifter längre än vi behöver. Beställningar sparas så länge de behövs för köpet, för reklamationer (upp till tre år) och för bokföring. Meddelanden till UF-företag sparas så länge UF-företagets konto finns. Konton och butiker sparas tills kontot avslutas – ett kundkonto kan du ta bort själv under Inställningar. Underlag för betalningar till UF-Torget sparas i sju år enligt bokföringslagen.",
         ],
       },
       {
         id: "rattigheter",
         title: "Dina rättigheter",
         blocks: [
-          `Du har rätt att få veta vilka uppgifter vi har om dig, att få felaktiga uppgifter rättade, att få uppgifter raderade, att begära begränsning, att invända mot behandling som grundar sig på berättigat intresse och att få ut dina uppgifter (dataportabilitet). Skriv till ${v.email}.`,
+          `Du har rätt att få veta vilka uppgifter vi har om dig, att få felaktiga uppgifter rättade, att få uppgifter raderade, att begära begränsning, att invända mot behandling som grundar sig på berättigat intresse och att få ut dina uppgifter (dataportabilitet). Med ett kundkonto kan du själv ladda ner dina uppgifter och ta bort kontot under Inställningar; för allt annat, skriv till ${v.email}.`,
           "Du kan klaga hos Integritetsskyddsmyndigheten (imy.se).",
         ],
       },
@@ -346,7 +349,8 @@ export function privacyDoc(locale: Locale, op: Operator): LegalDoc {
           {
             list: [
               "uf_lang – kommer ihåg vilket språk du har valt. Sparas i ett år.",
-              "Inloggningscookies (sb-…) – håller UF-företagens ägare inloggade. Tas bort när de loggar ut.",
+              "Inloggningscookies (sb-…) – håller dig inloggad på ditt konto. Tas bort när du loggar ut.",
+              "uf-theme (localStorage) – kommer ihåg om du har valt ljust eller mörkt utseende. Stannar i din webbläsare.",
               "Varukorgen sparas i din webbläsare (localStorage), inte som cookie, och skickas inte till oss förrän du beställer.",
               "Stripe sätter egna cookies på sin betalsida för att förhindra bedrägerier.",
             ],

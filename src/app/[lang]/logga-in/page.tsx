@@ -2,16 +2,16 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
-import { Plus, Sparkles } from "lucide-react";
+import { Plus, ShoppingBag, Sparkles } from "lucide-react";
 
-import { demoSignInAction, demoSignUpAction } from "@/app/actions/auth";
+import { demoCustomerSignInAction, demoSignInAction, demoSignUpAction } from "@/app/actions/auth";
 import { AuthShell } from "@/components/auth/auth-shell";
 import { SignInForm } from "@/components/auth/auth-forms";
 import { CompanyLogo } from "@/components/marketplace/media-image";
 import { PaymentBadges } from "@/components/marketplace/payment-badges";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { getViewer } from "@/lib/data";
+import { getOwnCompany, getViewer } from "@/lib/data";
 import { demoAccounts } from "@/lib/data/demo-backend";
 import { isDemoMode } from "@/lib/env";
 import { safeNextPath } from "@/lib/safe-next";
@@ -31,7 +31,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/[lang]/log
   return (
     <AuthShell
       title={t("Logga in")}
-      subtitle={demo ? t("Demoläge: välj ett exempelföretag för att testa UF-panelen.") : t("Välkommen tillbaka till er UF-panel.")}
+      subtitle={demo ? t("Demoläge: logga in som kund eller som ett exempelföretag.") : t("Välkommen tillbaka till UF-Torget.")}
     >
       <Suspense fallback={<Skeleton className="h-72 rounded-3xl" />}>
         <LoginContent searchParams={searchParams} demo={demo} />
@@ -48,21 +48,28 @@ async function LoginContent({
   demo: boolean;
 }) {
   const query = await searchParams;
-  const next = safeNextPath(query.next);
-  if (await getViewer()) redirect(next);
+  // Without ?next= the sign-in decides: customers to "Mitt konto", UF owners to the panel.
+  const next = typeof query.next === "string" && query.next ? safeNextPath(query.next) : "";
+  if (await getViewer()) redirect(next || ((await getOwnCompany()) ? "/dashboard" : "/konto"));
 
-  if (!demo) return <SignInForm next={next} linkError={query.fel === "lank"} />;
+  if (!demo) return <SignInForm next={next} linkError={query.fel === "lank"} signedOutEverywhere={query.utloggad === "alla"} />;
 
   await connection();
   const [accounts, t] = await Promise.all([demoAccounts(), getT()]);
   return (
     <div className="grid gap-5">
+      <form action={demoCustomerSignInAction} className="grid">
+        <Button type="submit" size="lg">
+          <ShoppingBag /> {t("Logga in som kund (demo)")}
+        </Button>
+      </form>
+      <p className="-mb-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">{t("Eller som ett UF-företag")}</p>
       <ul className="grid gap-2.5">
         {accounts.map((account) => (
           <li key={account.ownerId}>
             <form action={demoSignInAction}>
               <input type="hidden" name="ownerId" value={account.ownerId} />
-              <input type="hidden" name="next" value={next} />
+              <input type="hidden" name="next" value={next || "/dashboard"} />
               <button
                 type="submit"
                 className="flex w-full items-center gap-3 rounded-2xl border bg-background p-3 text-left transition hover:border-brand hover:bg-brand-soft/40 focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"

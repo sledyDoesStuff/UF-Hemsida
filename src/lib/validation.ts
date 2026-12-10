@@ -251,10 +251,27 @@ export const signUpSchema = z.object({
   password: newPasswordSchema,
 });
 
+/** Customer accounts (/skapa-konto): the name is optional and only fills in the checkout. */
+export const customerSignUpSchema = signUpSchema.extend({ name: optionalText(100) });
+
+/** /installningar → "Dina uppgifter": saved to fill in the checkout. Every field is optional. */
+export const customerProfileSchema = z.object({
+  name: optionalText(100),
+  phone: optionalText(30),
+  address: optionalText(200),
+  postalCode: optionalText(10),
+  city: optionalText(80),
+});
+
 export const resetRequestSchema = z.object({ email: emailSchema });
 
 export const newPasswordFormSchema = z
   .object({ password: newPasswordSchema, confirm: z.string() })
+  .refine((value) => value.password === value.confirm, { message: "Lösenorden är inte likadana.", path: ["confirm"] });
+
+/** /installningar → "Byt lösenord": the current one is checked before the new one is saved. */
+export const changePasswordSchema = z
+  .object({ current: z.string().min(1, "Ange ditt nuvarande lösenord."), password: newPasswordSchema, confirm: z.string() })
   .refine((value) => value.password === value.confirm, { message: "Lösenorden är inte likadana.", path: ["confirm"] });
 
 /** First error message per field, for inline form errors. */

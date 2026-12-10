@@ -38,7 +38,7 @@ export function FeeSwishPanel({ number, displayNumber, recipientName, reference,
         <Clock className="mt-0.5 size-6 shrink-0 text-sun-strong" aria-hidden />
         <div className="min-w-0">
           <p className="font-bold">{t("Väntar på godkännande")}</p>
-          <p className="mt-1 text-sm text-amber-950">
+          <p className="mt-1 text-sm text-amber-950 dark:text-[#fef3c7]">
             {t("Ni har meddelat att ni swishade {belopp} med meddelandet {ref} ({datum}). Vi kollar betalningen och publicerar butiken – oftast samma dag.", {
               belopp: formatSek(latest.amountSek),
               ref: reference,

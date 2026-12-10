@@ -1,6 +1,7 @@
 import type { EmailOtpType } from "@supabase/supabase-js";
 import { NextResponse, type NextRequest } from "next/server";
 
+import { confirmedLandingPath } from "@/lib/account";
 import { isSupabaseConfigured } from "@/lib/env";
 import { safeNextPath } from "@/lib/safe-next";
 import { createClient } from "@/lib/supabase/server";
@@ -21,8 +22,8 @@ export async function GET(request: NextRequest) {
 
   if (tokenHash && type && TYPES.includes(type) && isSupabaseConfigured()) {
     const supabase = await createClient();
-    const { error } = await supabase.auth.verifyOtp({ type, token_hash: tokenHash });
-    if (!error) return NextResponse.redirect(new URL(next, origin));
+    const { data, error } = await supabase.auth.verifyOtp({ type, token_hash: tokenHash });
+    if (!error) return NextResponse.redirect(new URL(confirmedLandingPath(next, data.user), origin));
   }
   return NextResponse.redirect(new URL(type === "recovery" ? "/glomt-losenord?fel=lank" : "/logga-in?fel=lank", origin));
 }

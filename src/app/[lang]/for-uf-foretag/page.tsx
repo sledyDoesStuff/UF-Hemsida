@@ -203,7 +203,7 @@ export default async function ForCompaniesPage() {
         <div className="mx-auto grid max-w-4xl items-stretch gap-5 md:grid-cols-2">
           <PlanCard plan={PLANS.bas} />
           <PlanCard plan={PLANS.plus}>
-            <p className="rounded-2xl bg-sun-soft/70 p-3 text-sm text-amber-950">
+            <p className="rounded-2xl bg-sun-soft/70 p-3 text-sm text-amber-950 dark:text-[#fef3c7]">
               <Sparkles className="mr-1.5 inline size-4 align-[-3px] text-sun-strong" aria-hidden />
               {t("Lönar sig redan vid ca {belopp} i kortförsäljning per månad. Ingen bindningstid.", { belopp: formatSek(plusBreakEvenSek()) })}
             </p>

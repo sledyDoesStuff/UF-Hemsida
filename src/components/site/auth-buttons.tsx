@@ -1,25 +1,30 @@
 import Link from "next/link";
 import { LayoutDashboard, ShieldCheck } from "lucide-react";
 
+import { AccountMenu } from "@/components/site/account-menu";
 import { Button } from "@/components/ui/button";
 import { isAdminViewer } from "@/lib/admin";
-import { data, getViewer } from "@/lib/data";
+import { data, getOwnCompany, getViewer } from "@/lib/data";
 import { getT } from "@/lib/i18n/server";
 
-/** "Logga in / Registrera UF" – or a shortcut to the dashboard when signed in. */
+/** "Logga in / Registrera UF" – or the account menu (and the UF panel for owners) when signed in. */
 export async function AuthButtons() {
   const viewer = await getViewer();
   const t = await getT();
 
   if (viewer) {
+    const company = await getOwnCompany();
     return (
       <div className="flex items-center gap-1.5">
         {isAdminViewer(viewer) && <AdminButton />}
-        <Button asChild variant="navy" className="hidden sm:inline-flex">
-          <Link href="/dashboard">
-            <LayoutDashboard /> {t("Min UF-panel")}
-          </Link>
-        </Button>
+        {company && (
+          <Button asChild variant="navy" className="hidden md:inline-flex">
+            <Link href="/dashboard">
+              <LayoutDashboard /> {t("Min UF-panel")}
+            </Link>
+          </Button>
+        )}
+        <AccountMenu email={viewer.email} hasCompany={Boolean(company)} />
       </div>
     );
   }

@@ -250,6 +250,42 @@ export interface Viewer {
   isDemo: boolean;
 }
 
+/** What a signed-in customer saves to fill in the checkout faster (auth user metadata). */
+export interface CustomerProfile {
+  name: string;
+  phone: string;
+  address: string;
+  postalCode: string;
+  city: string;
+}
+
+/** /konto/installningar – the signed-in account. */
+export interface AccountInfo {
+  userId: string;
+  email: string | null;
+  createdAt: string | null;
+  lastSignInAt: string | null;
+  profile: CustomerProfile;
+}
+
+/** One of the signed-in customer's own orders (/konto). */
+export interface BuyerOrder {
+  id: string;
+  status: OrderStatus;
+  paymentMethod: PaymentMethod;
+  swishReference: string | null;
+  buyerConfirmedAt: string | null;
+  deliveryMethod: DeliveryMethod;
+  totalSek: number;
+  createdAt: string;
+  paidAt: string | null;
+  shippedAt: string | null;
+  cancelledAt: string | null;
+  /** Null when the UF company is no longer public. */
+  company: { name: string; slug: string; logoUrl: string | null } | null;
+  items: { productName: string; quantity: number; unitPriceSek: number }[];
+}
+
 export interface CheckoutCustomer {
   name: string;
   email: string;

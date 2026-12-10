@@ -1,3 +1,4 @@
+import { account } from "./en/account";
 import { checkout } from "./en/checkout";
 import { dashboard } from "./en/dashboard";
 import { errors } from "./en/errors";
@@ -22,4 +23,5 @@ export const en: Messages = {
   ...pages,
   ...errors,
   ...dashboard,
+  ...account,
 };

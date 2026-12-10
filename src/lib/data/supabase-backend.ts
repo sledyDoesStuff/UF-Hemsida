@@ -10,10 +10,13 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import type { Json, Tables, TablesInsert } from "@/lib/supabase/database.types";
 import { createClient } from "@/lib/supabase/server";
 import type {
+  BuyerOrder,
   CategorySlug,
   CheckoutInfo,
   CompanyBilling,
   CompanyListItem,
+  CustomerProfile,
+  DeliveryMethod,
   FeeSwishRequest,
   OfferingType,
   OrderStatus,
@@ -401,6 +404,97 @@ export const supabaseBackend: DataBackend = {
     if (error || !data?.claims?.sub) return null;
     const email = typeof data.claims.email === "string" ? data.claims.email : null;
     return { userId: data.claims.sub, email, isDemo: false };
+  },
+
+  async listBuyerOrders(viewer) {
+    const supabase = await createClient();
+    // RLS (001): buyers see their own orders and order rows. place_order() stores auth.uid() as buyer_id.
+    const { data, error } = await supabase
+      .from("orders")
+      .select(
+        "id, company_id, status, payment_method, swish_reference, buyer_confirmed_at, delivery_method, total_sek, created_at, paid_at, shipped_at, cancelled_at, order_items(product_name, quantity, unit_price_sek, created_at)",
+      )
+      .eq("buyer_id", viewer.userId)
+      .order("created_at", { ascending: false })
+      .limit(100);
+    check(error, "Kunde inte hämta dina beställningar.");
+    const rows = data ?? [];
+    const companies = new Map<string, NonNullable<BuyerOrder["company"]>>();
+    const companyIds = [...new Set(rows.map((row) => row.company_id))];
+    if (companyIds.length > 0) {
+      // Only published companies are readable – the rest show as "UF-företaget finns inte längre".
+      const { data: found, error: companyError } = await supabase
+        .from("uf_companies")
+        .select("id, name, slug, logo_url")
+        .in("id", companyIds);
+      check(companyError, "Kunde inte hämta dina beställningar.");
+      for (const c of found ?? []) companies.set(c.id, { name: c.name, slug: c.slug, logoUrl: c.logo_url });
+    }
+    return rows.map(
+      (row): BuyerOrder => ({
+        id: row.id,
+        status: row.status as OrderStatus,
+        paymentMethod: row.payment_method as PaymentMethod,
+        swishReference: row.swish_reference,
+        buyerConfirmedAt: row.buyer_confirmed_at,
+        deliveryMethod: row.delivery_method as DeliveryMethod,
+        totalSek: row.total_sek,
+        createdAt: row.created_at,
+        paidAt: row.paid_at,
+        shippedAt: row.shipped_at,
+        cancelledAt: row.cancelled_at,
+        company: companies.get(row.company_id) ?? null,
+        items: [...row.order_items]
+          .sort((a, b) => a.created_at.localeCompare(b.created_at) || a.product_name.localeCompare(b.product_name))
+          .map((item) => ({ productName: item.product_name, quantity: item.quantity, unitPriceSek: item.unit_price_sek })),
+      }),
+    );
+  },
+
+  async getAccount(viewer) {
+    const supabase = await createClient();
+    const { data, error } = await supabase.auth.getUser();
+    if (error || !data.user || data.user.id !== viewer.userId) {
+      throw new DataError("unauthenticated", "Du är utloggad. Logga in igen.");
+    }
+    const user = data.user;
+    return {
+      userId: user.id,
+      email: user.email ?? null,
+      createdAt: user.created_at ?? null,
+      lastSignInAt: user.last_sign_in_at ?? null,
+      profile: customerProfileFromMetadata(user.user_metadata),
+    };
+  },
+
+  async saveCustomerProfile(_viewer, profile) {
+    const supabase = await createClient();
+    // user_metadata: only the account itself (and the service role) can read it.
+    const { error } = await supabase.auth.updateUser({
+      data: {
+        full_name: profile.name,
+        phone: profile.phone,
+        address: profile.address,
+        postal_code: profile.postalCode,
+        city: profile.city,
+      },
+    });
+    if (error) throw new DataError("unavailable", "Kunde inte spara dina uppgifter.");
+  },
+
+  async deleteAccount(viewer) {
+    const admin = createAdminClient();
+    const { data: owned, error } = await admin.from("uf_companies").select("id").eq("owner_id", viewer.userId).limit(1);
+    check(error, "Kunde inte ta bort kontot.");
+    if (owned?.length) {
+      throw new DataError(
+        "conflict",
+        "Kontot driver ett UF-företag och kan inte tas bort här. Kontakta UF-Torget så hjälper vi er att avsluta butiken.",
+      );
+    }
+    // Orders keep the buyer's name and e-mail for the UF company's bookkeeping; buyer_id is set to null (001).
+    const { error: deleteError } = await admin.auth.admin.deleteUser(viewer.userId);
+    if (deleteError) throw new DataError("unavailable", "Kunde inte ta bort kontot. Försök igen om en stund.");
   },
 
   async getOwnCompany() {
@@ -973,5 +1067,20 @@ function toFeeSwishRequest(row: Tables<"fee_swish_requests">): FeeSwishRequest {
     note: row.note,
     createdAt: row.created_at,
     decidedAt: row.decided_at,
+  };
+}
+
+function metadataText(metadata: Record<string, unknown> | undefined, key: string): string {
+  const value = metadata?.[key];
+  return typeof value === "string" ? value.slice(0, 200) : "";
+}
+
+function customerProfileFromMetadata(metadata: Record<string, unknown> | undefined): CustomerProfile {
+  return {
+    name: metadataText(metadata, "full_name"),
+    phone: metadataText(metadata, "phone"),
+    address: metadataText(metadata, "address"),
+    postalCode: metadataText(metadata, "postal_code"),
+    city: metadataText(metadata, "city"),
   };
 }
